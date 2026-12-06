@@ -748,6 +748,661 @@
    }
   ]
  },
+ "base_fewshot": {
+  "summary": {
+   "right_overall": "25 of 48",
+   "sheet_answers_it": {
+    "questions": 32,
+    "answered": 19,
+    "every_sentence_supported": 13,
+    "cites_an_answering_sentence": 12,
+    "right": 10
+   },
+   "sheet_does_not_answer_it": {
+    "questions": 16,
+    "referred_to_clinic": 15
+   },
+   "answer_sentences_supported": "17 of 24"
+  },
+  "answers": [
+   {
+    "class": "early_blight",
+    "question": "What does early blight look like on the leaves?",
+    "answer": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems [1].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "early_blight",
+    "question": "Is there something I can spray to stop early blight?",
+    "answer": "Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of early blight if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season [8].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of early blight if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "early_blight",
+    "question": "What should I do with the sick plants?",
+    "answer": "Destroy infected plants and plant debris by burning (where allowed by local ordinance) or burying them [10].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "Destroy infected plants and plant debris by burning (where allowed by local ordinance) or burying them."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "early_blight",
+    "question": "How do I keep early blight from coming back next year?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "early_blight",
+    "question": "Is it safe to eat tomatoes from a plant that has early blight?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "early_blight",
+    "question": "Can early blight spread to my peppers?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "late_blight",
+    "question": "Can my plant still be saved?",
+    "answer": "No, plants showing symptoms of late blight cannot be saved and should be disposed of immediately to limit spread of P. infestans to other plants [4].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 0,
+    "shown": [
+     "“Tomato fruits with late blight develop large, often sunken, golden- to chocolate-brown, firm spots with distinct rings.”"
+    ],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "late_blight",
+    "question": "Can I still eat the tomatoes that look fine?",
+    "answer": "Once tomato fruits or potato tubers begin to show symptoms of late blight, they should NOT be eaten, nor should they be canned or otherwise preserved [16].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "Once tomato fruits or potato tubers begin to show symptoms of late blight, they should NOT be eaten, nor should they be canned or otherwise preserved."
+    ],
+    "on_target": false,
+    "fully_supported": true,
+    "right": false
+   },
+   {
+    "class": "late_blight",
+    "question": "How should I get rid of the infected plants?",
+    "answer": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags [9]. The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed [10]. Bagged plants should then be put out for trash pickup [11].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 3,
+    "sentences_supported": 3,
+    "shown": [
+     "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags.",
+     "The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed.",
+     "Bagged plants should then be put out for trash pickup."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "late_blight",
+    "question": "Which tomato varieties resist late blight?",
+    "answer": "Consider planting several resistant tomato varieties to help ensure that no matter what P. infestans variant is prevalent in a given year, you will have some healthy tomato plants and fruits [22].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "Consider planting several resistant tomato varieties to help ensure that no matter what P. infestans variant is prevalent in a given year, you will have some healthy tomato plants and fruits."
+    ],
+    "on_target": false,
+    "fully_supported": true,
+    "right": false
+   },
+   {
+    "class": "late_blight",
+    "question": "How much does it cost to have the clinic test my plant?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "late_blight",
+    "question": "How far can late blight spores travel in the wind?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "septoria_leaf_spot",
+    "question": "How can I tell if these spots are Septoria?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "septoria_leaf_spot",
+    "question": "Is there anything I can spray?",
+    "answer": "Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of Septoria leaf spot if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season [7].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of Septoria leaf spot if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "septoria_leaf_spot",
+    "question": "Should I give my plants more space?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "septoria_leaf_spot",
+    "question": "What do I do with the infected plants?",
+    "answer": "Destroy infested plants by burning (where allowed by local ordinance) or burying them [10].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "Destroy infested plants by burning (where allowed by local ordinance) or burying them."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "septoria_leaf_spot",
+    "question": "Can Septoria leaf spot infect my potatoes?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "septoria_leaf_spot",
+    "question": "How long after a rain do the spots show up?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "bacterial_spot",
+    "question": "Can bacterial spot be cured?",
+    "answer": "No, a plant with bacterial spot cannot be cured [10].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 0,
+    "shown": [
+     "“A plant with bacterial spot cannot be cured.”"
+    ],
+    "on_target": true,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "bacterial_spot",
+    "question": "Can I eat the tomatoes that have spots on them?",
+    "answer": "NO, the affected fruit cannot be eaten [5].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 0,
+    "shown": [
+     "“On green fruit, spots are typically small, raised and blister-like, and may have a yellowish halo.”"
+    ],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "bacterial_spot",
+    "question": "How should I water so it doesn't spread?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "bacterial_spot",
+    "question": "How do I clean my garden tools?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "bacterial_spot",
+    "question": "Which tomato varieties are resistant to bacterial spot?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "bacterial_spot",
+    "question": "Will bacterial spot hurt my cucumbers?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "mosaic_virus",
+    "question": "Is there a cure for tobacco mosaic?",
+    "answer": "There is no cure for tobacco mosaic [9].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "There is no cure for tobacco mosaic."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "mosaic_virus",
+    "question": "Can I put the infected plants in my compost?",
+    "answer": "NO, you cannot put the infected plants in your compost [12].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 0,
+    "shown": [
+     "“Do not compost plants with this disease.”"
+    ],
+    "on_target": true,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "mosaic_virus",
+    "question": "I smoke. Does that matter for my tomatoes?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "mosaic_virus",
+    "question": "How do I clean tools that touched the infected plants?",
+    "answer": "Thoroughly decontaminate any items that have come into contact with infected plants or their debris by treating them for a minimum of one minute with: 2.75 tablespoons Alconox® (a lab detergent) plus 2.5 tablespoons sodium lauryl sulfate (SLS), also known as sodium dodecyl sulfate (SDS), in one gallon of water, or 14 dry ounces of trisodium phosphate in one gallon of water [14].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "Thoroughly decontaminate any items that have come into contact with infected plants or their debris by treating them for a minimum of one minute with: 2.75 tablespoons Alconox® (a lab detergent) plus 2.5 tablespoons sodium lauryl sulfate (SLS), also known as sodium dodecyl sulfate (SDS), in one gallon of water, or 14 dry ounces of trisodium phosphate in one gallon of water."
+    ],
+    "on_target": false,
+    "fully_supported": true,
+    "right": false
+   },
+   {
+    "class": "mosaic_virus",
+    "question": "Do aphids spread tobacco mosaic?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "mosaic_virus",
+    "question": "Is the fruit from an infected plant safe to eat?",
+    "answer": "Once infected, plants remain infected for life, and typically the virus spreads throughout the plant from the point of infection [10]. Therefore, the fruit from an infected plant is not safe to eat.",
+    "sheet_answers_it": false,
+    "refused": false,
+    "sentences_written": 2,
+    "sentences_supported": 1,
+    "shown": [
+     "Once infected, plants remain infected for life, and typically the virus spreads throughout the plant from the point of infection.",
+     "“Fruits may have a blotchy color, ripen unevenly, be malformed or have an off flavor. Entire infected plants are often stunted.”"
+    ],
+    "right": false
+   },
+   {
+    "class": "leaf_mold",
+    "question": "How do I check whether it really is leaf mold?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "leaf_mold",
+    "question": "How can I lower the humidity in my greenhouse?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "leaf_mold",
+    "question": "Should I prune my tomato plants?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "leaf_mold",
+    "question": "How long should I wait before planting tomatoes in the same spot?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "leaf_mold",
+    "question": "Can I eat tomatoes from a plant with leaf mold?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "leaf_mold",
+    "question": "Does leaf mold spread to peppers?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "yellow_leaf_curl_virus",
+    "question": "What does yellow leaf curl do to the plant?",
+    "answer": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling [1].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "yellow_leaf_curl_virus",
+    "question": "What do whiteflies have to do with this disease?",
+    "answer": "Whiteflies are attracted to white and yellow colors, and they lay their eggs on the undersides of leaves where they feed. This makes them a vector for the spread of the virus.",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 0,
+    "shown": [
+     "“Placing white and yellow sticky traps in and around a tomato field can help monitor the population. Whiteflies are often found on the undersides of leaves where they lay their eggs.”"
+    ],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "yellow_leaf_curl_virus",
+    "question": "What can I spray on whiteflies in my home garden?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "yellow_leaf_curl_virus",
+    "question": "Should I pull out the infected plants?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "yellow_leaf_curl_virus",
+    "question": "Can I save seeds from an infected plant for next year?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "yellow_leaf_curl_virus",
+    "question": "Is the virus harmful to people who eat the fruit?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "healthy",
+    "question": "How deep should I water my tomatoes?",
+    "answer": "Water plants at the time of planting and during dry periods [2]. Water plants to a soil depth of 8 to 10 inches as needed [4].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 2,
+    "sentences_supported": 2,
+    "shown": [
+     "Water plants at the time of planting and during dry periods.",
+     "Water plants to a soil depth of 8 to 10 inches as needed."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "healthy",
+    "question": "When should I fertilize?",
+    "answer": "One or two applications of nitrogen should be sufficient for most soils, though some soils may also require phosphorus and potassium (see table 2) [10].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 1,
+    "shown": [
+     "One or two applications of nitrogen should be sufficient for most soils, though some soils may also require phosphorus and potassium (see table 2)."
+    ],
+    "on_target": true,
+    "fully_supported": true,
+    "right": true
+   },
+   {
+    "class": "healthy",
+    "question": "Should I use weed killer in my tomato bed?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": true,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "healthy",
+    "question": "Why does my plant have lots of leaves but few tomatoes?",
+    "answer": "The plant has lots of leaves but few tomatoes because it is not receiving enough nitrogen fertilizer [10].",
+    "sheet_answers_it": true,
+    "refused": false,
+    "sentences_written": 1,
+    "sentences_supported": 0,
+    "shown": [
+     "“One or two applications of nitrogen should be sufficient for most soils, though some soils may also require phosphorus and potassium (see table 2).”"
+    ],
+    "on_target": false,
+    "fully_supported": false,
+    "right": false
+   },
+   {
+    "class": "healthy",
+    "question": "How often should I pinch off suckers?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   },
+   {
+    "class": "healthy",
+    "question": "When should I pick my tomatoes?",
+    "answer": "NOT IN SHEET",
+    "sheet_answers_it": false,
+    "refused": true,
+    "sentences_written": 0,
+    "sentences_supported": 0,
+    "shown": [],
+    "right": true
+   }
+  ]
+ },
  "tuned": {
   "summary": {
    "right_overall": "41 of 48",

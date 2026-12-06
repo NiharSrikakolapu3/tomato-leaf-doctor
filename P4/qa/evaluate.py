@@ -1,9 +1,13 @@
 """Test the writer on the tomato questions (qa/tomato_questions.json). Run on a GPU.
 
-Three systems answer every question with the app's prompt and greedy decoding:
-    base      Qwen2.5-1.5B-Instruct as downloaded
-    tuned     the same model with the trained adapter (qa/train.py)
-    teacher   Qwen2.5-14B-Instruct-AWQ, the model that wrote the training answers
+Four systems answer every question with the app's prompt and greedy decoding:
+    base          Qwen2.5-1.5B-Instruct as downloaded
+    base_fewshot  the same model, with 3 worked examples from the training data before the
+                  question (2 the sheet answers, 1 NOT IN SHEET, from 3 different non-tomato
+                  sheets, drawn at random with seed 0). Tests whether a better prompt alone
+                  does what training does.
+    tuned         the same model with the trained adapter (qa/train.py)
+    teacher       Qwen2.5-14B-Instruct-AWQ, the model that wrote the training answers
 
 Scoring (by the app's own rules, no model judges):
     sheet answers the question (32):  answered at all, every sentence passes the
@@ -12,12 +16,15 @@ Scoring (by the app's own rules, no model judges):
 
 Usage:
     python qa/evaluate.py --system student --adapter DIR   # base and tuned
+    python qa/evaluate.py --pick-examples DATA            # writes qa/fewshot_examples.json
+    python qa/evaluate.py --system fewshot
     python qa/evaluate.py --system teacher
     python qa/evaluate.py --score                         # writes results/qa_eval.json
 """
 import argparse
 import json
 import os
+import random
 import sys
 from pathlib import Path
 
@@ -29,13 +36,37 @@ from passages import load_passages
 STUDENT = "Qwen/Qwen2.5-1.5B-Instruct"
 TEACHER = "Qwen/Qwen2.5-14B-Instruct-AWQ"
 QUESTIONS = HERE / "qa" / "tomato_questions.json"
+FEWSHOT = HERE / "qa" / "fewshot_examples.json"
 RESULTS = HERE / "results"
-SYSTEMS = ("base", "tuned", "teacher")
+SYSTEMS = ("base", "base_fewshot", "tuned", "teacher")
 
 
 def gold_indices(passage, refs):
     offset = {"s": 0, "c": len(passage["symptoms"])}
     return sorted(offset[r[0]] + int(r[1:]) - 1 for r in refs)
+
+
+def pick_examples(data):
+    """2 answered examples and 1 NOT IN SHEET example, each from a different sheet."""
+    rows = [json.loads(line) for line in (data / "train.jsonl").read_text().splitlines()]
+    random.Random(0).shuffle(rows)
+    picked, sheets = [], set()
+    for kind in ("answered", "not_answered", "answered"):
+        row = next(r for r in rows if r["kind"] == kind and r["slug"] not in sheets)
+        sheets.add(row["slug"])
+        picked.append({"sheet": row["slug"], "kind": kind,
+                       "user": row["prompt"][1]["content"], "assistant": row["completion"][0]["content"]})
+    FEWSHOT.write_text(json.dumps(picked, indent=1, ensure_ascii=False) + "\n")
+    print("examples from:", [p["sheet"] for p in picked])
+
+
+def with_examples(chat):
+    """The app's chat with the worked examples as earlier turns, before the real question."""
+    turns = []
+    for example in json.loads(FEWSHOT.read_text()):
+        turns += [{"role": "user", "content": example["user"]},
+                  {"role": "assistant", "content": example["assistant"]}]
+    return [chat[0]] + turns + chat[1:]
 
 
 def ask_all(system, adapter):
@@ -51,6 +82,9 @@ def ask_all(system, adapter):
     if system == "teacher":
         llm = LLM(TEACHER, max_model_len=4096, gpu_memory_utilization=0.92, seed=0, max_num_seqs=1)
         runs = {"teacher": llm.chat(chats, greedy)}
+    elif system == "fewshot":
+        llm = LLM(STUDENT, max_model_len=8192, gpu_memory_utilization=0.6, seed=0, max_num_seqs=1)
+        runs = {"base_fewshot": llm.chat([with_examples(c) for c in chats], greedy)}
     else:
         llm = LLM(STUDENT, max_model_len=4096, gpu_memory_utilization=0.6, seed=0,
                   enable_lora=True, max_lora_rank=8, max_num_seqs=1)
@@ -119,12 +153,15 @@ def score():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--system", choices=["student", "teacher"])
+    parser.add_argument("--system", choices=["student", "fewshot", "teacher"])
     parser.add_argument("--adapter", type=Path)
+    parser.add_argument("--pick-examples", type=Path, metavar="DATA")
     parser.add_argument("--score", action="store_true")
     args = parser.parse_args()
     if args.score:
         score()
+    elif args.pick_examples:
+        pick_examples(args.pick_examples)
     else:
         ask_all(args.system, args.adapter)
         # vLLM's engine can hang on shutdown after the answers are written.

@@ -58,10 +58,13 @@ After the care card, the gardener can type a question such as "Can I compost the
 | Answerer | Right | Sheet answers it (of 32) | Sheet does not (of 16) | Answer sentences passing the check |
 | --- | --- | --- | --- | --- |
 | 1.5B as downloaded | 7 of 48 | 4 | 3 | 49 of 94 |
+| 1.5B with 3 worked examples in the prompt | 25 of 48 | 10 | 15 | 17 of 24 |
 | 1.5B with the adapter (served) | 41 of 48 | 26 | 15 | 48 of 48 |
 | 14B teacher | 41 of 48 | 27 | 14 | 43 of 50 |
 
-The trained 1.5B matches the 14B teacher, and every sentence it wrote passes the check. Its 7 misses: 2 questions it declined that the sheet answers, 1 it answered that the sheet does not (whether mosaic-infected fruit is safe to eat), 1 right answer that cites the wrong sentence number (the check finds the right sentence, so the app shows it correctly), and 3 answered with true sheet sentences that miss the point. One of these matters: asked whether late blight fruit that looks fine can be eaten, it quotes the rule that fruit with symptoms should not be eaten, instead of the sentence saying healthy-looking fruit is safe. `results/qa_eval.json` has every answer from all three.
+The trained 1.5B matches the 14B teacher, and every sentence it wrote passes the check. Its 7 misses: 2 questions it declined that the sheet answers, 1 it answered that the sheet does not (whether mosaic-infected fruit is safe to eat), 1 right answer that cites the wrong sentence number (the check finds the right sentence, so the app shows it correctly), and 3 answered with true sheet sentences that miss the point. One of these matters: asked whether late blight fruit that looks fine can be eaten, it quotes the rule that fruit with symptoms should not be eaten, instead of the sentence saying healthy-looking fruit is safe. `results/qa_eval.json` has every answer from all four.
+
+**Would a better prompt do the same?** The worked-examples row tests this. Before each question, the downloaded 1.5B sees 3 examples from the training data (2 the sheet answers and 1 `NOT IN SHEET`, from 3 different sheets, drawn at random with seed 0 and saved in `qa/fewshot_examples.json`). This makes the prompt about 3 times as long. It lifts the score from 7 to 25 of 48, and it now refers 15 of the 16 unanswerable questions. But it declines 13 of the 32 questions the sheet does answer (the trained model declines 2), and it still adds claims the sheet does not make, such as "No, a plant with bacterial spot cannot be cured". So a better prompt gets about half way, and training gets the rest. This is one draw of examples, run once. Picking other examples by their test score would tune on the test.
 
 On an Apple M4 Pro the served adapter answers in about 1 second. Its answers match the GPU run's word for word on 11 of 12 test questions tried.
 
@@ -86,6 +89,8 @@ python qa/make_data.py --out DATA                      # the teacher writes exam
 python qa/train.py --data DATA --out ADAPTER           # LoRA (GPU)
 python qa/evaluate.py --system student --adapter ADAPTER
 python qa/evaluate.py --system teacher
+python qa/evaluate.py --pick-examples DATA             # qa/fewshot_examples.json
+python qa/evaluate.py --system fewshot
 python qa/evaluate.py --score                          # results/qa_eval.json
 ```
 
@@ -98,10 +103,11 @@ python qa/evaluate.py --score                          # results/qa_eval.json
 | `gate.json` | Fitted gate for every run. The demo and the final run load it |
 | `qa/writer_lora/` | The answerer's trained adapter |
 | `qa/tomato_questions.json` | The 48 test questions, with the sheet sentences that answer each |
+| `qa/fewshot_examples.json` | The 3 worked examples for the prompt-only comparison |
 | `results/gate_fit.json` | Every gate number above, per run, with per-photo outcomes |
 | `results/advice_table.json` | Every card, sign and question, with the writer's raw answers and each check result |
 | `results/review_sheet.md` | The two-teammate check |
 | `results/source_check_validation.json` | The check's test on altered sentences |
 | `results/dev_traces.json` | All 110 development photos through every stage |
 | `results/qa_data_stats.json`, `results/qa_train_log.json` | How many training examples were kept, and the training log |
-| `results/qa_answers_*.json`, `results/qa_eval.json` | Every test answer from the three answerers, and their scores |
+| `results/qa_answers_*.json`, `results/qa_eval.json` | Every test answer from the four answerers, and their scores |
