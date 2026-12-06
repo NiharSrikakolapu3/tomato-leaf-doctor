@@ -1,5 +1,5 @@
 {
-  "writer": "Qwen/Qwen2.5-1.5B-Instruct",
+  "writer": "Qwen/Qwen2.5-1.5B-Instruct with the adapter in qa/writer_lora",
   "decoding": "greedy",
   "clinic": {
     "name": "UW-Madison Plant Disease Diagnostics Clinic",
@@ -37,30 +37,34 @@
         "Burn (where allowed by local ordinance), bury or hot compost tomato debris at the end of the season.",
         "Wait at least one year before planting tomatoes in a given location again, and remove and burn, bury or hot compost any volunteer tomatoes that come up in your garden."
       ],
-      "raw": "1. Remove infected plants [1].\n2. Treat seeds with hot water [6].\n3. Avoid wetting leaves [8].",
+      "raw": {
+        "What should I do with the plants that have it?": "Remove symptomatic plants from your garden or greenhouse to prevent the spread of bacteria to healthy plants [11].\nBurn (where allowed by local ordinance), bury or hot compost the affected plants, and do not eat symptomatic fruit [12].",
+        "How do I stop it from spreading to my other plants?": "Remove symptomatic plants from your garden or greenhouse to prevent the spread of bacteria to healthy plants [11].\nBurn (where allowed by local ordinance), bury or hot compost the affected plants, and do not eat symptomatic fruit [12].",
+        "How do I keep it from coming back next year?": "Consider using preventative applications of copper-based products registered for use on tomato, especially during warm, wet periods [20].\nKeep in mind however, that if used excessively or for prolonged periods, copper may no longer control the disease [21].\nBe sure to read and follow all label instructions of the product that you select to ensure that you use it in the safest and most effective manner possible [22]."
+      },
       "steps": [
         {
-          "shown": "Remove infected plants.",
+          "shown": "Remove symptomatic plants from your garden or greenhouse to prevent the spread of bacteria to healthy plants.",
           "quoted": false,
           "check": {
-            "text": "Remove infected plants.",
+            "text": "Remove symptomatic plants from your garden or greenhouse to prevent the spread of bacteria to healthy plants.",
             "cited": [
               1
             ],
             "ok": true,
             "support": 1.0,
             "problems": [],
-            "recited": true
+            "recited": false
           },
           "source": "https://pddc.wisc.edu/2017/02/17/bacterial-spot-tomato/"
         },
         {
-          "shown": "Treat seeds with hot water.",
+          "shown": "Burn (where allowed by local ordinance), bury or hot compost the affected plants, and do not eat symptomatic fruit.",
           "quoted": false,
           "check": {
-            "text": "Treat seeds with hot water.",
+            "text": "Burn (where allowed by local ordinance), bury or hot compost the affected plants, and do not eat symptomatic fruit.",
             "cited": [
-              5
+              2
             ],
             "ok": true,
             "support": 1.0,
@@ -70,30 +74,52 @@
           "source": "https://pddc.wisc.edu/2017/02/17/bacterial-spot-tomato/"
         },
         {
-          "shown": "“To keep leaves dry and to prevent the spread of the pathogens, avoid overhead watering (e.g., with a wand or sprinkler) of established plants.”",
-          "quoted": true,
+          "shown": "Consider using preventative applications of copper-based products registered for use on tomato, especially during warm, wet periods.",
+          "quoted": false,
           "check": {
-            "text": "Avoid wetting leaves.",
+            "text": "Consider using preventative applications of copper-based products registered for use on tomato, especially during warm, wet periods.",
             "cited": [
-              7
+              10
             ],
-            "ok": false,
-            "support": 0.5,
-            "problems": [
-              "words not in source: wet",
-              "1 negations, source part has 0"
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://pddc.wisc.edu/2017/02/17/bacterial-spot-tomato/"
+        },
+        {
+          "shown": "Keep in mind however, that if used excessively or for prolonged periods, copper may no longer control the disease.",
+          "quoted": false,
+          "check": {
+            "text": "Keep in mind however, that if used excessively or for prolonged periods, copper may no longer control the disease.",
+            "cited": [
+              11
             ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://pddc.wisc.edu/2017/02/17/bacterial-spot-tomato/"
+        },
+        {
+          "shown": "Be sure to read and follow all label instructions of the product that you select to ensure that you use it in the safest and most effective manner possible.",
+          "quoted": false,
+          "check": {
+            "text": "Be sure to read and follow all label instructions of the product that you select to ensure that you use it in the safest and most effective manner possible.",
+            "cited": [
+              12
+            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
             "recited": false
           },
           "source": "https://pddc.wisc.edu/2017/02/17/bacterial-spot-tomato/"
         }
       ],
       "warnings": [
-        {
-          "shown": "“Burn (where allowed by local ordinance), bury or hot compost the affected plants, and do not eat symptomatic fruit.”",
-          "index": 2,
-          "source": "https://pddc.wisc.edu/2017/02/17/bacterial-spot-tomato/"
-        },
         {
           "shown": "“Also, to prevent spread, do not handle plants when they are wet (e.g., from dew), and routinely sterilize tools with either 10% bleach solution or (better due to its less corrosive properties) 70% alcohol (e.g., rubbing alcohol).”",
           "index": 9,
@@ -127,56 +153,68 @@
         "Mulch your garden with approximately one inch of a high quality mulch, but do not overmulch as this can lead to wet soils that can contribute to increased humidity.",
         "Finally, where the disease has been a chronic problem, use of preventative applications of a copper or chlorothalonil-containing fungicide labeled for use on vegetables may be warranted."
       ],
-      "raw": "1. [1] Remove diseased leaves promptly.\n2. [2] Thin out plants to improve air circulation.\n3. [3] Apply copper or chlorothalonil fungicides regularly.",
+      "raw": {
+        "What should I do with the plants that have it?": "Destroy infected plants and plant debris by burning (where allowed by local ordinance) or burying them [10].\nMove vegetables to different parts of your garden each year to avoid areas where the early blight fungus may be present [11].",
+        "How do I stop it from spreading to my other plants?": "Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet [7].\nMove vegetables to different parts of your garden each year to avoid areas where the early blight fungus may be present [11].",
+        "How do I keep it from coming back next year?": "Move vegetables to different parts of your garden each year to avoid areas where the early blight fungus may be present [11].\nUse early blight-resistant vegetable varieties whenever possible [13]."
+      },
       "steps": [
         {
-          "shown": "“Once symptoms of early blight appear, control is difficult.”",
-          "quoted": true,
+          "shown": "Destroy infected plants and plant debris by burning (where allowed by local ordinance) or burying them.",
+          "quoted": false,
           "check": {
-            "text": "Remove diseased leaves promptly.",
+            "text": "Destroy infected plants and plant debris by burning (where allowed by local ordinance) or burying them.",
             "cited": [
-              0
+              4
             ],
-            "ok": false,
-            "support": 0.0,
-            "problems": [
-              "words not in source: leaf prompt remov sick",
-              "adds action words: remov"
-            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
             "recited": false
           },
           "source": "https://pddc.wisc.edu/2015/07/23/early-blight/"
         },
         {
-          "shown": "“Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.”",
-          "quoted": true,
+          "shown": "Move vegetables to different parts of your garden each year to avoid areas where the early blight fungus may be present.",
+          "quoted": false,
           "check": {
-            "text": "Thin out plants to improve air circulation.",
+            "text": "Move vegetables to different parts of your garden each year to avoid areas where the early blight fungus may be present.",
+            "cited": [
+              5
+            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://pddc.wisc.edu/2015/07/23/early-blight/"
+        },
+        {
+          "shown": "Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.",
+          "quoted": false,
+          "check": {
+            "text": "Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.",
             "cited": [
               1
             ],
-            "ok": false,
-            "support": 0.4,
-            "problems": [
-              "words not in source: air circul improv"
-            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
             "recited": false
           },
           "source": "https://pddc.wisc.edu/2015/07/23/early-blight/"
         },
         {
-          "shown": "“Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of early blight if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season.”",
-          "quoted": true,
+          "shown": "Use early blight-resistant vegetable varieties whenever possible.",
+          "quoted": false,
           "check": {
-            "text": "Apply copper or chlorothalonil fungicides regularly.",
+            "text": "Use early blight-resistant vegetable varieties whenever possible.",
             "cited": [
-              2
+              7
             ],
-            "ok": false,
+            "ok": true,
             "support": 1.0,
-            "problems": [
-              "drops the source's 'label' wording"
-            ],
+            "problems": [],
             "recited": false
           },
           "source": "https://pddc.wisc.edu/2015/07/23/early-blight/"
@@ -223,38 +261,53 @@
         "Be sure to follow all label instructions to ensure that you use the product that you select in the safest, most effective means possible.",
         "For more information on home garden fungicides for vegetable disease control, see UW Plant Disease Facts D0062, Home Vegetable Garden Fungicides."
       ],
-      "raw": "1. Pull infected plants [1].\n2. Place roots and leaves in plastic bags [2].\n3. Leave bags in direct sunlight for a few days [3].",
+      "raw": {
+        "What should I do with the plants that have it?": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags [9].\nThe bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed [10].\nBagged plants should then be put out for trash pickup [11].",
+        "How do I stop it from spreading to my other plants?": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags [9]. The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed [10]. Bagged plants should then be put out for trash pickup [11].",
+        "How do I keep it from coming back next year?": "NOT IN SHEET"
+      },
       "steps": [
         {
-          "shown": "“For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags.”",
-          "quoted": true,
+          "shown": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags.",
+          "quoted": false,
           "check": {
-            "text": "Place roots and leaves in plastic bags.",
+            "text": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags.",
             "cited": [
               1
             ],
-            "ok": false,
-            "support": 0.8,
-            "problems": [
-              "words not in source: leaf"
-            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
             "recited": false
           },
           "source": "https://pddc.wisc.edu/2015/07/28/late-blight/"
         },
         {
-          "shown": "“The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed.”",
-          "quoted": true,
+          "shown": "The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed.",
+          "quoted": false,
           "check": {
-            "text": "Leave bags in direct sunlight for a few days.",
+            "text": "The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed.",
             "cited": [
               2
             ],
-            "ok": false,
-            "support": 0.833,
-            "problems": [
-              "words not in source: direct"
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://pddc.wisc.edu/2015/07/28/late-blight/"
+        },
+        {
+          "shown": "Bagged plants should then be put out for trash pickup.",
+          "quoted": false,
+          "check": {
+            "text": "Bagged plants should then be put out for trash pickup.",
+            "cited": [
+              3
             ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
             "recited": false
           },
           "source": "https://pddc.wisc.edu/2015/07/28/late-blight/"
@@ -298,15 +351,19 @@
         "Move high tunnels regularly to prevent re-infection from residual spores.",
         "Consult New England Vegetable Management Guide for a list of labeled products."
       ],
-      "raw": "1. Space plants [1]\n2. Prune dead leaves [4]\n3. Avoid overhead watering [3]\n\n1. Space plants [1]\n2. Prune dead leaves [4]\n3. Avoid overhead watering [3]",
+      "raw": {
+        "What should I do with the plants that have it?": "Sanitation: Remove and destroy infected plant material promptly to prevent spore spread [11].\nSanitize tools, equipment, and greenhouse structures between seasons to eliminate surviving spores [12].\nPractice good garden sanitation by removing fallen leaves and debris [13].",
+        "How do I stop it from spreading to my other plants?": "Sanitize tools, equipment, and greenhouse structures between seasons to eliminate surviving spores [12].\nRemove and destroy infected plant material promptly to prevent spore spread [11].",
+        "How do I keep it from coming back next year?": "NOT IN SHEET"
+      },
       "steps": [
         {
-          "shown": "Space plants.",
+          "shown": "Sanitation: Remove and destroy infected plant material promptly to prevent spore spread.",
           "quoted": false,
           "check": {
-            "text": "Space plants.",
+            "text": "Sanitation: Remove and destroy infected plant material promptly to prevent spore spread.",
             "cited": [
-              0
+              4
             ],
             "ok": true,
             "support": 1.0,
@@ -316,27 +373,27 @@
           "source": "https://ipm.cahnr.uconn.edu/tomato-leaf-mold/"
         },
         {
-          "shown": "Prune dead leaves.",
+          "shown": "Sanitize tools, equipment, and greenhouse structures between seasons to eliminate surviving spores.",
           "quoted": false,
           "check": {
-            "text": "Prune dead leaves.",
+            "text": "Sanitize tools, equipment, and greenhouse structures between seasons to eliminate surviving spores.",
             "cited": [
-              0
+              5
             ],
             "ok": true,
             "support": 1.0,
             "problems": [],
-            "recited": true
+            "recited": false
           },
           "source": "https://ipm.cahnr.uconn.edu/tomato-leaf-mold/"
         },
         {
-          "shown": "Avoid overhead watering.",
+          "shown": "Practice good garden sanitation by removing fallen leaves and debris.",
           "quoted": false,
           "check": {
-            "text": "Avoid overhead watering.",
+            "text": "Practice good garden sanitation by removing fallen leaves and debris.",
             "cited": [
-              2
+              6
             ],
             "ok": true,
             "support": 1.0,
@@ -375,56 +432,68 @@
         "Mulch your garden with approximately one inch of a high quality mulch, but do not overmulch as this can lead to wet soils that can contribute to increased humidity.",
         "Finally, where the disease has been a chronic problem, use of preventative applications of a copper or chlorothalonil-containing fungicide labeled for use on vegetables may be warranted."
       ],
-      "raw": "1. [1] Remove infected plant material promptly.\n2. [2] Thin out entire plants or remove specific branches.\n3. [3] Apply copper or chlorothalonil fungicides regularly.",
+      "raw": {
+        "What should I do with the plants that have it?": "Destroy infested plants by burning (where allowed by local ordinance) or burying them [10].\nRotate vegetables to different parts of your garden each year to avoid areas where infested debris (and thus spores of Septoria lycopersici) may be present [11].\nUse Septoria leaf spot-resistant tomato varieties whenever possible [13].",
+        "How do I stop it from spreading to my other plants?": "Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet [6].\nRotate vegetables to different parts of your garden each year to avoid areas where infested debris (and thus spores of Septoria lycopersici) may be present [11].",
+        "How do I keep it from coming back next year?": "Rotate vegetables to different parts of your garden each year to avoid areas where infested debris (and thus spores of Septoria lycopersici) may be present [11].\nUse Septoria leaf spot-resistant tomato varieties whenever possible [13]."
+      },
       "steps": [
         {
-          "shown": "“Once symptoms of Septoria leaf spot appear, control is difficult.”",
-          "quoted": true,
+          "shown": "Destroy infested plants by burning (where allowed by local ordinance) or burying them.",
+          "quoted": false,
           "check": {
-            "text": "Remove infected plant material promptly.",
+            "text": "Destroy infested plants by burning (where allowed by local ordinance) or burying them.",
             "cited": [
-              0
+              5
             ],
-            "ok": false,
-            "support": 0.0,
-            "problems": [
-              "words not in source: materi plant prompt remov sick",
-              "adds action words: remov"
-            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
             "recited": false
           },
           "source": "https://pddc.wisc.edu/2015/08/16/septoria-leaf-spot/"
         },
         {
-          "shown": "“Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.”",
-          "quoted": true,
+          "shown": "Rotate vegetables to different parts of your garden each year to avoid areas where infested debris (and thus spores of Septoria lycopersici) may be present.",
+          "quoted": false,
           "check": {
-            "text": "Thin out entire plants or remove specific branches.",
+            "text": "Rotate vegetables to different parts of your garden each year to avoid areas where infested debris (and thus spores of Septoria lycopersici) may be present.",
+            "cited": [
+              6
+            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://pddc.wisc.edu/2015/08/16/septoria-leaf-spot/"
+        },
+        {
+          "shown": "Use Septoria leaf spot-resistant tomato varieties whenever possible.",
+          "quoted": false,
+          "check": {
+            "text": "Use Septoria leaf spot-resistant tomato varieties whenever possible.",
+            "cited": [
+              8
+            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://pddc.wisc.edu/2015/08/16/septoria-leaf-spot/"
+        },
+        {
+          "shown": "Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.",
+          "quoted": false,
+          "check": {
+            "text": "Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.",
             "cited": [
               1
             ],
-            "ok": false,
-            "support": 0.667,
-            "problems": [
-              "words not in source: entir specif"
-            ],
-            "recited": false
-          },
-          "source": "https://pddc.wisc.edu/2015/08/16/septoria-leaf-spot/"
-        },
-        {
-          "shown": "“Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of Septoria leaf spot if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season.”",
-          "quoted": true,
-          "check": {
-            "text": "Apply copper or chlorothalonil fungicides regularly.",
-            "cited": [
-              2
-            ],
-            "ok": false,
+            "ok": true,
             "support": 1.0,
-            "problems": [
-              "drops the source's 'label' wording"
-            ],
+            "problems": [],
             "recited": false
           },
           "source": "https://pddc.wisc.edu/2015/08/16/septoria-leaf-spot/"
@@ -441,7 +510,7 @@
         {
           "title": "Tobacco Mosaic (UW Plant Disease Facts D0115)",
           "url": "https://pddc.wisc.edu/2021/02/19/tobacco-mosaic/",
-          "care_sha": "5fede57a5e07613f",
+          "care_sha": "78f9dbc8ddf6b70f",
           "symptoms_sha": "23cca3f5885c474c"
         }
       ],
@@ -450,9 +519,7 @@
         "Once infected, plants remain infected for life, and typically the virus spreads throughout the plant from the point of infection.",
         "Infected plants and any associated debris should be burned (where allowed by local ordinance) or double-bagged and disposed of in a landfill.",
         "Do not compost plants with this disease.",
-        "Thoroughly decontaminate any items that have come into contact with infected plants or their debris by treating them for a minimum of one minute with:",
-        "2.75 tablespoons Alconox® (a lab detergent) plus 2.5 tablespoons sodium lauryl sulfate (SLS), also known as sodium dodecyl sulfate (SDS), in one gallon of water, or",
-        "14 dry ounces of trisodium phosphate in one gallon of water.",
+        "Thoroughly decontaminate any items that have come into contact with infected plants or their debris by treating them for a minimum of one minute with: 2.75 tablespoons Alconox® (a lab detergent) plus 2.5 tablespoons sodium lauryl sulfate (SLS), also known as sodium dodecyl sulfate (SDS), in one gallon of water, or 14 dry ounces of trisodium phosphate in one gallon of water.",
         "These ingredients can be ordered on the internet.",
         "If you decide to use SLS (SDS), be sure to wear gloves, safety goggles and a dust mask, and mix the solution in a well-ventilated area as SLS (SDS) is a known skin and eye irritant.",
         "Once treated, rinse items with sufficient water to remove any residues.",
@@ -464,45 +531,49 @@
         "Finally, decontaminate (as described above) any items that might harbor TMV to help prevent spread.",
         "Even if you do not use tobacco products, routine handwashing and decontamination of gardening tools and other items can help prevent tobacco mosaic from being a problem."
       ],
-      "raw": "1. Decontaminate gardening tools [1].\n2. Wash hands before handling plants [11].\n3. Wear fresh clothes when gardening [15].",
+      "raw": {
+        "What should I do with the plants that have it?": "Infected plants and any associated debris should be burned (where allowed by local ordinance) or double-bagged and disposed of in a landfill [11]. Do not compost plants with this disease [12].",
+        "How do I stop it from spreading to my other plants?": "Infected plants and any associated debris should be burned (where allowed by local ordinance) or double-bagged and disposed of in a landfill [11]. Do not compost plants with this disease [12]. Thoroughly decontaminate any items that have come into contact with infected plants or their debris by treating them for a minimum of one minute with: 2.75 tablespoons Alconox® (a lab detergent) plus 2.5 tablespoons sodium lauryl sulfate (SLS), also known as sodium dodecyl sulfate (SDS), in one gallon of water, or 14 dry ounces of trisodium phosphate in one gallon of water [13].",
+        "How do I keep it from coming back next year?": "NOT IN SHEET"
+      },
       "steps": [
         {
-          "shown": "Decontaminate gardening tools.",
+          "shown": "Infected plants and any associated debris should be burned (where allowed by local ordinance) or double-bagged and disposed of in a landfill.",
           "quoted": false,
           "check": {
-            "text": "Decontaminate gardening tools.",
+            "text": "Infected plants and any associated debris should be burned (where allowed by local ordinance) or double-bagged and disposed of in a landfill.",
             "cited": [
-              16
+              2
             ],
             "ok": true,
             "support": 1.0,
             "problems": [],
-            "recited": true
+            "recited": false
           },
           "source": "https://pddc.wisc.edu/2021/02/19/tobacco-mosaic/"
         },
         {
-          "shown": "Wash hands before handling plants.",
+          "shown": "Do not compost plants with this disease.",
           "quoted": false,
           "check": {
-            "text": "Wash hands before handling plants.",
+            "text": "Do not compost plants with this disease.",
             "cited": [
-              14
+              3
             ],
             "ok": true,
             "support": 1.0,
             "problems": [],
-            "recited": true
+            "recited": false
           },
           "source": "https://pddc.wisc.edu/2021/02/19/tobacco-mosaic/"
         },
         {
-          "shown": "Wear fresh clothes when gardening.",
+          "shown": "Thoroughly decontaminate any items that have come into contact with infected plants or their debris by treating them for a minimum of one minute with: 2.75 tablespoons Alconox® (a lab detergent) plus 2.5 tablespoons sodium lauryl sulfate (SLS), also known as sodium dodecyl sulfate (SDS), in one gallon of water, or 14 dry ounces of trisodium phosphate in one gallon of water.",
           "quoted": false,
           "check": {
-            "text": "Wear fresh clothes when gardening.",
+            "text": "Thoroughly decontaminate any items that have come into contact with infected plants or their debris by treating them for a minimum of one minute with: 2.75 tablespoons Alconox® (a lab detergent) plus 2.5 tablespoons sodium lauryl sulfate (SLS), also known as sodium dodecyl sulfate (SDS), in one gallon of water, or 14 dry ounces of trisodium phosphate in one gallon of water.",
             "cited": [
-              14
+              4
             ],
             "ok": true,
             "support": 1.0,
@@ -514,13 +585,8 @@
       ],
       "warnings": [
         {
-          "shown": "“Do not compost plants with this disease.”",
-          "index": 3,
-          "source": "https://pddc.wisc.edu/2021/02/19/tobacco-mosaic/"
-        },
-        {
           "shown": "“Inspect plants prior to purchase for any symptoms of tobacco mosaic, and do not buy symptomatic plants.”",
-          "index": 11,
+          "index": 9,
           "source": "https://pddc.wisc.edu/2021/02/19/tobacco-mosaic/"
         }
       ]
@@ -534,7 +600,7 @@
         {
           "title": "Tomato Yellow Leaf Curl Virus (NC State Extension)",
           "url": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus",
-          "care_sha": "513e3a5836895e78",
+          "care_sha": "be3e6f313743f30e",
           "symptoms_sha": "d2b7e47550cd03a0"
         }
       ],
@@ -568,61 +634,59 @@
         "UV blocking plastic screens and 50-mesh density covers can be purchased at agricultural supply stores, home improvement stores, and hardware stores.",
         "Remove infected plants and destroy them",
         "Infected plants should be removed from the greenhouse or field and disposed of in the landfill or burned.",
-        "Disease management for conventional growers",
-        "There are various insecticides available for use on tomatoes to reduce whitefly populations which will aid in preventing the spread of TYLCV.",
+        "Disease management for conventional growers: There are various insecticides available for use on tomatoes to reduce whitefly populations which will aid in preventing the spread of TYLCV.",
         "Insecticide applications are recommended 4-5 weeks after seedlings are initially planted and should continue as the fruit ripens.",
         "Rotate the pesticides to manage whiteflies and avoid insecticide resistance in the pest.",
         "Please refer to the list of insecticides labeled for management of whitefly on tomato in the 2023 Southeastern U.S. Vegetable Crop Handbook.",
-        "Disease management for organic growers",
-        "Implementing preventative measures is the most effective way for growers to avoid TYLCV.",
+        "Disease management for organic growers: Implementing preventative measures is the most effective way for growers to avoid TYLCV.",
         "Using disease resistant cultivars and rotating the fields with non-susceptible crops are important methods that can reduce the occurrence of TYLCV.",
-        "Disease management for homeowners",
-        "Homeowners should use the disease management recommendations listed above.",
+        "Disease management for homeowners: Homeowners should use the disease management recommendations listed above.",
         "Additional products are available for homeowners from home improvement and hardware stores.",
         "Neem, pyrethrin, or insecticidal soaps can minimize severe whitefly infestations.",
         "Treatments should be applied to the undersides of leaves.",
         "The previously listed treatments are most effective when at least two insecticides are rotated during each spraying."
       ],
-      "raw": "1. [Use disease-resistant cultivars.] Use disease-resistant cultivars.\n2. [Plant healthy transplants.] Plant healthy transplants.\n3. [Rotate crops annually.] Rotate crops annually.\n4. [Monitor whitefly population.] Monitor whitefly population.\n5. [Remove infected plants.] Remove infected plants.",
+      "raw": {
+        "What should I do with the plants that have it?": "Infected plants should be removed from the greenhouse or field and disposed of in the landfill or burned [34]. Disease management for conventional growers: There are various insecticides available for use on tomatoes to reduce whitefly populations which will aid in preventing the spread of TYLCV [35].",
+        "How do I stop it from spreading to my other plants?": "Rotate with non-host crops on an annual basis [16].\nUtilize whitefly proof screening, and ultraviolet (UV) absorbing plastic screens or 50-mesh density covers in greenhouse production [30].\nRemove infected plants and destroy them [34].",
+        "How do I keep it from coming back next year?": "Rotate with non-host crops on an annual basis [16].\nCrop rotation helps prevent the spread of TYLCV and minimizes the chance of the virus being present during the next growing season [17]."
+      },
       "steps": [
         {
-          "shown": "Use disease-resistant cultivars.",
+          "shown": "Infected plants should be removed from the greenhouse or field and disposed of in the landfill or burned.",
           "quoted": false,
           "check": {
-            "text": "Use disease-resistant cultivars.",
+            "text": "Infected plants should be removed from the greenhouse or field and disposed of in the landfill or burned.",
             "cited": [
-              0
+              28
             ],
             "ok": true,
             "support": 1.0,
             "problems": [],
-            "recited": true
+            "recited": false
           },
           "source": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus"
         },
         {
-          "shown": "“Avoid planting transplants that look unhealthy.”",
-          "quoted": true,
-          "check": {
-            "text": "Plant healthy transplants.",
-            "cited": [
-              6
-            ],
-            "ok": false,
-            "support": 0.667,
-            "problems": [
-              "words not in source: healthi",
-              "0 negations, source part has 1"
-            ],
-            "recited": true
-          },
-          "source": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus"
-        },
-        {
-          "shown": "Rotate crops annually.",
+          "shown": "Disease management for conventional growers: There are various insecticides available for use on tomatoes to reduce whitefly populations which will aid in preventing the spread of TYLCV.",
           "quoted": false,
           "check": {
-            "text": "Rotate crops annually.",
+            "text": "Disease management for conventional growers: There are various insecticides available for use on tomatoes to reduce whitefly populations which will aid in preventing the spread of TYLCV.",
+            "cited": [
+              29
+            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus"
+        },
+        {
+          "shown": "Rotate with non-host crops on an annual basis.",
+          "quoted": false,
+          "check": {
+            "text": "Rotate with non-host crops on an annual basis.",
             "cited": [
               9
             ],
@@ -634,25 +698,25 @@
           "source": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus"
         },
         {
-          "shown": "Monitor whitefly population.",
+          "shown": "Utilize whitefly proof screening, and ultraviolet (UV) absorbing plastic screens or 50-mesh density covers in greenhouse production.",
           "quoted": false,
           "check": {
-            "text": "Monitor whitefly population.",
+            "text": "Utilize whitefly proof screening, and ultraviolet (UV) absorbing plastic screens or 50-mesh density covers in greenhouse production.",
             "cited": [
-              14
+              24
             ],
             "ok": true,
             "support": 1.0,
             "problems": [],
-            "recited": true
+            "recited": false
           },
           "source": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus"
         },
         {
-          "shown": "Remove infected plants.",
+          "shown": "Remove infected plants and destroy them.",
           "quoted": false,
           "check": {
-            "text": "Remove infected plants.",
+            "text": "Remove infected plants and destroy them.",
             "cited": [
               27
             ],
@@ -697,211 +761,298 @@
         "In general, it’s good practice to maintain a proper amount of moisture in the soil and to clean up plant debris to help prevent disease.",
         "What follows are some common plant diseases to watch for in tomato."
       ],
-      "raw": "1. Continue watering regularly [1].\n2. Weeds can harm plants; limit them [6].\n3. Fertilize appropriately [9].",
+      "raw": {
+        "How should I water my tomato plants?": "Water plants at the time of planting and during dry periods [3].\nTomato plants should be watered to a soil depth of 8 to 10 inches as needed [4].",
+        "When should I fertilize my tomato plants?": "One or two applications of nitrogen should be sufficient for most soils, though some soils may also require phosphorus and potassium (see table 2) [10].\nApply ammonium nitrate or a similar nitrogen fertilizer early in July and then again two weeks later to ensure good growth [11].",
+        "What else keeps my tomato plants healthy?": "Once planted, tomatoes will need continued care to remain healthy [1].\nPlants may require occasional watering [2].\nWater plants at the time of planting and during dry periods [3]."
+      },
       "steps": [
         {
-          "shown": "“Once planted, tomatoes will need continued care to remain healthy.”",
-          "quoted": true,
+          "shown": "Water plants at the time of planting and during dry periods.",
+          "quoted": false,
           "check": {
-            "text": "Continue watering regularly.",
+            "text": "Water plants at the time of planting and during dry periods.",
+            "cited": [
+              2
+            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://hort.extension.wisc.edu/articles/home-grown-tomatoes-wisconsin/"
+        },
+        {
+          "shown": "Tomato plants should be watered to a soil depth of 8 to 10 inches as needed.",
+          "quoted": false,
+          "check": {
+            "text": "Tomato plants should be watered to a soil depth of 8 to 10 inches as needed.",
+            "cited": [
+              3
+            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://hort.extension.wisc.edu/articles/home-grown-tomatoes-wisconsin/"
+        },
+        {
+          "shown": "One or two applications of nitrogen should be sufficient for most soils, though some soils may also require phosphorus and potassium (see table 2).",
+          "quoted": false,
+          "check": {
+            "text": "One or two applications of nitrogen should be sufficient for most soils, though some soils may also require phosphorus and potassium (see table 2).",
+            "cited": [
+              9
+            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://hort.extension.wisc.edu/articles/home-grown-tomatoes-wisconsin/"
+        },
+        {
+          "shown": "Apply ammonium nitrate or a similar nitrogen fertilizer early in July and then again two weeks later to ensure good growth.",
+          "quoted": false,
+          "check": {
+            "text": "Apply ammonium nitrate or a similar nitrogen fertilizer early in July and then again two weeks later to ensure good growth.",
+            "cited": [
+              10
+            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
+            "recited": false
+          },
+          "source": "https://hort.extension.wisc.edu/articles/home-grown-tomatoes-wisconsin/"
+        },
+        {
+          "shown": "Once planted, tomatoes will need continued care to remain healthy.",
+          "quoted": false,
+          "check": {
+            "text": "Once planted, tomatoes will need continued care to remain healthy.",
             "cited": [
               0
             ],
-            "ok": false,
-            "support": 0.333,
-            "problems": [
-              "words not in source: regular water",
-              "adds action words: water"
-            ],
-            "recited": false
-          },
-          "source": "https://hort.extension.wisc.edu/articles/home-grown-tomatoes-wisconsin/"
-        },
-        {
-          "shown": "“Limiting the weeds in your garden will also help to keep your plants vigorous.”",
-          "quoted": true,
-          "check": {
-            "text": "Weeds can harm plants; limit them.",
-            "cited": [
-              5
-            ],
-            "ok": false,
-            "support": 0.75,
-            "problems": [
-              "words not in source: harm"
-            ],
-            "recited": false
-          },
-          "source": "https://hort.extension.wisc.edu/articles/home-grown-tomatoes-wisconsin/"
-        },
-        {
-          "shown": "“Tomato plants may also need fertilization during the growing season.”",
-          "quoted": true,
-          "check": {
-            "text": "Fertilize appropriately.",
-            "cited": [
-              8
-            ],
-            "ok": false,
-            "support": 0.5,
-            "problems": [
-              "words not in source: appropri"
-            ],
+            "ok": true,
+            "support": 1.0,
+            "problems": [],
             "recited": false
           },
           "source": "https://hort.extension.wisc.edu/articles/home-grown-tomatoes-wisconsin/"
         }
       ],
       "warnings": []
+    },
+    "early_blight+septoria_leaf_spot": {
+      "name": "early blight or Septoria leaf spot",
+      "classes": [
+        "early_blight",
+        "septoria_leaf_spot"
+      ],
+      "sources": [
+        {
+          "title": "Early Blight (UW Plant Disease Facts D0046)",
+          "url": "https://pddc.wisc.edu/2015/07/23/early-blight/",
+          "care_sha": "948680f0b122ea33",
+          "symptoms_sha": "33e522362b8bd874"
+        },
+        {
+          "title": "Septoria Leaf Spot (UW Plant Disease Facts D0100)",
+          "url": "https://pddc.wisc.edu/2015/08/16/septoria-leaf-spot/",
+          "care_sha": "ed118fe0521712ce",
+          "symptoms_sha": "5c2ade42ddc48b43"
+        }
+      ],
+      "sections": [
+        "early_blight",
+        "septoria_leaf_spot"
+      ]
     }
   },
   "signs": {
     "bacterial_spot": {
       "class": "bacterial_spot",
-      "raw": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas (<2>).",
+      "raw": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas [2].",
       "sentences": [
         "Bacterial spot can affect all above ground parts of a tomato plant, including the leaves, stems, and fruit.",
         "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas."
       ],
-      "shown": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas.",
+      "shown": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
       "quoted": false,
-      "check": {
-        "text": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas.",
-        "cited": [
-          1
-        ],
-        "ok": true,
-        "support": 1.0,
-        "problems": [],
-        "recited": true
-      }
+      "checks": [
+        {
+          "text": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
+          "cited": [
+            1
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        }
+      ]
     },
     "early_blight": {
       "class": "early_blight",
-      "raw": "B: Roughly circular, brown spots on leaves and stems, enlarging to form concentric rings, resembling targets. [1]",
+      "raw": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems [1]. As these spots enlarge, concentric rings appear giving the areas a target-like appearance [2].",
       "sentences": [
         "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems.",
         "As these spots enlarge, concentric rings appear giving the areas a target-like appearance."
       ],
-      "shown": "“As these spots enlarge, concentric rings appear giving the areas a target-like appearance.”",
-      "quoted": true,
-      "check": {
-        "text": "Roughly circular, brown spots on leaves and stems, enlarging to form concentric rings, resembling targets.",
-        "cited": [
-          0
-        ],
-        "ok": false,
-        "support": 0.5,
-        "problems": [
-          "words not in source: concentr enlarg form resembl ring target"
-        ],
-        "recited": false
-      }
+      "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance.",
+      "quoted": false,
+      "checks": [
+        {
+          "text": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems.",
+          "cited": [
+            0
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        },
+        {
+          "text": "As these spots enlarge, concentric rings appear giving the areas a target-like appearance.",
+          "cited": [
+            1
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        }
+      ]
     },
     "late_blight": {
       "class": "late_blight",
-      "raw": "Blight spots appear on leaves first as small, pale green or olive green areas that rapidly expand into larger brown-black, water-soaked, and oily lesions.",
+      "raw": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking [1].",
       "sentences": [
         "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking."
       ],
-      "shown": "“On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.”",
-      "quoted": true,
-      "check": {
-        "text": "Blight spots appear on leaves first as small, pale green or olive green areas that rapidly expand into larger brown-black, water-soaked, and oily lesions.",
-        "cited": [
-          0
-        ],
-        "ok": false,
-        "support": 0.6,
-        "problems": [
-          "words not in source: appear expand first larger lesion rapid small spot"
-        ],
-        "recited": true
-      }
+      "shown": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+      "quoted": false,
+      "checks": [
+        {
+          "text": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+          "cited": [
+            0
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        }
+      ]
     },
     "leaf_mold": {
       "class": "leaf_mold",
-      "raw": "B: Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside. [1]",
+      "raw": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown [1].\nOn the underside, a velvety olive-green to brown mold develops [2].",
       "sentences": [
         "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown.",
         "On the underside, a velvety olive-green to brown mold develops."
       ],
-      "shown": "Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside.",
+      "shown": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown. On the underside, a velvety olive-green to brown mold develops.",
       "quoted": false,
-      "check": {
-        "text": "Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside.",
-        "cited": [
-          0,
-          1
-        ],
-        "ok": true,
-        "support": 1.0,
-        "problems": [],
-        "recited": true
-      }
+      "checks": [
+        {
+          "text": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown.",
+          "cited": [
+            0
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        },
+        {
+          "text": "On the underside, a velvety olive-green to brown mold develops.",
+          "cited": [
+            1
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        }
+      ]
     },
     "septoria_leaf_spot": {
       "class": "septoria_leaf_spot",
-      "raw": "B: Small white centers surrounded by dark borders on leaves and stems. [1]",
+      "raw": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems [1]. These spots typically have a whitish center and a dark border [2].",
       "sentences": [
         "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems.",
         "These spots typically have a whitish center and a dark border."
       ],
-      "shown": "“These spots typically have a whitish center and a dark border.”",
-      "quoted": true,
-      "check": {
-        "text": "Small white centers surrounded by dark borders on leaves and stems.",
-        "cited": [
-          0
-        ],
-        "ok": false,
-        "support": 0.375,
-        "problems": [
-          "words not in source: border center dark surround white"
-        ],
-        "recited": false
-      }
+      "shown": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+      "quoted": false,
+      "checks": [
+        {
+          "text": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems.",
+          "cited": [
+            0
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        },
+        {
+          "text": "These spots typically have a whitish center and a dark border.",
+          "cited": [
+            1
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        }
+      ]
     },
     "mosaic_virus": {
       "class": "mosaic_virus",
-      "raw": "Blighted, distorted, puckered, curled, misshapen [<2>]",
+      "raw": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size [2].",
       "sentences": [
         "Symptoms of tobacco mosaic vary in type and severity depending on the plant infected, plant age, the variant of the virus involved, and environmental conditions.",
         "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size."
       ],
-      "shown": "“On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.”",
-      "quoted": true,
-      "check": {
-        "text": "Blighted, distorted, puckered, curled, misshapen.",
-        "cited": [
-          1
-        ],
-        "ok": false,
-        "support": 0.4,
-        "problems": [
-          "words not in source: blight misshapen pucker"
-        ],
-        "recited": false
-      }
+      "shown": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+      "quoted": false,
+      "checks": [
+        {
+          "text": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+          "cited": [
+            1
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        }
+      ]
     },
     "yellow_leaf_curl_virus": {
       "class": "yellow_leaf_curl_virus",
-      "raw": "B: Crumpled appearance, curling, and interveinal/marginal chlorosis [<1>]",
+      "raw": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling [1].",
       "sentences": [
         "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling."
       ],
-      "shown": "Crumpled appearance, curling, and interveinal/marginal chlorosis.",
+      "shown": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
       "quoted": false,
-      "check": {
-        "text": "Crumpled appearance, curling, and interveinal/marginal chlorosis.",
-        "cited": [
-          0
-        ],
-        "ok": true,
-        "support": 1.0,
-        "problems": [],
-        "recited": false
-      }
+      "checks": [
+        {
+          "text": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
+          "cited": [
+            0
+          ],
+          "ok": true,
+          "support": 1.0,
+          "problems": [],
+          "recited": false
+        }
+      ]
     }
   },
   "questions": [
@@ -914,29 +1065,39 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas.",
+          "shown": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
           "quoted": false,
           "members": [
             "bacterial_spot"
           ],
           "leads_to": "bacterial_spot",
           "distinctive": [
+            "1/8",
             "bacteri",
+            "e",
+            "inch",
+            "less",
+            "look",
             "small",
             "soak",
             "sometim",
-            "water"
+            "water",
+            "wet"
           ]
         },
         "B": {
-          "shown": "“As these spots enlarge, concentric rings appear giving the areas a target-like appearance.”",
-          "quoted": true,
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance.",
+          "quoted": false,
           "members": [
             "early_blight"
           ],
           "leads_to": "early_blight",
           "distinctive": [
+            "base",
+            "blight",
             "concentr",
+            "earli",
+            "first",
             "give",
             "ring",
             "target"
@@ -954,23 +1115,27 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas.",
+          "shown": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
           "quoted": false,
           "members": [
             "bacterial_spot"
           ],
           "leads_to": "bacterial_spot",
           "distinctive": [
+            "1/8",
             "appear",
             "bacteri",
             "circular",
+            "e",
+            "inch",
+            "less",
             "small",
             "sometim"
           ]
         },
         "B": {
-          "shown": "“On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.”",
-          "quoted": true,
+          "shown": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+          "quoted": false,
           "members": [
             "late_blight"
           ],
@@ -1000,24 +1165,29 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas.",
+          "shown": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
           "quoted": false,
           "members": [
             "bacterial_spot"
           ],
           "leads_to": "bacterial_spot",
           "distinctive": [
+            "1/8",
             "appear",
             "bacteri",
             "circular",
+            "e",
+            "inch",
+            "less",
             "small",
             "soak",
             "sometim",
-            "water"
+            "water",
+            "wet"
           ]
         },
         "B": {
-          "shown": "Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside.",
+          "shown": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown. On the underside, a velvety olive-green to brown mold develops.",
           "quoted": false,
           "members": [
             "leaf_mold"
@@ -1025,9 +1195,11 @@
           "leads_to": "leaf_mold",
           "distinctive": [
             "bright",
+            "develop",
             "mold",
             "oliv",
             "pale",
+            "show",
             "surfac",
             "undersid",
             "upper",
@@ -1046,32 +1218,42 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas.",
+          "shown": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
           "quoted": false,
           "members": [
             "bacterial_spot"
           ],
           "leads_to": "bacterial_spot",
           "distinctive": [
+            "1/8",
             "area",
             "bacteri",
             "circular",
+            "e",
+            "less",
+            "look",
             "soak",
             "sometim",
-            "water"
+            "water",
+            "wet"
           ]
         },
         "B": {
-          "shown": "“These spots typically have a whitish center and a dark border.”",
-          "quoted": true,
+          "shown": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
           "members": [
             "septoria_leaf_spot"
           ],
           "leads_to": "septoria_leaf_spot",
           "distinctive": [
+            "approxim",
+            "base",
             "border",
             "center",
             "dark",
+            "diamet",
+            "first",
+            "septoria",
             "white"
           ]
         }
@@ -1087,26 +1269,32 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas.",
+          "shown": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
           "quoted": false,
           "members": [
             "bacterial_spot"
           ],
           "leads_to": "bacterial_spot",
           "distinctive": [
+            "1/8",
             "appear",
             "bacteri",
             "circular",
+            "e",
+            "inch",
+            "less",
+            "look",
             "small",
             "soak",
             "sometim",
             "spot",
-            "water"
+            "water",
+            "wet"
           ]
         },
         "B": {
-          "shown": "“On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.”",
-          "quoted": true,
+          "shown": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+          "quoted": false,
           "members": [
             "mosaic_virus"
           ],
@@ -1140,36 +1328,50 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas.",
+          "shown": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
           "quoted": false,
           "members": [
             "bacterial_spot"
           ],
           "leads_to": "bacterial_spot",
           "distinctive": [
+            "1/8",
             "area",
             "bacteri",
             "circular",
+            "e",
+            "inch",
+            "less",
+            "look",
             "small",
             "soak",
             "sometim",
             "spot",
-            "water"
+            "water",
+            "wet"
           ]
         },
         "B": {
-          "shown": "Crumpled appearance, curling, and interveinal/marginal chlorosis.",
+          "shown": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
           "quoted": false,
           "members": [
             "yellow_leaf_curl_virus"
           ],
           "leads_to": "yellow_leaf_curl_virus",
           "distinctive": [
+            "2",
             "chlorosi",
             "crumpl",
             "curl",
+            "downward",
+            "figur",
             "intervein",
-            "margin"
+            "margin",
+            "overal",
+            "primari",
+            "tylcv",
+            "upward",
+            "young"
           ]
         }
       },
@@ -1184,23 +1386,29 @@
       "stem": "Look closely at the leaf. Do you see this?",
       "choices": {
         "A": {
-          "shown": "Bacterial spot appears on leaves as small, sometimes water-soaked circular areas.",
+          "shown": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
           "quoted": false,
           "members": [
             "bacterial_spot"
           ],
           "leads_to": "bacterial_spot",
           "distinctive": [
+            "1/8",
             "appear",
             "area",
             "bacteri",
             "circular",
+            "e",
+            "inch",
             "leaf",
+            "less",
+            "look",
             "small",
             "soak",
             "sometim",
             "spot",
-            "water"
+            "water",
+            "wet"
           ]
         },
         "B": {
@@ -1216,6 +1424,62 @@
     },
     {
       "pair": [
+        "bacterial_spot",
+        "early_blight+septoria_leaf_spot"
+      ],
+      "asked": true,
+      "stem": "Look closely at the leaf. Which of these fits it better?",
+      "choices": {
+        "A": {
+          "shown": "Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.",
+          "quoted": false,
+          "members": [
+            "bacterial_spot"
+          ],
+          "leads_to": "bacterial_spot",
+          "distinctive": [
+            "1/8",
+            "bacteri",
+            "e",
+            "less",
+            "look",
+            "soak",
+            "sometim",
+            "water",
+            "wet"
+          ]
+        },
+        "B": {
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance. or Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
+          "members": [
+            "early_blight",
+            "septoria_leaf_spot"
+          ],
+          "leads_to": "early_blight+septoria_leaf_spot",
+          "distinctive": [
+            "approxim",
+            "base",
+            "blight",
+            "border",
+            "center",
+            "concentr",
+            "dark",
+            "diamet",
+            "earli",
+            "first",
+            "give",
+            "ring",
+            "septoria",
+            "target",
+            "white"
+          ]
+        }
+      },
+      "not_sure": "refer"
+    },
+    {
+      "pair": [
         "early_blight",
         "late_blight"
       ],
@@ -1223,23 +1487,28 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“As these spots enlarge, concentric rings appear giving the areas a target-like appearance.”",
-          "quoted": true,
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance.",
+          "quoted": false,
           "members": [
             "early_blight"
           ],
           "leads_to": "early_blight",
           "distinctive": [
             "appear",
+            "base",
+            "circular",
             "concentr",
+            "first",
             "give",
             "like",
+            "rough",
+            "symptom",
             "target"
           ]
         },
         "B": {
-          "shown": "“On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.”",
-          "quoted": true,
+          "shown": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+          "quoted": false,
           "members": [
             "late_blight"
           ],
@@ -1273,24 +1542,31 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“As these spots enlarge, concentric rings appear giving the areas a target-like appearance.”",
-          "quoted": true,
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance.",
+          "quoted": false,
           "members": [
             "early_blight"
           ],
           "leads_to": "early_blight",
           "distinctive": [
             "appear",
+            "base",
+            "blight",
+            "circular",
             "concentr",
+            "earli",
             "enlarg",
+            "first",
             "give",
             "like",
             "ring",
+            "rough",
+            "symptom",
             "target"
           ]
         },
         "B": {
-          "shown": "Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside.",
+          "shown": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown. On the underside, a velvety olive-green to brown mold develops.",
           "quoted": false,
           "members": [
             "leaf_mold"
@@ -1298,12 +1574,15 @@
           "leads_to": "leaf_mold",
           "distinctive": [
             "bright",
+            "develop",
             "green",
             "mold",
             "oliv",
             "pale",
+            "show",
             "surfac",
             "turn",
+            "typic",
             "undersid",
             "upper",
             "velveti"
@@ -1321,33 +1600,44 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“As these spots enlarge, concentric rings appear giving the areas a target-like appearance.”",
-          "quoted": true,
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance.",
+          "quoted": false,
           "members": [
             "early_blight"
           ],
           "leads_to": "early_blight",
           "distinctive": [
             "area",
+            "blight",
+            "brown",
+            "circular",
             "concentr",
+            "earli",
             "enlarg",
             "give",
             "like",
             "ring",
+            "rough",
             "target"
           ]
         },
         "B": {
-          "shown": "“These spots typically have a whitish center and a dark border.”",
-          "quoted": true,
+          "shown": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
           "members": [
             "septoria_leaf_spot"
           ],
           "leads_to": "septoria_leaf_spot",
           "distinctive": [
+            "1/4",
+            "approxim",
             "border",
             "center",
             "dark",
+            "diamet",
+            "inch",
+            "septoria",
+            "small",
             "typic",
             "white"
           ]
@@ -1364,25 +1654,33 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“As these spots enlarge, concentric rings appear giving the areas a target-like appearance.”",
-          "quoted": true,
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance.",
+          "quoted": false,
           "members": [
             "early_blight"
           ],
           "leads_to": "early_blight",
           "distinctive": [
             "appear",
+            "base",
+            "blight",
+            "brown",
+            "circular",
             "concentr",
+            "earli",
             "enlarg",
+            "first",
             "give",
             "ring",
+            "rough",
             "spot",
+            "stem",
             "target"
           ]
         },
         "B": {
-          "shown": "“On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.”",
-          "quoted": true,
+          "shown": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+          "quoted": false,
           "members": [
             "mosaic_virus"
           ],
@@ -1420,36 +1718,53 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“As these spots enlarge, concentric rings appear giving the areas a target-like appearance.”",
-          "quoted": true,
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance.",
+          "quoted": false,
           "members": [
             "early_blight"
           ],
           "leads_to": "early_blight",
           "distinctive": [
             "area",
+            "base",
+            "blight",
+            "brown",
+            "circular",
             "concentr",
+            "earli",
             "enlarg",
+            "first",
             "give",
             "like",
             "ring",
+            "rough",
             "spot",
+            "stem",
             "target"
           ]
         },
         "B": {
-          "shown": "Crumpled appearance, curling, and interveinal/marginal chlorosis.",
+          "shown": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
           "quoted": false,
           "members": [
             "yellow_leaf_curl_virus"
           ],
           "leads_to": "yellow_leaf_curl_virus",
           "distinctive": [
+            "2",
             "chlorosi",
             "crumpl",
             "curl",
+            "downward",
+            "figur",
             "intervein",
-            "margin"
+            "margin",
+            "overal",
+            "primari",
+            "tomato",
+            "tylcv",
+            "upward",
+            "young"
           ]
         }
       },
@@ -1464,8 +1779,8 @@
       "stem": "Look closely at the leaf. Do you see this?",
       "choices": {
         "A": {
-          "shown": "“As these spots enlarge, concentric rings appear giving the areas a target-like appearance.”",
-          "quoted": true,
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance.",
+          "quoted": false,
           "members": [
             "early_blight"
           ],
@@ -1473,12 +1788,24 @@
           "distinctive": [
             "appear",
             "area",
+            "base",
+            "blight",
+            "brown",
+            "circular",
             "concentr",
+            "earli",
             "enlarg",
+            "first",
             "give",
+            "leaf",
             "like",
+            "plant",
             "ring",
+            "rough",
+            "sick",
             "spot",
+            "stem",
+            "symptom",
             "target"
           ]
         },
@@ -1502,8 +1829,8 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.”",
-          "quoted": true,
+          "shown": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+          "quoted": false,
           "members": [
             "late_blight"
           ],
@@ -1522,7 +1849,7 @@
           ]
         },
         "B": {
-          "shown": "Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside.",
+          "shown": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown. On the underside, a velvety olive-green to brown mold develops.",
           "quoted": false,
           "members": [
             "leaf_mold"
@@ -1531,8 +1858,10 @@
           "distinctive": [
             "bright",
             "mold",
+            "show",
             "surfac",
             "turn",
+            "typic",
             "undersid",
             "upper",
             "velveti",
@@ -1551,8 +1880,8 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.”",
-          "quoted": true,
+          "shown": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+          "quoted": false,
           "members": [
             "late_blight"
           ],
@@ -1579,15 +1908,24 @@
           ]
         },
         "B": {
-          "shown": "“These spots typically have a whitish center and a dark border.”",
-          "quoted": true,
+          "shown": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
           "members": [
             "septoria_leaf_spot"
           ],
           "leads_to": "septoria_leaf_spot",
           "distinctive": [
+            "1/4",
+            "appear",
+            "approxim",
+            "base",
             "border",
             "center",
+            "diamet",
+            "first",
+            "inch",
+            "small",
+            "symptom",
             "typic"
           ]
         }
@@ -1603,8 +1941,8 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.”",
-          "quoted": true,
+          "shown": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+          "quoted": false,
           "members": [
             "late_blight"
           ],
@@ -1630,8 +1968,8 @@
           ]
         },
         "B": {
-          "shown": "“On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.”",
-          "quoted": true,
+          "shown": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+          "quoted": false,
           "members": [
             "mosaic_virus"
           ],
@@ -1669,8 +2007,8 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.”",
-          "quoted": true,
+          "shown": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+          "quoted": false,
           "members": [
             "late_blight"
           ],
@@ -1696,19 +2034,28 @@
           ]
         },
         "B": {
-          "shown": "Crumpled appearance, curling, and interveinal/marginal chlorosis.",
+          "shown": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
           "quoted": false,
           "members": [
             "yellow_leaf_curl_virus"
           ],
           "leads_to": "yellow_leaf_curl_virus",
           "distinctive": [
+            "2",
             "appear",
             "chlorosi",
             "crumpl",
             "curl",
+            "downward",
+            "figur",
             "intervein",
-            "margin"
+            "margin",
+            "overal",
+            "primari",
+            "symptom",
+            "tylcv",
+            "upward",
+            "young"
           ]
         }
       },
@@ -1723,8 +2070,8 @@
       "stem": "Look closely at the leaf. Do you see this?",
       "choices": {
         "A": {
-          "shown": "“On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.”",
-          "quoted": true,
+          "shown": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+          "quoted": false,
           "members": [
             "late_blight"
           ],
@@ -1757,6 +2104,70 @@
           "leads_to": "healthy",
           "distinctive": [
             "(no sign)"
+          ]
+        }
+      },
+      "not_sure": "refer"
+    },
+    {
+      "pair": [
+        "late_blight",
+        "early_blight+septoria_leaf_spot"
+      ],
+      "asked": true,
+      "stem": "Look closely at the leaf. Which of these fits it better?",
+      "choices": {
+        "A": {
+          "shown": "On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.",
+          "quoted": false,
+          "members": [
+            "late_blight"
+          ],
+          "leads_to": "late_blight",
+          "distinctive": [
+            "becom",
+            "begin",
+            "black",
+            "green",
+            "late",
+            "look",
+            "oili",
+            "oliv",
+            "pale",
+            "potato",
+            "quick",
+            "soak",
+            "tomato",
+            "water"
+          ]
+        },
+        "B": {
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance. or Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
+          "members": [
+            "early_blight",
+            "septoria_leaf_spot"
+          ],
+          "leads_to": "early_blight+septoria_leaf_spot",
+          "distinctive": [
+            "1/4",
+            "appear",
+            "approxim",
+            "base",
+            "border",
+            "center",
+            "circular",
+            "concentr",
+            "diamet",
+            "first",
+            "give",
+            "inch",
+            "like",
+            "rough",
+            "small",
+            "symptom",
+            "target",
+            "typic"
           ]
         }
       },
@@ -1771,7 +2182,7 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside.",
+          "shown": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown. On the underside, a velvety olive-green to brown mold develops.",
           "quoted": false,
           "members": [
             "leaf_mold"
@@ -1780,10 +2191,12 @@
           "distinctive": [
             "bright",
             "brown",
+            "develop",
             "green",
             "mold",
             "oliv",
             "pale",
+            "show",
             "surfac",
             "turn",
             "undersid",
@@ -1793,16 +2206,26 @@
           ]
         },
         "B": {
-          "shown": "“These spots typically have a whitish center and a dark border.”",
-          "quoted": true,
+          "shown": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
           "members": [
             "septoria_leaf_spot"
           ],
           "leads_to": "septoria_leaf_spot",
           "distinctive": [
+            "1/4",
+            "appear",
+            "approxim",
+            "base",
             "border",
             "center",
             "dark",
+            "diamet",
+            "first",
+            "inch",
+            "septoria",
+            "small",
+            "symptom",
             "white"
           ]
         }
@@ -1818,7 +2241,7 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside.",
+          "shown": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown. On the underside, a velvety olive-green to brown mold develops.",
           "quoted": false,
           "members": [
             "leaf_mold"
@@ -1827,10 +2250,12 @@
           "distinctive": [
             "bright",
             "brown",
+            "develop",
             "green",
             "mold",
             "oliv",
             "pale",
+            "show",
             "spot",
             "surfac",
             "turn",
@@ -1841,8 +2266,8 @@
           ]
         },
         "B": {
-          "shown": "“On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.”",
-          "quoted": true,
+          "shown": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+          "quoted": false,
           "members": [
             "mosaic_virus"
           ],
@@ -1879,7 +2304,7 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside.",
+          "shown": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown. On the underside, a velvety olive-green to brown mold develops.",
           "quoted": false,
           "members": [
             "leaf_mold"
@@ -1892,9 +2317,11 @@
             "mold",
             "oliv",
             "pale",
+            "show",
             "spot",
             "surfac",
             "turn",
+            "typic",
             "undersid",
             "upper",
             "velveti",
@@ -1902,19 +2329,29 @@
           ]
         },
         "B": {
-          "shown": "Crumpled appearance, curling, and interveinal/marginal chlorosis.",
+          "shown": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
           "quoted": false,
           "members": [
             "yellow_leaf_curl_virus"
           ],
           "leads_to": "yellow_leaf_curl_virus",
           "distinctive": [
+            "2",
             "appear",
             "chlorosi",
             "crumpl",
             "curl",
+            "downward",
+            "figur",
             "intervein",
-            "margin"
+            "margin",
+            "overal",
+            "primari",
+            "symptom",
+            "tomato",
+            "tylcv",
+            "upward",
+            "young"
           ]
         }
       },
@@ -1929,7 +2366,7 @@
       "stem": "Look closely at the leaf. Do you see this?",
       "choices": {
         "A": {
-          "shown": "Pale green to yellowish spots on the upper leaf surface, turning bright yellow or brown; velvety olive-green to brown mold on the underside.",
+          "shown": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown. On the underside, a velvety olive-green to brown mold develops.",
           "quoted": false,
           "members": [
             "leaf_mold"
@@ -1938,14 +2375,18 @@
           "distinctive": [
             "bright",
             "brown",
+            "develop",
             "green",
             "leaf",
             "mold",
             "oliv",
             "pale",
+            "show",
+            "sick",
             "spot",
             "surfac",
             "turn",
+            "typic",
             "undersid",
             "upper",
             "velveti",
@@ -1965,6 +2406,74 @@
     },
     {
       "pair": [
+        "leaf_mold",
+        "early_blight+septoria_leaf_spot"
+      ],
+      "asked": true,
+      "stem": "Look closely at the leaf. Which of these fits it better?",
+      "choices": {
+        "A": {
+          "shown": "The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown. On the underside, a velvety olive-green to brown mold develops.",
+          "quoted": false,
+          "members": [
+            "leaf_mold"
+          ],
+          "leads_to": "leaf_mold",
+          "distinctive": [
+            "bright",
+            "develop",
+            "green",
+            "mold",
+            "oliv",
+            "pale",
+            "show",
+            "surfac",
+            "turn",
+            "undersid",
+            "upper",
+            "velveti"
+          ]
+        },
+        "B": {
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance. or Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
+          "members": [
+            "early_blight",
+            "septoria_leaf_spot"
+          ],
+          "leads_to": "early_blight+septoria_leaf_spot",
+          "distinctive": [
+            "1/4",
+            "appear",
+            "approxim",
+            "base",
+            "blight",
+            "border",
+            "center",
+            "circular",
+            "concentr",
+            "dark",
+            "diamet",
+            "earli",
+            "enlarg",
+            "first",
+            "give",
+            "inch",
+            "like",
+            "ring",
+            "rough",
+            "septoria",
+            "small",
+            "symptom",
+            "target",
+            "white"
+          ]
+        }
+      },
+      "not_sure": "refer"
+    },
+    {
+      "pair": [
         "septoria_leaf_spot",
         "mosaic_virus"
       ],
@@ -1972,22 +2481,32 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“These spots typically have a whitish center and a dark border.”",
-          "quoted": true,
+          "shown": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
           "members": [
             "septoria_leaf_spot"
           ],
           "leads_to": "septoria_leaf_spot",
           "distinctive": [
+            "1/4",
+            "appear",
+            "approxim",
+            "base",
             "border",
             "center",
+            "diamet",
+            "first",
+            "inch",
+            "septoria",
+            "small",
             "spot",
+            "stem",
             "white"
           ]
         },
         "B": {
-          "shown": "“On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.”",
-          "quoted": true,
+          "shown": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+          "quoted": false,
           "members": [
             "mosaic_virus"
           ],
@@ -2024,34 +2543,52 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“These spots typically have a whitish center and a dark border.”",
-          "quoted": true,
+          "shown": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
           "members": [
             "septoria_leaf_spot"
           ],
           "leads_to": "septoria_leaf_spot",
           "distinctive": [
+            "1/4",
+            "approxim",
+            "base",
             "border",
             "center",
             "dark",
+            "diamet",
+            "first",
+            "inch",
+            "septoria",
+            "small",
             "spot",
+            "stem",
             "typic",
             "white"
           ]
         },
         "B": {
-          "shown": "Crumpled appearance, curling, and interveinal/marginal chlorosis.",
+          "shown": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
           "quoted": false,
           "members": [
             "yellow_leaf_curl_virus"
           ],
           "leads_to": "yellow_leaf_curl_virus",
           "distinctive": [
+            "2",
             "chlorosi",
             "crumpl",
             "curl",
+            "downward",
+            "figur",
             "intervein",
-            "margin"
+            "margin",
+            "overal",
+            "primari",
+            "tomato",
+            "tylcv",
+            "upward",
+            "young"
           ]
         }
       },
@@ -2066,17 +2603,31 @@
       "stem": "Look closely at the leaf. Do you see this?",
       "choices": {
         "A": {
-          "shown": "“These spots typically have a whitish center and a dark border.”",
-          "quoted": true,
+          "shown": "Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
           "members": [
             "septoria_leaf_spot"
           ],
           "leads_to": "septoria_leaf_spot",
           "distinctive": [
+            "1/4",
+            "appear",
+            "approxim",
+            "base",
             "border",
             "center",
             "dark",
+            "diamet",
+            "first",
+            "inch",
+            "leaf",
+            "plant",
+            "septoria",
+            "sick",
+            "small",
             "spot",
+            "stem",
+            "symptom",
             "typic",
             "white"
           ]
@@ -2101,8 +2652,8 @@
       "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "“On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.”",
-          "quoted": true,
+          "shown": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+          "quoted": false,
           "members": [
             "mosaic_virus"
           ],
@@ -2129,18 +2680,27 @@
           ]
         },
         "B": {
-          "shown": "Crumpled appearance, curling, and interveinal/marginal chlorosis.",
+          "shown": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
           "quoted": false,
           "members": [
             "yellow_leaf_curl_virus"
           ],
           "leads_to": "yellow_leaf_curl_virus",
           "distinctive": [
+            "2",
             "appear",
             "chlorosi",
             "crumpl",
+            "downward",
+            "figur",
             "intervein",
-            "margin"
+            "margin",
+            "overal",
+            "primari",
+            "tomato",
+            "tylcv",
+            "upward",
+            "young"
           ]
         }
       },
@@ -2155,8 +2715,8 @@
       "stem": "Look closely at the leaf. Do you see this?",
       "choices": {
         "A": {
-          "shown": "“On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.”",
-          "quoted": true,
+          "shown": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+          "quoted": false,
           "members": [
             "mosaic_virus"
           ],
@@ -2183,6 +2743,124 @@
             "symptom",
             "typic",
             "wrinkl"
+          ]
+        },
+        "B": {
+          "shown": "No, I do not see this on the leaf.",
+          "fixed_text": true,
+          "leads_to": "healthy",
+          "distinctive": [
+            "(no sign)"
+          ]
+        }
+      },
+      "not_sure": "refer"
+    },
+    {
+      "pair": [
+        "mosaic_virus",
+        "early_blight+septoria_leaf_spot"
+      ],
+      "asked": true,
+      "stem": "Look closely at the leaf. Which of these fits it better?",
+      "choices": {
+        "A": {
+          "shown": "On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.",
+          "quoted": false,
+          "members": [
+            "mosaic_virus"
+          ],
+          "leads_to": "mosaic_virus",
+          "distinctive": [
+            "blotchi",
+            "call",
+            "cup",
+            "curl",
+            "distort",
+            "elong",
+            "growth",
+            "includ",
+            "light",
+            "mosaic",
+            "normal",
+            "roughen",
+            "size",
+            "smaller",
+            "strap",
+            "wrinkl"
+          ]
+        },
+        "B": {
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance. or Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
+          "members": [
+            "early_blight",
+            "septoria_leaf_spot"
+          ],
+          "leads_to": "early_blight+septoria_leaf_spot",
+          "distinctive": [
+            "1/4",
+            "appear",
+            "approxim",
+            "base",
+            "blight",
+            "border",
+            "brown",
+            "center",
+            "circular",
+            "concentr",
+            "diamet",
+            "earli",
+            "enlarg",
+            "first",
+            "give",
+            "inch",
+            "ring",
+            "rough",
+            "septoria",
+            "small",
+            "spot",
+            "stem",
+            "target",
+            "white"
+          ]
+        }
+      },
+      "not_sure": "refer"
+    },
+    {
+      "pair": [
+        "yellow_leaf_curl_virus",
+        "healthy"
+      ],
+      "asked": true,
+      "stem": "Look closely at the leaf. Do you see this?",
+      "choices": {
+        "A": {
+          "shown": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
+          "quoted": false,
+          "members": [
+            "yellow_leaf_curl_virus"
+          ],
+          "leads_to": "yellow_leaf_curl_virus",
+          "distinctive": [
+            "2",
+            "appear",
+            "chlorosi",
+            "crumpl",
+            "curl",
+            "downward",
+            "figur",
+            "intervein",
+            "leaf",
+            "margin",
+            "overal",
+            "primari",
+            "symptom",
+            "tomato",
+            "tylcv",
+            "upward",
+            "young"
           ]
         },
         "B": {
@@ -2199,25 +2877,125 @@
     {
       "pair": [
         "yellow_leaf_curl_virus",
-        "healthy"
+        "early_blight+septoria_leaf_spot"
       ],
       "asked": true,
-      "stem": "Look closely at the leaf. Do you see this?",
+      "stem": "Look closely at the leaf. Which of these fits it better?",
       "choices": {
         "A": {
-          "shown": "Crumpled appearance, curling, and interveinal/marginal chlorosis.",
+          "shown": "On tomatoes, the primary symptoms of TYLCV are interveinal and marginal chlorosis of young leaves (Figure 2), an overall crumpled appearance of the leaves, and upward and downward leaf-curling.",
           "quoted": false,
           "members": [
             "yellow_leaf_curl_virus"
           ],
           "leads_to": "yellow_leaf_curl_virus",
           "distinctive": [
-            "appear",
+            "2",
             "chlorosi",
             "crumpl",
             "curl",
+            "downward",
+            "figur",
             "intervein",
-            "margin"
+            "margin",
+            "overal",
+            "primari",
+            "tomato",
+            "tylcv",
+            "upward",
+            "young"
+          ]
+        },
+        "B": {
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance. or Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
+          "members": [
+            "early_blight",
+            "septoria_leaf_spot"
+          ],
+          "leads_to": "early_blight+septoria_leaf_spot",
+          "distinctive": [
+            "1/4",
+            "approxim",
+            "area",
+            "base",
+            "blight",
+            "border",
+            "brown",
+            "center",
+            "circular",
+            "concentr",
+            "dark",
+            "diamet",
+            "earli",
+            "enlarg",
+            "first",
+            "give",
+            "inch",
+            "like",
+            "ring",
+            "rough",
+            "septoria",
+            "small",
+            "spot",
+            "stem",
+            "target",
+            "typic",
+            "white"
+          ]
+        }
+      },
+      "not_sure": "refer"
+    },
+    {
+      "pair": [
+        "early_blight+septoria_leaf_spot",
+        "healthy"
+      ],
+      "asked": true,
+      "stem": "Look closely at the leaf. Do you see this?",
+      "choices": {
+        "A": {
+          "shown": "Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. As these spots enlarge, concentric rings appear giving the areas a target-like appearance. or Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems. These spots typically have a whitish center and a dark border.",
+          "quoted": false,
+          "members": [
+            "early_blight",
+            "septoria_leaf_spot"
+          ],
+          "leads_to": "early_blight+septoria_leaf_spot",
+          "distinctive": [
+            "1/4",
+            "appear",
+            "approxim",
+            "area",
+            "base",
+            "blight",
+            "border",
+            "brown",
+            "center",
+            "circular",
+            "concentr",
+            "dark",
+            "diamet",
+            "earli",
+            "enlarg",
+            "first",
+            "give",
+            "inch",
+            "leaf",
+            "like",
+            "plant",
+            "ring",
+            "rough",
+            "septoria",
+            "sick",
+            "small",
+            "spot",
+            "stem",
+            "symptom",
+            "target",
+            "typic",
+            "white"
           ]
         },
         "B": {

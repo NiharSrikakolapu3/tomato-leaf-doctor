@@ -35,7 +35,7 @@ from passages import load_passages
 from textmatch import content_stems, jaccard
 
 HERE = Path(__file__).parent
-ARMS = {"baseline": "lab", "change": "lab_field"}
+ARMS = ("baseline", "change")
 SEEDS = (0, 1, 2)
 VIEWS = ("finder_box", "whole")
 SERVED = "change_ensemble"
@@ -46,9 +46,9 @@ MAX_MERGES = 2
 
 def load_seeds(folder):
     seeds = {}
-    for arm, prefix in ARMS.items():
+    for arm in ARMS:
         for seed in SEEDS:
-            data = np.load(folder / f"{prefix}_seed{seed}.npz")
+            data = np.load(folder / f"{arm}_seed{seed}.npz")
             assert list(data["classes"]) == CLASSES, "class order must match labels.py"
             seeds[(arm, seed)] = {key: data[key] for key in data.files}
     return seeds

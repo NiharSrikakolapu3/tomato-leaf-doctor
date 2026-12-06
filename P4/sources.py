@@ -24,6 +24,9 @@ class Source:
     care: list = field(default_factory=list)
     # Start of the symptom sentence that names the sign the sheet's own photo points at.
     key_sign: str = ""
+    # Starts of headings that only label part of the page ("Disease management for homeowners").
+    # Other kept headings are actions ("Use reflective mulch") and stay in the passage.
+    labels: tuple = ()
 
 
 def uw_sheet(title, url, name, key_sign):
@@ -84,6 +87,7 @@ SOURCES = {
         symptoms=[("Signs and Symptoms", "Look-alike conditions")],
         care=[("General Disease Management", "References")],
         key_sign="On tomatoes, the primary symptoms",
+        labels=("Disease management for",),
     ),
     "healthy": Source(
         title="Homegrown Tomatoes for Wisconsin (UW Extension A1691)",

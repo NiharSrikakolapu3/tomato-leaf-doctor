@@ -1,0 +1,392 @@
+[
+ {
+  "class": "early_blight",
+  "question": "What does early blight look like on the leaves?",
+  "answers_in": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "answer": "[1] Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems. [2] As these spots enlarge, concentric rings appear giving the areas a target-like appearance. [3] Often spots have a yellow halo."
+ },
+ {
+  "class": "early_blight",
+  "question": "Is there something I can spray to stop early blight?",
+  "answers_in": [
+   "c3",
+   "c4",
+   "c11"
+  ],
+  "answer": "Yes, you can spray fungicides labeled for use on vegetables containing copper or chlorothalonil to control early blight. [8]"
+ },
+ {
+  "class": "early_blight",
+  "question": "What should I do with the sick plants?",
+  "answers_in": [
+   "c5"
+  ],
+  "answer": "Destroy infected plants and plant debris by burning (where allowed by local ordinance) or burying them [10]."
+ },
+ {
+  "class": "early_blight",
+  "question": "How do I keep early blight from coming back next year?",
+  "answers_in": [
+   "c6",
+   "c8",
+   "c9",
+   "c11"
+  ],
+  "answer": "[1] Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.\n[2] Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of early blight if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season.\n[3] Use early blight-resistant vegetable varieties whenever possible."
+ },
+ {
+  "class": "early_blight",
+  "question": "Is it safe to eat tomatoes from a plant that has early blight?",
+  "answers_in": [],
+  "answer": "[1] Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems.\n[2] As these spots enlarge, concentric rings appear giving the areas a target-like appearance.\n[3] Eventually multiple spots on a single leaf will merge, leading to extensive destruction of leaf tissue.\n[4] Once symptoms of early blight appear, control is difficult.\n[5] Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.\n[6] Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of early blight if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season.\n[7] If you decide to use fungicides for disease control, be sure to read and follow all label instructions of the fungicide that you select to ensure that you use the product in the safest and most effective manner possible.\n[8] Destroy infected plants and plant debris by burning (where allowed by local ordinance) or burying them.\n[9] Move vegetables"
+ },
+ {
+  "class": "early_blight",
+  "question": "Can early blight spread to my peppers?",
+  "answers_in": [],
+  "answer": "[1] Symptoms of early blight first appear at the base of affected plants, where roughly circular, brown spots appear on leaves and stems.\n[2] As these spots enlarge, concentric rings appear giving the areas a target-like appearance.\n[3] Eventually multiple spots on a single leaf will merge, leading to extensive destruction of leaf tissue.\n[4] Once symptoms of early blight appear, control is difficult.\n[5] Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.\n[6] Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of early blight if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season.\n[7] If you decide to use fungicides for disease control, be sure to read and follow all label instructions of the fungicide that you select to ensure that you use the product in the safest and most effective manner possible.\n[8] Destroy infected plants and plant debris by burning (where allowed by local ordinance) or burying them.\n[9] Move vegetables"
+ },
+ {
+  "class": "late_blight",
+  "question": "Can my plant still be saved?",
+  "answers_in": [
+   "c1"
+  ],
+  "answer": "[1] On leaves of tomato or potato, late blight begins as pale-green or olive-green areas that quickly enlarge to become brown-black, water-soaked, and oily-looking.\n[2] Stems can also exhibit dark-brown to black areas.\n[3] If weather conditions are cool and wet, entire plants can collapse and die from late blight in seven to 10 days.\n[4] Tomato fruits with late blight develop large, often sunken, golden- to chocolate-brown, firm spots with distinct rings.\n[5] Potato tubers with the disease develop a reddish-brown discoloration under the skin and these areas may become sunken.\n[6] Affected leaf, stem, fruit or tuber tissue often eventually develops a white-gray, fuzzy look as the late blight organism begins to reproduce.\n[7] Other tomato and potato diseases such as Septoria leaf spot (see UW Plant Disease Facts D0100, Septoria Leaf Spot), early blight (see UW Plant Disease Facts D0046, Early Blight) and Verticillium wilt (see UW Plant Disease Facts D0122, Verticillium Wilt of Vegetables) may be misidentified as late"
+ },
+ {
+  "class": "late_blight",
+  "question": "Can I still eat the tomatoes that look fine?",
+  "answers_in": [
+   "c6",
+   "c7"
+  ],
+  "answer": "[21] Such varieties include 'Defiant PHR', 'Iron Lady', 'Jasper', 'JTO-545', 'Lemon Drop', 'Matt’s Wild Cherry', 'Mountain Magic', 'Mountain Merit', 'Mr. Stripey', 'Plum Regal', 'Pruden’s Purple', 'Stellar' and 'Wapsipinicon Peach'. The performance of these varieties may vary depending on the variant or strain of P. infestans that is present in a particular growing season, and depending on the weather conditions. [22] Consider planting several resistant tomato varieties to help ensure that no matter what P. infestans variant is prevalent in a given year, you will have some healthy tomato plants and fruits."
+ },
+ {
+  "class": "late_blight",
+  "question": "How should I get rid of the infected plants?",
+  "answers_in": [
+   "c1",
+   "c2",
+   "c3",
+   "c4",
+   "c5"
+  ],
+  "answer": "[1] Pull the infected plants (roots and all) and place them in plastic bags.\n[2] Leave the bags in the sun for a few days to ensure complete destruction of P. infestans.\n[3] Put the bagged plants in the trash for disposal."
+ },
+ {
+  "class": "late_blight",
+  "question": "Which tomato varieties resist late blight?",
+  "answers_in": [
+   "c13",
+   "c14"
+  ],
+  "answer": "[21] Consider planting several resistant tomato varieties to help ensure that no matter what P. infestans variant is prevalent in a given year, you will have some healthy tomato plants and fruits."
+ },
+ {
+  "class": "late_blight",
+  "question": "How much does it cost to have the clinic test my plant?",
+  "answers_in": [],
+  "answer": "NOT IN SHEET"
+ },
+ {
+  "class": "late_blight",
+  "question": "How far can late blight spores travel in the wind?",
+  "answers_in": [],
+  "answer": "Late blight spores can travel significant distances in the wind, potentially covering large areas. [1]"
+ },
+ {
+  "class": "septoria_leaf_spot",
+  "question": "How can I tell if these spots are Septoria?",
+  "answers_in": [
+   "s1",
+   "s2"
+  ],
+  "answer": "[1] Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems.\n[2] These spots typically have a whitish center and a dark border.\n[3] Eventually multiple spots on a single leaf will merge, leading to extensive destruction of leaf tissue."
+ },
+ {
+  "class": "septoria_leaf_spot",
+  "question": "Is there anything I can spray?",
+  "answers_in": [
+   "c3",
+   "c4",
+   "c12"
+  ],
+  "answer": "Yes, you can spray fungicides labeled for use on vegetables containing copper or chlorothalonil. [7]"
+ },
+ {
+  "class": "septoria_leaf_spot",
+  "question": "Should I give my plants more space?",
+  "answers_in": [
+   "c2",
+   "c10"
+  ],
+  "answer": "Yes, you should give your plants more space. [10]"
+ },
+ {
+  "class": "septoria_leaf_spot",
+  "question": "What do I do with the infected plants?",
+  "answers_in": [
+   "c6"
+  ],
+  "answer": "Destroy infested plants by burning (where allowed by local ordinance) or burying them [1]."
+ },
+ {
+  "class": "septoria_leaf_spot",
+  "question": "Can Septoria leaf spot infect my potatoes?",
+  "answers_in": [],
+  "answer": "[1] Symptoms of Septoria leaf spot first appear at the base of affected plants, where small (approximately ¼ inch diameter) spots appear on leaves and stems.\n[2] These spots typically have a whitish center and a dark border.\n[3] Eventually multiple spots on a single leaf will merge, leading to extensive destruction of leaf tissue.\n[4] Septoria leaf spot can lead to total defoliation of lower leaves and even the death of an infected plant.\n[5] Once symptoms of Septoria leaf spot appear, control is difficult.\n[6] Thinning of whole plants or removal of selected branches from individual plants may slow the disease by increasing airflow and thus reducing humidity and the length of time that leaves remain wet.\n[7] Fungicides labeled for use on vegetables and containing copper or chlorothalonil may also provide control of Septoria leaf spot if they are carefully applied very early in the course of the disease (before symptoms develop is best) and on a regular basis throughout the rest of the growing season.\n[8] If you decide to use fungicides for disease control, be sure to read and follow all label instructions of the fungicide that you select to ensure that you use the product in the safest and most effective manner possible"
+ },
+ {
+  "class": "septoria_leaf_spot",
+  "question": "How long after a rain do the spots show up?",
+  "answers_in": [],
+  "answer": "NOT IN SHEET"
+ },
+ {
+  "class": "bacterial_spot",
+  "question": "Can bacterial spot be cured?",
+  "answers_in": [
+   "c1"
+  ],
+  "answer": "Yes, bacterial spot can be cured by removing symptomatic plants from the garden or greenhouse and properly disposing of them. [11]"
+ },
+ {
+  "class": "bacterial_spot",
+  "question": "Can I eat the tomatoes that have spots on them?",
+  "answers_in": [
+   "c3",
+   "c4"
+  ],
+  "answer": "[2] On green fruit, spots are typically small, raised and blister-like, and may have a yellowish halo. [10] A plant with bacterial spot cannot be cured. [11] Remove symptomatic plants from your garden or greenhouse to prevent the spread of bacteria to healthy plants. [12] Burn (where allowed by local ordinance), bury or hot compost the affected plants, and do not eat symptomatic fruit."
+ },
+ {
+  "class": "bacterial_spot",
+  "question": "How should I water so it doesn't spread?",
+  "answers_in": [
+   "c8",
+   "c9"
+  ],
+  "answer": "[17] To keep leaves dry and to prevent the spread of the pathogens, avoid overhead watering (e.g., with a wand or sprinkler) of established plants. [21] Be sure to read and follow all label instructions of the product that you select to ensure that you use it in the safest and most effective manner possible."
+ },
+ {
+  "class": "bacterial_spot",
+  "question": "How do I clean my garden tools?",
+  "answers_in": [
+   "c10"
+  ],
+  "answer": "[11] Remove symptomatic plants from your garden or greenhouse to prevent the spread of bacteria to healthy plants. [12] Burn (where allowed by local ordinance), bury or hot compost the affected plants, and do not eat symptomatic fruit. [13] Although bacterial spot pathogens are not human pathogens, the fruit blemishes that they cause can provide entry points for human pathogens that could cause illness."
+ },
+ {
+  "class": "bacterial_spot",
+  "question": "Which tomato varieties are resistant to bacterial spot?",
+  "answers_in": [],
+  "answer": "NOT IN SHEET"
+ },
+ {
+  "class": "bacterial_spot",
+  "question": "Will bacterial spot hurt my cucumbers?",
+  "answers_in": [],
+  "answer": "[1] Bacterial spot can affect all above ground parts of a tomato plant, including the leaves, stems, and fruit.\n[2] Bacterial spot appears on leaves as small (less than ⅛ inch), sometimes water-soaked (i.e., wet-looking) circular areas.\n[3] Spots may initially be yellow-green but darken to brownish-red as they age.\n[4] When the disease is severe, extensive leaf yellowing and leaf loss can also occur.\n[5] On green fruit, spots are typically small, raised and blister-like, and may have a yellowish halo.\n[6] As fruit mature, the spots enlarge (reaching a maximum size of ¼ inch) and turn brown, scabby and rough.\n[7] Mature spots may be raised or sunken with raised edges.\n[8] Bacterial spot symptoms can be easily confused with symptoms of another tomato disease called bacterial speck.\n[9] For more information on this disease, see UW Plant Disease Facts D0011, Bacterial Speck of Tomato.\n[10] A plant with bacterial spot cannot be cured.\n[11] Remove symptomatic plants from your garden or greenhouse to prevent the spread of bacteria to healthy plants.\n["
+ },
+ {
+  "class": "mosaic_virus",
+  "question": "Is there a cure for tobacco mosaic?",
+  "answers_in": [
+   "c1",
+   "c2"
+  ],
+  "answer": "[1] There is no cure for tobacco mosaic. [20] If you use tobacco products, do not use them around plants. [21] Also, wash your hands thoroughly with soap and water prior to handling plants. [22] Finally, decontaminate (as described above) any items that might harbor TMV to help prevent spread."
+ },
+ {
+  "class": "mosaic_virus",
+  "question": "Can I put the infected plants in my compost?",
+  "answers_in": [
+   "c3",
+   "c4"
+  ],
+  "answer": "[1] Symptoms of tobacco mosaic vary in type and severity depending on the plant infected, plant age, the variant of the virus involved, and environmental conditions.\n[2] On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.\n[3] Fruits may have a blotchy color, ripen unevenly, be malformed or have an off flavor.\n[4] Entire infected plants are often stunted.\n[5] Other viral diseases like cucumber mosaic (see UW Plant Disease Facts D0036, Cucumber Mosaic) can cause symptoms similar to tobacco mosaic.\n[6] Often, multiple viral diseases can simultaneously affect a single plant.\n[7] Certain herbicide exposures (see UW Plant Disease Facts D0060, Herbicide Damage), nutrient deficiencies or toxicities, high temperature and even insect feeding can also cause similar symptoms.\n[8] Proper diagnosis of tobacco mosaic requires lab testing.\n[9] There is no cure for tobacco mosaic.\n[10] Once infected, plants remain infected for life, and typically the virus spreads throughout the plant from the point of infection."
+ },
+ {
+  "class": "mosaic_virus",
+  "question": "I smoke. Does that matter for my tomatoes?",
+  "answers_in": [
+   "c12",
+   "c13"
+  ],
+  "answer": "Yes, smoking does matter for your tomatoes. [1]"
+ },
+ {
+  "class": "mosaic_virus",
+  "question": "How do I clean tools that touched the infected plants?",
+  "answers_in": [
+   "c5",
+   "c8"
+  ],
+  "answer": "Do not compost plants with this disease. [4] Thoroughly decontaminate any items that have come into contact with infected plants or their debris by treating them for a minimum of one minute with: 2.75 tablespoons Alconox® (a lab detergent) plus 2.5 tablespoons sodium lauryl sulfate (SLS), also known as sodium dodecyl sulfate (SDS), in one gallon of water, or 14 dry ounces of trisodium phosphate in one gallon of water. [13] [14]"
+ },
+ {
+  "class": "mosaic_virus",
+  "question": "Do aphids spread tobacco mosaic?",
+  "answers_in": [],
+  "answer": "No, aphids do not spread tobacco mosaic. [1]"
+ },
+ {
+  "class": "mosaic_virus",
+  "question": "Is the fruit from an infected plant safe to eat?",
+  "answers_in": [],
+  "answer": "[1] Symptoms of tobacco mosaic vary in type and severity depending on the plant infected, plant age, the variant of the virus involved, and environmental conditions.\n[2] On leaves, typical symptoms include blotchy light and dark areas (called mosaic); cupping, curling, elongation (strapping), roughening, wrinkling and other growth distortions; and smaller than normal size.\n[3] Fruits may have a blotchy color, ripen unevenly, be malformed or have an off flavor.\n[4] Therefore, the fruit from an infected plant is not safe to eat. [4]"
+ },
+ {
+  "class": "leaf_mold",
+  "question": "How do I check whether it really is leaf mold?",
+  "answers_in": [
+   "s2",
+   "s4"
+  ],
+  "answer": "[1] The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown.\n[2] On the underside, a velvety olive-green to brown mold develops.\n[4] In advanced stages blossoms may turn black and fall off, and fruit can develop smooth, black, irregular areas at the stem end, becoming sunken, dry, and leathery, which can lead to post-harvest rot."
+ },
+ {
+  "class": "leaf_mold",
+  "question": "How can I lower the humidity in my greenhouse?",
+  "answers_in": [
+   "c3",
+   "c4"
+  ],
+  "answer": "To lower the humidity in your greenhouse, [7] improve air circulation by spacing plants adequately, staking or trellising them to enhance airflow, and pruning excess branches and dead leaves to reduce humidity around the plant. [8] Locate rows parallel to prevailing wind direction in open areas to facilitate drying. [9] Reduce humidity by using fans in greenhouses, ensuring proper ventilation, and avoiding overhead watering to minimize leaf wetness. [10] Maintain night temperatures higher than outside in greenhouses to reduce condensation."
+ },
+ {
+  "class": "leaf_mold",
+  "question": "Should I prune my tomato plants?",
+  "answers_in": [
+   "c1"
+  ],
+  "answer": "[1] The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown.\n[2] On the underside, a velvety olive-green to brown mold develops.\n[3] Over time, leaves may wither, die, and drop, and in severe cases, it can affect blossoms and fruit, causing them to rot.\n[4] Leaf mold starts as light green to yellowish spots on the upper surface of the leaves, but the key is to look at the corresponding lower leaf surface where a velvety mold develops, ranging from olive-green to brownish in color, which consists of asexual conidia.\n[5] This is typically found on the lower (older) leaves that can work its way up the plant.\n[6] In advanced stages blossoms may turn black and fall off, and fruit can develop smooth, black, irregular areas at the stem end, becoming sunken, dry, and leathery, which can lead to post-harvest rot.\n[7] Improve Air Circulation: Space plants adequately, stake or trellis them to enhance airflow, and prune excess branches and dead leaves to reduce humidity around the plant.\n[8] Locate rows parallel to"
+ },
+ {
+  "class": "leaf_mold",
+  "question": "How long should I wait before planting tomatoes in the same spot?",
+  "answers_in": [
+   "c8"
+  ],
+  "answer": "[14]"
+ },
+ {
+  "class": "leaf_mold",
+  "question": "Can I eat tomatoes from a plant with leaf mold?",
+  "answers_in": [],
+  "answer": "[1] The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown.\n[2] On the underside, a velvety olive-green to brown mold develops.\n[3] Over time, leaves may wither, die, and drop, and in severe cases, it can affect blossoms and fruit, causing them to rot.\n[4] Leaf mold starts as light green to yellowish spots on the upper surface of the leaves, but the key is to look at the corresponding lower leaf surface where a velvety mold develops, ranging from olive-green to brownish in color, which consists of asexual conidia.\n[5] This is typically found on the lower (older) leaves that can work its way up the plant.\n[6] In advanced stages blossoms may turn black and fall off, and fruit can develop smooth, black, irregular areas at the stem end, becoming sunken, dry, and leathery, which can lead to post-harvest rot.\n[7] Improve Air Circulation: Space plants adequately, stake or trellis them to enhance airflow, and prune excess branches and dead leaves to reduce humidity around the plant.\n[8] Locate rows parallel to"
+ },
+ {
+  "class": "leaf_mold",
+  "question": "Does leaf mold spread to peppers?",
+  "answers_in": [],
+  "answer": "[1] The disease typically shows as pale green to yellowish spots on the upper leaf surface, which may turn bright yellow or brown.\n[2] On the underside, a velvety olive-green to brown mold develops.\n[3] Over time, leaves may wither, die, and drop, and in severe cases, it can affect blossoms and fruit, causing them to rot.\n[4] Leaf mold starts as light green to yellowish spots on the upper surface of the leaves, but the key is to look at the corresponding lower leaf surface where a velvety mold develops, ranging from olive-green to brownish in color, which consists of asexual conidia.\n[5] This is typically found on the lower (older) leaves that can work its way up the plant.\n[6] In advanced stages blossoms may turn black and fall off, and fruit can develop smooth, black, irregular areas at the stem end, becoming sunken, dry, and leathery, which can lead to post-harvest rot.\n[7] Improve Air Circulation: Space plants adequately, stake or trellis them to enhance airflow, and prune excess branches and dead leaves to reduce humidity around the plant.\n[8] Locate rows parallel to"
+ },
+ {
+  "class": "yellow_leaf_curl_virus",
+  "question": "What does yellow leaf curl do to the plant?",
+  "answers_in": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "answer": "Yellow leaf curl virus causes interveinal and marginal chlorosis of young leaves, an overall crumpled appearance of the leaves, and upward and downward leaf-curling. Plants infected with this virus will also be stunted in height and appear bushy due to shortened internode length. Flower drop will occur with an accompanying reduction in yield. [1]"
+ },
+ {
+  "class": "yellow_leaf_curl_virus",
+  "question": "What do whiteflies have to do with this disease?",
+  "answers_in": [
+   "c8",
+   "c15",
+   "c24",
+   "c26",
+   "c30"
+  ],
+  "answer": "Whiteflies are attracted to white and yellow colors, which makes them easy targets for reflective mulches and sticky traps. [22]"
+ },
+ {
+  "class": "yellow_leaf_curl_virus",
+  "question": "What can I spray on whiteflies in my home garden?",
+  "answers_in": [
+   "c38",
+   "c39",
+   "c40"
+  ],
+  "answer": "NOT IN SHEET"
+ },
+ {
+  "class": "yellow_leaf_curl_virus",
+  "question": "Should I pull out the infected plants?",
+  "answers_in": [
+   "c28",
+   "c29"
+  ],
+  "answer": "[1] Yes, you should pull out the infected plants. [45] Treatments should be applied to the undersides of leaves. [38] Disease management for conventional growers: There are various insecticides available for use on tomatoes to reduce whitefly populations which will aid in preventing the spread of TYLCV."
+ },
+ {
+  "class": "yellow_leaf_curl_virus",
+  "question": "Can I save seeds from an infected plant for next year?",
+  "answers_in": [],
+  "answer": "[1] Plants infected with TYLCV will also be stunted in height (Figure 3), and appear bushy due to shortened internode length.\n[2] Flower drop will occur with an accompanying reduction in yield.\n[3] When young plants are infected, the disease may be so severe that no fruit is produced.\n[42] NOT IN SHEET"
+ },
+ {
+  "class": "yellow_leaf_curl_virus",
+  "question": "Is the virus harmful to people who eat the fruit?",
+  "answers_in": [],
+  "answer": "The virus is harmful to people who eat the fruit. [1]"
+ },
+ {
+  "class": "healthy",
+  "question": "How deep should I water my tomatoes?",
+  "answers_in": [
+   "c4"
+  ],
+  "answer": "Water your tomato plants to a soil depth of 8 to 10 inches as needed. [4]"
+ },
+ {
+  "class": "healthy",
+  "question": "When should I fertilize?",
+  "answers_in": [
+   "c9",
+   "c10",
+   "c11"
+  ],
+  "answer": "To fertilize your tomato plants, apply ammonium nitrate or a similar nitrogen fertilizer early in July and again two weeks later. [11]"
+ },
+ {
+  "class": "healthy",
+  "question": "Should I use weed killer in my tomato bed?",
+  "answers_in": [
+   "c7",
+   "c8"
+  ],
+  "answer": "No, you should not use weed killer in your tomato bed. [1]"
+ },
+ {
+  "class": "healthy",
+  "question": "Why does my plant have lots of leaves but few tomatoes?",
+  "answers_in": [
+   "c12"
+  ],
+  "answer": "[1] Tomato plants require consistent moisture to grow healthy fruit. [4] Your plant has lots of leaves but few tomatoes because it may not be getting enough water. [10] One or two applications of nitrogen fertilizer early in July and again two weeks later can help promote fruit production. [11] Excessive nitrogen fertilization can result in lush green plants but few tomatoes. [12] If your plant has lots of leaves but few tomatoes, it might be receiving too much nitrogen. [13] A soil test can help determine the proper amount of nitrogen for your soil."
+ },
+ {
+  "class": "healthy",
+  "question": "How often should I pinch off suckers?",
+  "answers_in": [],
+  "answer": "Once planted, tomatoes will need continued care to remain healthy. Plants may require occasional watering. Water plants at the time of planting and during dry periods. [1]"
+ },
+ {
+  "class": "healthy",
+  "question": "When should I pick my tomatoes?",
+  "answers_in": [],
+  "answer": "[1] Once planted, tomatoes will need continued care to remain healthy.\n[2] Plants may require occasional watering.\n[3] Water plants at the time of planting and during dry periods."
+ }
+]

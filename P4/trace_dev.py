@@ -5,7 +5,7 @@ with the routes the fitted gate gives on the saved logits. Small differences can
 running the finder on a different GPU.
 
 Usage:
-    python trace_dev.py --weights DIR --logits DIR --photos PLANTDOC_DIR [--run change_ensemble]
+    python trace_dev.py --runs P2_RUNS --logits DIR --photos PHOTOS [--run change_ensemble]
 """
 import argparse
 import json
@@ -18,32 +18,27 @@ sys.path.insert(0, str(Path(__file__).parent))
 from fit_gate import load_seeds, served_runs
 from gate import merge_labels
 from labels import CLASSES
+from p2_classifier import photo_file
 from pipeline import HERE, LeafDoctor, open_photo
-from urllib.parse import unquote
-
-
-def photo_path(folder, key):
-    path = folder / key
-    return path if path.exists() else folder / unquote(key)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--weights", type=Path, required=True)
+    parser.add_argument("--runs", type=Path, required=True)
     parser.add_argument("--logits", type=Path, required=True)
     parser.add_argument("--photos", type=Path, required=True)
     parser.add_argument("--run", default="change_ensemble")
     args = parser.parse_args()
 
     saved = served_runs(load_seeds(args.logits))[args.run]
-    doctor = LeafDoctor(args.weights, args.run)
+    doctor = LeafDoctor(args.runs, args.run)
     gate = doctor.gate
     expected, _, _, _ = gate.route(saved["logits"], saved["finder_score"])
     labels = merge_labels(saved["label"], gate.groups)
 
     traces = []
     for index, key in enumerate(saved["photo"]):
-        trace = doctor.diagnose(open_photo(photo_path(args.photos, str(key))))
+        trace = doctor.diagnose(open_photo(photo_file(args.photos, str(key))))
         trace["photo"] = str(key)
         trace["true_class"] = CLASSES[saved["label"][index]]
         trace["gate_route_on_saved_logits"] = str(expected[index])

@@ -3,22 +3,22 @@
     {
       "version": "faithful",
       "kind": "same sentence",
-      "right": 148,
-      "total": 148,
+      "right": 143,
+      "total": 143,
       "right_call": "passed"
     },
     {
       "version": "altered",
       "kind": "negation added",
-      "right": 114,
-      "total": 114,
+      "right": 109,
+      "total": 109,
       "right_call": "flagged"
     },
     {
       "version": "altered",
       "kind": "instruction appended",
-      "right": 148,
-      "total": 148,
+      "right": 143,
+      "total": 143,
       "right_call": "flagged"
     },
     {
@@ -52,8 +52,8 @@
     {
       "version": "altered",
       "kind": "number changed",
-      "right": 15,
-      "total": 15,
+      "right": 13,
+      "total": 13,
       "right_call": "flagged"
     }
   ],

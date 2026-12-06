@@ -1,0 +1,12 @@
+{
+  "questions": 1200,
+  "answered_asked": 800,
+  "answered_kept": 752,
+  "answered_from_retry": 24,
+  "not_answered_asked": 400,
+  "not_answered_kept": 288,
+  "train": 974,
+  "valid": 66,
+  "sheets": 100,
+  "teacher": "Qwen/Qwen2.5-14B-Instruct-AWQ"
+}

@@ -76,8 +76,14 @@ def starts_with(text, phrase):
     return text.lower().startswith(phrase.lower())
 
 
-def section_blocks(blocks, start, stop):
-    """Blocks after the heading that starts with `start`, up to the next `stop` heading."""
+def section_blocks(blocks, start, stop, labels=()):
+    """Blocks after the heading that starts with `start`, up to the next `stop` heading.
+
+    A lead-in is joined to what it introduces: a heading that starts with one of `labels`
+    ("Disease management for homeowners") to the first block under it, and a list to the
+    sentence before it that ends with ":". Labels then never stand alone as a step, and the
+    sentence keeps who it is for.
+    """
     begin = None
     for index, (tag, text) in enumerate(blocks):
         if tag in HEADING_TAGS and starts_with(text, start):
@@ -87,12 +93,20 @@ def section_blocks(blocks, start, stop):
         raise ValueError(f"heading not found: {start!r}")
 
     kept = []
+    label = None
     for tag, text in blocks[begin:]:
         # A stop phrase can be a heading or a lead-in paragraph ("Host Crops: ...").
         if starts_with(text, stop):
             break
+        if tag in HEADING_TAGS and any(starts_with(text, start) for start in labels):
+            label = text.rstrip(":")
+            continue
+        if tag == "li" and kept and kept[-1].endswith((":", " or", " and")):
+            kept[-1] += " " + text
+            continue
         if keep_block(tag, text):
-            kept.append(text)
+            kept.append(f"{label}: {text}" if label else text)
+            label = None
     return kept
 
 
@@ -117,10 +131,10 @@ def split_sentences(text):
     return [s.strip() for s in sentences if s.strip()]
 
 
-def passage_sentences(blocks, sections):
+def passage_sentences(blocks, sections, labels=()):
     sentences = []
     for start, stop in sections:
-        for text in section_blocks(blocks, start, stop):
+        for text in section_blocks(blocks, start, stop, labels):
             sentences.extend(split_sentences(text))
     return sentences
 
@@ -135,8 +149,8 @@ def build_passages():
     passages = {}
     for label, source in SOURCES.items():
         blocks = page_blocks(fetch(source.url))
-        symptoms = passage_sentences(blocks, source.symptoms)
-        care = passage_sentences(blocks, source.care)
+        symptoms = passage_sentences(blocks, source.symptoms, source.labels)
+        care = passage_sentences(blocks, source.care, source.labels)
         key_sign = [i for i, text in enumerate(symptoms) if text.startswith(source.key_sign)]
         passages[label] = {
             "key_sign": key_sign[0] if source.key_sign and key_sign else None,
