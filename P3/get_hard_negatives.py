@@ -28,7 +28,7 @@ otherleafDict={
 
 
 def fetchData(urlStr:str)->bytes:
-    # 1. trying to figure out why this not working - connection timeout on Wikimedia API?
+    # 1. trying to figure out why this not working - connection timeout???
     # badReq=urllib.request.Request
     with urllib.request.urlopen(urllib.request.Request(urlStr,headers=wikiHeaders),timeout=30) as respObj:
         return respObj.read()

@@ -1,0 +1,105 @@
+import sys
+import traceback
+import numpy as np
+import torch
+from finder import PLANTDOC_DIR,boxToArray,local_path,open_rgb,photoToArray
+from classifier import model as p2_model
+from classifier import plantdoc
+from classifier.config import CLASS_NAMES,NUM_CLASSES
+from pipeline import Pipeline
+appCache={}
+def fetchPipeline():
+    if "mainPipe" not in appCache:
+        appCache["mainPipe"]=Pipeline()
+    return appCache["mainPipe"]
+
+def fetchDevPhoto():
+    if "cachedPhotoTuple" not in appCache:
+        a,plantPhotos=plantdoc.load_or_make_split(plantdoc.download())
+        targetRow=plantPhotos[(plantPhotos["split"]=="dev")&~plantPhotos["mixed"]].iloc[0]
+        appCache["cachedPhotoTuple"]=(targetRow["official"],targetRow["filename"],open_rgb(local_path(PLANTDOC_DIR,targetRow["official"],targetRow["filename"])))
+    return appCache["cachedPhotoTuple"]
+
+def test_finder_output():
+    a,b,sampleImage=fetchDevPhoto()
+    detectionResult=fetchPipeline().finder.detect([sampleImage],topK=5)[0]
+    boxList,scoreList=detectionResult["boxes"],detectionResult["scores"]
+    assert boxList.shape==(5,4)and scoreList.shape==(5,)
+    assert np.all(np.diff(scoreList)<=1e-7)                                   
+    assert boxList[:,[0,2]].min()>=0 and boxList[:,[0,2]].max()<=sampleImage.width+1e-3
+    assert boxList[:,[1,3]].min()>=0 and boxList[:,[1,3]].max()<=sampleImage.height+1e-3
+
+def test_array_format():
+    a,b,sampleImage=fetchDevPhoto()
+    arraysToTest=[
+        photoToArray(sampleImage),
+        boxToArray(sampleImage,[10,10,sampleImage.width//2,sampleImage.height//2])
+    ]
+    for currentArray in arraysToTest:
+        assert currentArray.shape==(256,256,3)and currentArray.dtype==np.uint8
+        processedTensor=p2_model.center_crop(torch.from_numpy(currentArray)[None])
+        assert tuple(processedTensor.shape)==(1,224,224,3)
+
+def test_matches_p2_preprocessing():
+    officialName,fileName,sampleImage=fetchDevPhoto()
+    assert np.array_equal(photoToArray(sampleImage),plantdoc.load_photo(PLANTDOC_DIR,officialName,fileName))
+
+def test_logits():
+    a,b,sampleImage=fetchDevPhoto()
+    predictedLogits=p2_model.predict_logits(fetchPipeline().classifier,photoToArray(sampleImage)[None],1,fetchPipeline().device)
+    assert predictedLogits.shape==(1,NUM_CLASSES)and np.isfinite(predictedLogits).all()
+    loadedCheckpoint=torch.load(fetchPipeline().checkpoint,map_location="cpu",weights_only=False)
+    assert list(loadedCheckpoint["class_names"])==CLASS_NAMES                           # class order matches P2
+
+
+def test_retake_skips_classifier():
+    a,b,sampleImage=fetchDevPhoto()
+    currentPipeline=fetchPipeline()
+    previousCutoff,currentPipeline.cutoff=currentPipeline.cutoff,1.0
+    try:
+        runResult=currentPipeline.run(sampleImage)
+    finally:
+        currentPipeline.cutoff=previousCutoff
+    assert not runResult.usable and runResult.logits is None and runResult.probs is None
+
+def test_usable_runs_classifier():
+    a,b,sampleImage=fetchDevPhoto()
+    currentPipeline=fetchPipeline()
+    previousCutoff,currentPipeline.cutoff=currentPipeline.cutoff,0.0
+     try:
+        runResult=currentPipeline.run(sampleImage)
+    finally:
+        currentPipeline.cutoff=previousCutoff
+    assert runResult.usable and runResult.logits.shape==(NUM_CLASSES,) and abs(float(runResult.probs.sum())-1)<1e-5
+
+def test_p4_hooks():
+    a,b,sampleImage=fetchDevPhoto()
+    currentPipeline,hookTracker=fetchPipeline(),{}
+    originalHooks=(currentPipeline.gate,currentPipeline.writer,currentPipeline.cutoff)
+    currentPipeline.gate=lambda logVal,useVal:hookTracker.update(gate=(logVal,useVal))or"decision"
+    currentPipeline.writer=lambda decVal:hookTracker.update(writer=decVal)or"advice"
+    try:
+        currentPipeline.cutoff=0.0
+        currentPipeline.run(sampleImage)
+        assert hookTracker["gate"][0].shape==(NUM_CLASSES,)and hookTracker["gate"][1] is True and hookTracker["writer"]=="decision"
+        currentPipeline.cutoff=1.0
+        currentPipeline.run(sampleImage)
+        assert hookTracker["gate"]==(None,False)
+    finally:
+        currentPipeline.gate,currentPipeline.writer,currentPipeline.cutoff=originalHooks
+
+
+if __name__=="__main__":
+    failedTestCount=0
+    discoveredFunctions=[item for item in sorted(globals().items()) if item[0].startswith("test_") and callable(item[1])]
+    
+    for funcName,targetFunc in discoveredFunctions:
+        try:
+            targetFunc()
+            print("successfully passed test:",funcName)
+        except Exception:
+            failedTestCount+=1
+            print("failed  running test:",funcName)
+            traceback.print_exc()
+            
+    sys.exit(1 if failedTestCount else 0)

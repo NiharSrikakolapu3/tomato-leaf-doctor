@@ -1,0 +1,11 @@
+plantdoc:   0%|          | 0/746 [00:00<?, ?it/s]plantdoc: 100%|██████████| 746/746 [00:00<00:00, 19720.61it/s]
+/home/sniha/newTeamProject/tomato-leaf-doctor/P3/test_handoffs.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  processedTensor=p2_model.center_crop(torch.from_numpy(currentArray)[None])
+I successfully passed test: test_array_format
+Loading weights:   0%|          | 0/418 [00:00<?, ?it/s]Loading weights: 100%|██████████| 418/418 [00:00<00:00, 7611.90it/s]
+I successfully passed test: test_finder_output
+I successfully passed test: test_logits
+I successfully passed test: test_matches_p2_preprocessing
+I successfully passed test: test_p4_hooks
+I successfully passed test: test_retake_skips_classifier
+I successfully passed test: test_usable_runs_classifier

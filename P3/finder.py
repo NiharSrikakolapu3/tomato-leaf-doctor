@@ -5,7 +5,6 @@ import numpy as np
 import pandas as pd
 import torch
 from PIL import Image
-
 p3Dir=Path(__file__).resolve().parent
 repoRoot=p3Dir.parent
 P3_DIR=p3Dir 
@@ -110,7 +109,6 @@ def boxToArray(img:Image.Image,box,margin:float=BOX_MARGIN)->np.ndarray:
 def photoToArray(img:Image.Image)->np.ndarray:
     return np.asarray(resize_center(img,STORE_SIZE),dtype=np.uint8)
 
-
 # So it can run faster
 def detectPhotos(photos:pd.DataFrame,finder:LeafFinder,root:Path=PLANTDOC_DIR,cacheName:str="owl_boxes",
                   batchSize:int=8,topK:int=MY_TOP_K,overwrite:bool=False)->dict:
@@ -143,7 +141,6 @@ def detectPhotos(photos:pd.DataFrame,finder:LeafFinder,root:Path=PLANTDOC_DIR,ca
     np.savez_compressed(myCache,keys=keys,boxes=boxes,scores=scores)
     return {"keys":keys,"boxes":boxes,"scores":scores}
 
-
 def detectFiles(paths:list[Path],finder:LeafFinder,batchSize:int=8,topK:int=MY_TOP_K)->dict:
     boxes=np.full((len(paths),topK,4),np.nan,dtype=np.float32)
     scores=np.full((len(paths),topK),np.nan,dtype=np.float32)
@@ -153,3 +150,5 @@ def detectFiles(paths:list[Path],finder:LeafFinder,batchSize:int=8,topK:int=MY_T
             k=len(res["scores"])
             boxes[start+i,:k],scores[start+i,:k]=res["boxes"],res["scores"]
     return {"keys":np.array([p.name for p in paths],dtype=object),"boxes":boxes,"scores":scores}
+
+

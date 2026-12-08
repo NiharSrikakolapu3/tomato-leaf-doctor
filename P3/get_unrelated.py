@@ -1,6 +1,5 @@
 
 from __future__ import annotations
-
 import argparse
 import json
 import time
@@ -11,7 +10,6 @@ from pathlib import Path
 API="https://commons.wikimedia.org/w/api.php"
 HEADERS={"User-Agent": "leaf-doctor-class-project/1.0 (student project)"}
 OUT=Path(__file__).resolve().parent / "nonleaf_photos"
-
 UNRELATED = {
     "anime": "anime style illustration",
     "manga":"manga drawing",
@@ -29,11 +27,9 @@ UNRELATED = {
     "poster": "movie poster",
 }
 
-
 def fetch(url: str) -> bytes:
     with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=30) as response:
         return response.read()
-
 
 def search(query: str, n: int) -> list[str]:
     params = {
@@ -45,12 +41,10 @@ def search(query: str, n: int) -> list[str]:
     urls = [p["imageinfo"][0]["thumburl"] for p in pages if p.get("imageinfo") and p["imageinfo"][0].get("mime") == "image/jpeg"]
     return urls[:n]
 
-
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--per", type=int, default=3)
     args = parser.parse_args()
-
     OUT.mkdir(exist_ok=True)
     for tag, query in UNRELATED.items():
         try:
@@ -70,7 +64,6 @@ def main() -> None:
         print(f"{query}: {len(urls)} photos")
 
     print(f"nonleaf_photos now has {len(list(OUT.glob('*.jpg')))} photos")
-
 
 if __name__ == "__main__":
     main()
