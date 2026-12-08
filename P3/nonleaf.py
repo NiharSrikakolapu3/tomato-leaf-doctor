@@ -1,40 +1,48 @@
 from __future__ import annotations
-from finder import OUT_DIR, P3_DIR, LeafFinder, detectFiles
-from evaluate import pickScoreCutoff
+
 import numpy as np
 import pandas as pd
+from evaluate import pickScoreCutoff
+from finder import OUT_DIR, P3_DIR, LeafFinder, detectFiles
 
-NONLEAF_DIR=P3_DIR/"nonleaf_photos"
-EXTS={".jpg", ".jpeg", ".png", ".webp"}
+nonleafDir=P3_DIR/"nonleaf_photos"
+imgExts={".jpg",".jpeg",".png",".webp"}
 
-def main() -> None :
-    devPath = OUT_DIR / "owl_dev.npz"
-    if not devPath.exists():
-        raise SystemExit("missing owl_dev.npz - run `python evaluate.py --skip-roles` first")
-    devScores = np.load(devPath, allow_pickle=True)["scores"][:, 0]
 
-    fileList = sorted(p for p in NONLEAF_DIR.iterdir() if p.suffix.lower() in EXTS)
-    if not fileList:
-        raise SystemExit(f"no images found in {NONLEAF_DIR}")
+def main()->None:
+    devFile=OUT_DIR/"owl_dev.npz"
+    if not devFile.exists():
+        raise SystemExit("run evaluate.py --skip-roles first")
+    devScores=np.load(devFile,allow_pickle=True)["scores"][:,0]
 
-    res=detectFiles(fileList,LeafFinder())
-    nlScores=res["scores"][:,0]
+    files=sorted(p for p in nonleafDir.iterdir() if p.suffix.lower() in imgExts)
+    if not files:
+        raise SystemExit(f"no images in {nonleafDir}")
 
-    cutoffVal = pickScoreCutoff(devScores)
-    scoreTable = pd.DataFrame({"file": res["keys"], "top_score": nlScores.round(4), "rejected": nlScores < cutoffVal}).sort_values("top_score")
-    scoreTable.to_csv(OUT_DIR / "nonleaf_scores.csv", index=False)
-    print(scoreTable.to_string(index=False))
+    detections=detectFiles(files,LeafFinder())
+    nlScores=detections["scores"][:,0]
 
-    print(f"\nI got cutoff {cutoffVal:.4f} (filters {(devScores < cutoffVal).mean():.1%} dev photos)")
-    print(f"I found {(nlScores < cutoffVal).sum()}/{len(nlScores)} junk photos caught for retakes")
+    cutoff=pickScoreCutoff(devScores)
+    # sorting ascending so lowest-scoring nonleaf images show up first
+    table=pd.DataFrame({
+        "file":detections["keys"],
+        "top_score":nlScores.round(4),
+        "rejected":nlScores<cutoff,
+    }).sort_values("top_score")
+    table.to_csv(OUT_DIR/"nonleaf_scores.csv",index=False)
+    print(table.to_string(index=False))
 
-    aurocVal = float((devScores[:, None] > nlScores[None, :]).mean() + 0.5 * (devScores[:, None] == nlScores[None, :]).mean())
-    print(f"I measured AUROC at {aurocVal:.2f} (1.0 = perfect separation)")
+    print(f"\ncutoff {cutoff:.4f} (filters {(devScores<cutoff).mean():.1%} dev photos)")
+    print(f"caught {(nlScores<cutoff).sum()}/{len(nlScores)} nonleaf photos for retake")
 
-    print("\nI ran tighter threshold targets:")
-    for target in (0.5, 0.8, 0.9):
-        c = float(np.quantile(nlScores, target)) + 1e-6
-        print(f"  - Block {target:.0%} junk at {c:.4f}: I catch {(devScores < c).mean():.0%} leaves")
+    auroc=float((devScores[:,None]>nlScores[None,:]).mean()+0.5*(devScores[:,None]==nlScores[None,:]).mean())
+    print(f"AUROC {auroc:.2f}")
 
-if __name__ == "__main__":
+    print("\ntighter cutoffs:")
+    for target in (0.5,0.8,0.9):
+        thr=float(np.quantile(nlScores,target))+1e-6
+        print(f"  block {target:.0%} junk at {thr:.4f} -> drops {(devScores<thr).mean():.0%} dev leaves")
+
+
+if __name__=="__main__":
     main()

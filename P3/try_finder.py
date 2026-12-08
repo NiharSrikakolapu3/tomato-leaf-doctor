@@ -9,7 +9,7 @@ from finder import OUT_DIR, LeafFinder, boxToArray, cropWithMargin, open_rgb, ph
 from classifier import model as p2Model
 from classifier.config import CLASS_NAMES, RUNS_DIR
 
-DEFAULT_CUTOFF=0.0551   # from evaluate.py which should reject 4% of dev photos
+DEFAULT_CUTOFF=0.0551   
 
 
 def getTop2(logits: np.ndarray) -> str:
@@ -55,7 +55,7 @@ def main() -> None:
             print(f"  whole photo : {getTop2(logits[0])}")
             print(f"  finder crop : {getTop2(logits[1])}")
 
-        # hacky side-by-side stitch to inspect what the detector grabbed
+        # side-by-side stitch to inspect what the detector grabbed
         shown=img.copy()
         ImageDraw.Draw(shown).rectangle([float(v) for v in box],outline="red",width=max(3,img.width // 200))
         crop=cropWithMargin(img,box)

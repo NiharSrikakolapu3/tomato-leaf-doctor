@@ -1,69 +1,76 @@
-
 from __future__ import annotations
-import argparse
-import json
-import time
+
+import argparse,json,time
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-API="https://commons.wikimedia.org/w/api.php"
-HEADERS={"User-Agent": "leaf-doctor-class-project/1.0 (student project)"}
-OUT=Path(__file__).resolve().parent / "nonleaf_photos"
-UNRELATED = {
-    "anime": "anime style illustration",
+wikiApi="https://commons.wikimedia.org/w/api.php"
+wikiHeaders={"User-Agent":"leaf-doctor-class-project/1.0 (student project)"}
+outDir=Path(__file__).resolve().parent/"nonleaf_photos"
+
+unrelatedQueries={
+    "anime":"anime style illustration",
     "manga":"manga drawing",
     "cartoon":"cartoon character drawing",
-    "comic": "comic book page",
-    "painting": "digital painting",
-    "screenshot": "computer screenshot",
-    "document": "printed text document",
-    "pizza": "pizza",
-    "cat": "cat portrait",
-    "car": "car on a street",
-    "street": "city street at night",
-    "room": "living room interior",
-    "keyboard": "computer keyboard",
-    "poster": "movie poster",
+    "comic":"comic book page",
+    "painting":"digital painting",
+    "screenshot":"computer screenshot",
+    "document":"printed text document",
+    "pizza":"pizza",
+    "cat":"cat portrait",
+    "car":"car on a street",
+    "street":"city street at night",
+    "room":"living room interior",
+    "keyboard":"computer keyboard",
+    "poster":"movie poster",
 }
 
-def fetch(url: str) -> bytes:
-    with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=30) as response:
-        return response.read()
 
-def search(query: str, n: int) -> list[str]:
-    params = {
-        "action": "query", "generator": "search", "gsrsearch": f"{query} filetype:bitmap", "gsrnamespace": 6,
-        "gsrlimit": n * 4, "prop": "imageinfo", "iiprop": "url|mime", "iiurlwidth": 800, "format": "json",
+def fetchBytes(url:str)->bytes:
+    req=urllib.request.Request(url,headers=wikiHeaders)
+    with urllib.request.urlopen(req,timeout=30) as resp:
+        return resp.read()
+
+
+def searchCommons(query:str,limit:int)->list[str]:
+    # commons sometimes returns fewer jpegs than requested so grab extra first
+    params={
+        "action":"query","generator":"search","gsrsearch":f"{query} filetype:bitmap","gsrnamespace":6,
+        "gsrlimit":limit*4,"prop":"imageinfo","iiprop":"url|mime","iiurlwidth":800,"format":"json",
     }
-    data = json.loads(fetch(f"{API}?{urllib.parse.urlencode(params)}"))
-    pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda page: page.get("index", 0))
-    urls = [p["imageinfo"][0]["thumburl"] for p in pages if p.get("imageinfo") and p["imageinfo"][0].get("mime") == "image/jpeg"]
-    return urls[:n]
+    payload=json.loads(fetchBytes(f"{wikiApi}?{urllib.parse.urlencode(params)}"))
+    pages=sorted(payload.get("query",{}).get("pages",{}).values(),key=lambda page:page.get("index",0))
+    urls=[p["imageinfo"][0]["thumburl"] for p in pages if p.get("imageinfo") and p["imageinfo"][0].get("mime")=="image/jpeg"]
+    return urls[:limit]
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--per", type=int, default=3)
-    args = parser.parse_args()
-    OUT.mkdir(exist_ok=True)
-    for tag, query in UNRELATED.items():
+
+def main()->None:
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--per",type=int,default=3)
+    args=ap.parse_args()
+
+    outDir.mkdir(exist_ok=True)
+    for tag,query in unrelatedQueries.items():
         try:
-            urls = search(query, args.per)
-        except Exception as error:  
-            print(f"{query}: search failed ({error})")
+            urls=searchCommons(query,args.per)
+        except Exception as err:
+            print(f"search failed {query}: {err}")
             continue
-        for i, url in enumerate(urls):
-            dest = OUT / f"unrel_{tag}_{i}.jpg"
-            if dest.exists():
+        for idx,imgUrl in enumerate(urls):
+            outPath=outDir/f"unrel_{tag}_{idx}.jpg"
+            if outPath.exists():
                 continue
             try:
-                dest.write_bytes(fetch(url))
-            except Exception as error:  
-                print(f"{dest.name}: {error}")
+                outPath.write_bytes(fetchBytes(imgUrl))
+            except Exception as err:
+                print(f"save failed {outPath.name}: {err}")
             time.sleep(0.5)
-        print(f"{query}: {len(urls)} photos")
+        print(f"got {len(urls)} for {query}")
 
-    print(f"nonleaf_photos now has {len(list(OUT.glob('*.jpg')))} photos")
+    total=len(list(outDir.glob("*.jpg")))
+    print(f"nonleaf_photos has {total} jpgs now")
 
-if __name__ == "__main__":
+
+if __name__=="__main__":
     main()

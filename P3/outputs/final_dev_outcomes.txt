@@ -1,0 +1,4 @@
+usage: try_final.py [-h] [--module MODULE] [--runs RUNS] [--run RUN]
+                    [--dev DEV] [--answer ANSWER]
+                    [photos ...]
+try_final.py: error: unrecognized arguments: --quiet
