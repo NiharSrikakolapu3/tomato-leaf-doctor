@@ -1,5 +1,5 @@
 """Build the advice table with the fine-tuned answerer: checked care steps for every class and one
-A-or-B leaf-sign question for every pair. Writes results/advice_table.json and
+A-or-B question for every pair. Writes results/advice_table.json and
 results/review_sheet_blank.md."""
 import argparse
 import itertools

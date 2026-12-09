@@ -1,8 +1,8 @@
 # [P4] Triage Gate, Advice and Answerer
 
-P4 turns P2's classification into one of four actions: ask for a clearer photo (retake), give care steps (advise), ask one either-or question about a leaf sign (ask), or refer the gardener to the UW-Madison Plant Disease Diagnostics Clinic (refer). After a diagnosis, it answers the gardener's own questions from the disease's fact sheet. Stage 1 is P3's leaf finder, run from `pipeline.py` with the two prompts the gate was fitted on ("a photo of a leaf", "a tomato leaf").
+P4 turns P2's classification into one of four actions: ask for a clearer photo (retake), give care steps (advise), ask one either-or question about what the leaves look like (ask), or refer the gardener to the UW-Madison Plant Disease Diagnostics Clinic (refer). After a diagnosis, it answers the gardener's own questions from the disease's fact sheet. Stage 1 is P3's leaf finder, run from `pipeline.py` with the two prompts the gate was fitted on ("a photo of a leaf", "a tomato leaf").
 
-- **Gate** (`gate.py`, `fit_gate.py`): averages P2's three change-arm seeds, each run on the finder's box and on the whole photo, then picks the action with fitted thresholds (`gate.json`)
+- **Gate** (`gate.py`, `fit_gate.py`): averages P2's three lab-and-garden networks (seeds 0 to 2), each run on the finder's box and on the whole photo, then picks the action with fitted thresholds (`gate.json`)
 - **Care cards and questions** (`build_advice.py`): written ahead of time by the answerer from the 8 fact sheets (`passages.py`), saved in `results/advice_table.json`
 - **Step-to-source check** (`source_check.py`): passes a sentence only if every content word, number and negation is in the sheet sentence it cites. A failing sentence is shown as a quote of that sheet sentence
 - **Answerer** (`answerer.py`, `qa/`): Qwen2.5-1.5B-Instruct with a LoRA adapter trained here (`qa/writer_lora`). It replies in 1 to 3 sentences that each cite the sheet, or with `NOT IN SHEET`
@@ -30,13 +30,13 @@ Gate on the 110 development photos ("held out" fits on 3 of 4 folds and scores t
 | | Retake | Right advice | Wrong advice | Question | Referral |
 | --- | --- | --- | --- | --- | --- |
 | Baseline, 8 classes | 4.5% | 6.4% | 4.5% | 0.9% | 83.6% |
-| Change, 8 classes | 4.5% | 16.4% | 4.5% | 4.5% | 70.0% |
-| Change, merged (served) | 4.5% | 15.5% | 4.5% | 17.3% | 58.2% |
-| Change, merged, held out | 4.5% | 16.4% | 5.5% | 16.4% | 57.3% |
+| Lab and garden, 8 classes | 4.5% | 16.4% | 4.5% | 4.5% | 70.0% |
+| Lab and garden, merged (served) | 4.5% | 15.5% | 4.5% | 17.3% | 58.2% |
+| Lab and garden, merged, held out | 4.5% | 16.4% | 5.5% | 16.4% | 57.3% |
 
 **NOTE:** the risk test (referral under 50%) still fails with the merge. The final-photo numbers are in the root README.
 
-All 32 care steps and all 7 leaf signs pass the check, and all 34 class pairs get a question. On altered copies of the 143 care sentences, the check flags every changed negation or number, every added instruction, and 16 of 21 swapped products or actions (`results/source_check_validation.json`). `results/review_sheet.md` is the two-teammate check of every shown step.
+All 32 care steps and all 7 symptom descriptions used in questions pass the check, and all 34 class pairs get a question. On altered copies of the 143 care sentences, the check flags every changed negation or number, every added instruction, and 16 of 21 swapped products or actions (`results/source_check_validation.json`). `results/review_sheet.md` is the two-teammate check of every shown step.
 
 Answerer on 48 questions about the app's 8 tomato sheets (32 the sheet answers, 16 it does not), written before any model answered them. An answer is right if it cites a sentence that answers the question and every sentence passes the check, or if it replies `NOT IN SHEET` when the sheet does not answer:
 

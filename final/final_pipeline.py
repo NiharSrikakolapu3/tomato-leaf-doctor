@@ -112,7 +112,7 @@ def trace_photo(doctor: FinalLeafDoctor, path: Path, question: str | None = None
 
 # FINAL RUN
 # one-time run of P2's final photos through the frozen system; nothing here is fit.
-# the change arm wins if its merged-class macro-F1 gain (paired by seed) has a 95% CI above 0,
+# the lab-and-garden classifier wins if its merged-class macro-F1 gain (paired by seed) has a 95% CI above 0,
 # its wrong advice is < 5%, and its right advice is >= the baseline's
 
 def export_logits(keys: list[str], labels: np.ndarray, runs: Path, photos: Path, out: Path) -> None:
@@ -151,7 +151,7 @@ def merged_predictions(logits_: np.ndarray, groups) -> np.ndarray:
 
 
 def f1_gain(runs: dict, labels: np.ndarray, groups, views, rows: np.ndarray) -> float:
-    """change - baseline macro-F1 on merged classes, paired by seed, averaged over seeds"""
+    """lab-and-garden minus baseline macro-F1 on merged classes, paired by seed, averaged over seeds"""
     gains = []
     for seed in SEEDS:
         f1 = {arm: macro_f1(labels[rows], merged_predictions(
@@ -208,7 +208,7 @@ def final_run(runs_dir: Path, photos: Path, logits_dir: Path, out: Path) -> dict
             arm = gate_name.split(",")[0]
             ensemble = average_views([runs[(arm, s)][v] for s in SEEDS for v in VIEWS])
             result = score(gate, ensemble[chosen], labels[chosen], finder_scores[chosen])
-            # one trained copy on the whole photo, as P2 reports macro-F1, averaged over seeds
+            # one trained network on the whole photo, as P2 reports macro-F1, averaged over seeds
             result["one_copy_whole_photo_macro_f1"] = float(np.mean(
                 [macro_f1(labels[chosen], runs[(arm, s)]["whole"][chosen].argmax(1)) for s in SEEDS]))
             results[gate_name] = result
@@ -224,9 +224,9 @@ def final_run(runs_dir: Path, photos: Path, logits_dir: Path, out: Path) -> dict
         for gate_name in gates:
             r = results[gate_name]
             cells = "  ".join(f"{o} {r['shares'][o]:.1%}" for o in OUTCOMES)
-            print(f"  {gate_name:<44} F1 one copy {r['one_copy_whole_photo_macro_f1']:.2f}  {cells}")
+            print(f"  {gate_name:<44} F1 one network {r['one_copy_whole_photo_macro_f1']:.2f}  {cells}")
         print("  risk test passed:", results["risk_test"]["passed"])
         for name, d in results["decision"]["by_input"].items():
             print(f"  F1 gain, {name}: {d['macro_f1_gain']:+.3f} (95% {d['interval_95'][0]:+.3f} to {d['interval_95'][1]:+.3f})")
-        print("  change wins:", results["decision"]["change_wins"], results["decision"]["checks"])
+        print("  lab-and-garden wins:", results["decision"]["change_wins"], results["decision"]["checks"])
     return report

@@ -3,7 +3,7 @@
 EfficientNet-B0 (ImageNet pretrained backbone) fine-tuned on 8 tomato classes. I trained using two training configurations, each with 3 random seeds each for validating consistency (0, 1, 2):
 
 - **Baseline:** PlantVillage only
-- **Change:** each batch item is a PlantDoc crop with 1/2 prob, otherwise PlantVillage
+- **Lab and garden:** each batch item is a PlantDoc crop with 1/2 prob, otherwise PlantVillage
 
 Primary code is in `classifier/` (that's dataloading, PlantDoc handling, model, training, and diagnostics). Saved splits are in `splits/` and generated plots in `figures/`.
 
@@ -33,7 +33,7 @@ Measured mean macro-F1 on the dev split over 3 seeds:
 | | PlantDoc PHOTOS | PlantDoc CROPS | PlantVillage |
 | --- | --- | --- | --- |
 | Baseline | 0.25 (0.18-0.31) | 0.25 (0.20-0.29) | 0.99 |
-| Change | 0.51 (0.42-0.58) | 0.46 (0.39-0.52) | 0.97 |
+| Lab and garden | 0.51 (0.42-0.58) | 0.46 (0.39-0.52) | 0.97 |
 | Majority class | 0.04 | 0.05 | 0.07 |
 
 ## Running
@@ -41,5 +41,5 @@ Measured mean macro-F1 on the dev split over 3 seeds:
 ```bash
 uv sync
 uv run pv-download
-uv run pv-train      # also downloads PlantDoc & performs the training of both arms x 3 seeds into runs/
+uv run pv-train      # also downloads PlantDoc & trains both classifiers x 3 seeds into runs/ (runs/baseline and runs/change)
 ```

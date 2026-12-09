@@ -314,7 +314,7 @@ def load_run(run_dir: Path) -> dict:
     return out
 
 
-# DATA FOR BOTH ARMS
+# DATA FOR BOTH CLASSIFIERS
 
 def load_all_data() -> dict:
     # PlantDoc final photos are dropped before anything gets cached
@@ -368,7 +368,7 @@ def run_arms(data: dict, arms=ARMS, seeds=SEEDS, device=None, retrain: bool = Tr
             run_dir = RUNS_DIR / arm / f"seed{seed}"
 
             if retrain or not (run_dir / "logits_pd_dev_photo.npz").exists():
-                print(f"=== arm {arm} | seed {seed} ===")
+                print(f"=== {arm} classifier | seed {seed} ===")
                 result = train_one(config, data["train"], data["evals"], device, run_dir=run_dir)
                 scores = ", ".join(f"{name} F1 {metrics['macro_f1']:.4f}" for name, metrics in result.final.items())
                 print(f"  done in {result.seconds:.0f}s: {scores}")
@@ -381,7 +381,7 @@ def run_arms(data: dict, arms=ARMS, seeds=SEEDS, device=None, retrain: bool = Tr
 # CLI
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Fine-tune EfficientNet-B0 for both arms of the controlled comparison.")
+    parser = argparse.ArgumentParser(description="Fine-tune EfficientNet-B0 for both sides of the controlled comparison (baseline and lab and garden).")
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
     parser.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS))
     parser.add_argument("--head-steps", type=int, default=200)

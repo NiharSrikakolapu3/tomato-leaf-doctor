@@ -1,4 +1,4 @@
-"""Fit the triage gate for both arms on development photos and run the proposal's checks. Builds the
+"""Fit the triage gate for both classifiers on development photos and run the proposal's checks. Builds the
 gate's inputs first when --logits has none, then writes gate.json and results/gate_fit.json."""
 import argparse
 import json
@@ -43,7 +43,7 @@ def load_seeds(folder):
 
 
 def served_runs(seeds):
-    """Gate inputs: each seed alone on both views, and each arm's three seeds together."""
+    """Gate inputs: each seed alone on both views, and each classifier's three seeds together."""
     first = seeds[("change", 0)]
     for data in seeds.values():
         for key in ("photo", "label", "group", "finder_score"):
@@ -71,7 +71,7 @@ def macro_f1(labels, predictions):
 
 
 def compare_inputs(seeds, runs, ask_allowed, groups):
-    """The change arm through the same gate on each classifier input, means over seeds."""
+    """The lab-and-garden classifier through the same gate on each input, means over seeds."""
     def one_view(view):
         return [dict(runs[SERVED], logits=seeds[("change", s)][view]) for s in SEEDS]
     options = {
@@ -133,7 +133,7 @@ def risk_test(result):
 
 
 def confused_pairs(runs):
-    """Off-diagonal errors of each single seed, both arms, by unordered class pair."""
+    """Off-diagonal errors of each single seed, both classifiers, by unordered class pair."""
     counts = {}
     for name, run in runs.items():
         if name.endswith("_ensemble"):
@@ -220,12 +220,12 @@ def fit_everything(seeds, show=True):
     groups = gate_file["runs"][SERVED]["groups"]
     report["inputs_compared"] = compare_inputs(seeds, runs, ask_allowed, groups)
     if show:
-        print(f"\nChange arm by classifier input ({'merged' if groups else '8 classes'}): in sample, then held out")
+        print(f"\nLab-and-garden classifier by input ({'merged' if groups else '8 classes'}): in sample, then held out")
         for name, c in report["inputs_compared"].items():
             cells = "  ".join(f"{c[k][o]:>6.1%}" for k in ("in_sample", "held_out_4_fold")
                               for o in ("right_advice", "wrong_advice", "question", "referral"))
             print(f"  {name:<34} F1 {c['macro_f1']:.2f}  {cells}")
-        print("\nRisk test (served change arm, in sample):", json.dumps(risk["in_sample"]), "passed:", risk["passed"])
+        print("\nRisk test (served lab-and-garden classifier, in sample):", json.dumps(risk["in_sample"]), "passed:", risk["passed"])
         if "fallback" in report:
             print("After merging:", json.dumps(report["fallback"]["risk_test"]["in_sample"]),
                   "passed:", report["fallback"]["risk_test"]["passed"])

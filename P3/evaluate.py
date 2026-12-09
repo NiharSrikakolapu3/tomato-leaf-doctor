@@ -213,9 +213,9 @@ def compareRoles(det:dict,photoDf:pd.DataFrame,device:str)->pd.DataFrame:
 
 def decideRole(runDf:pd.DataFrame)->str:
     perArm=runDf.groupby(["arm","input"])[["macro_f1","acc"]].mean().round(4)
-    print("\nmean over seeds, per arm\n",perArm.to_string())
+    print("\nmean over seeds, per classifier\n",perArm.to_string())
     both=runDf.groupby("input")[["macro_f1","acc"]].mean().round(4)
-    print("\nmean of both arms (decides the finder's role)\n",both.to_string())
+    print("\nmean of both classifiers (decides the finder's role)\n",both.to_string())
     winner=both["macro_f1"].idxmax()
     verdict="classifier gets finder crops" if winner=="finder top box" else "finder only checks for a usable leaf; classifier gets whole photos"
     return f"-> {verdict}"

@@ -176,7 +176,7 @@ def macro_f1_batch(y: np.ndarray, pred: np.ndarray, weights: np.ndarray) -> np.n
 
 def compare_arms(runs_by_arm: dict[str, dict[int, dict]], evalset: str = "pd_dev_photo",
                  base: str = "baseline", change: str = "change", n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
-    """seed-averaged macro-F1 per arm + paired bootstrap CI over photos"""
+    """seed-averaged macro-F1 per classifier + paired bootstrap CI over photos"""
     arms = (base, change)
     reference = next(iter(runs_by_arm[base].values()))
     y = reference["labels"][evalset]

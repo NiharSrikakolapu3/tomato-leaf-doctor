@@ -68,7 +68,7 @@ class TrainConfig:
     eval_every: int = 50
     eval_batch_size: int = 256
 
-    # augmentation (identical across arms)
+    # augmentation (identical for both classifiers)
     hflip: bool = True
     vflip: bool = True
     color_jitter: float = 0.2  
