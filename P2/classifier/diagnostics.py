@@ -19,10 +19,12 @@ BLUE_RAMP = ["#fcfcfb", "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "
 
 EVALSETS = ("pv_dev", "pd_dev_crop", "pd_dev_photo")
 EVAL_TITLES = {
-    "pv_dev": "PLANTVILLAGE",
-    "pd_dev_crop": "PLANTDOC CROPS",
-    "pd_dev_photo": "PLANTDOC PHOTOS",
+    "pv_dev": "LAB DEV PHOTOS (PLANTVILLAGE)",
+    "pd_dev_crop": "GARDEN DEV CROPS (PLANTDOC BOXES)",
+    "pd_dev_photo": "GARDEN DEV PHOTOS (PLANTDOC)",
 }
+# names shown in figures for the two classifiers of the controlled comparison
+ARM_NAMES = {"baseline": "baseline (lab only)", "change": "lab and garden"}
 
 ALL_LABELS = list(range(NUM_CLASSES))
 
@@ -264,15 +266,15 @@ def plot_curves(runs_by_arm: dict[str, dict[int, dict]], head_steps: int, evalse
     import matplotlib.pyplot as plt
 
     line_styles = ["-", "--", ":", "-."]
-    panels = [("TRAIN LOSS", None)]
-    panels += [(f"F1: {EVAL_TITLES.get(evalset, evalset)}", f"{evalset}_macro_f1") for evalset in evalsets]
+    panels = [(f"TRAIN LOSS ({smooth}-STEP MEAN)", None)]
+    panels += [(f"MACRO-F1: {EVAL_TITLES.get(evalset, evalset)}", f"{evalset}_macro_f1") for evalset in evalsets]
 
     fig, axes = plt.subplots(1, len(panels), figsize=(5 * len(panels), 4.2), facecolor=SURFACE)
     for ax, (title, column) in zip(axes, panels):
         style(ax)
         for arm_index, (arm, runs) in enumerate(runs_by_arm.items()):
             for seed_index, (seed, run) in enumerate(sorted(runs.items())):
-                line = dict(color=SERIES[arm_index], lw=1.8, ls=line_styles[seed_index % len(line_styles)], label=f"{arm} seed {seed}")
+                line = dict(color=SERIES[arm_index], lw=1.8, ls=line_styles[seed_index % len(line_styles)], label=f"{ARM_NAMES.get(arm, arm)} seed {seed}")
                 if column is None:
                     history = run["train_history"]
                     ax.plot(history["step"], history["train_loss"].rolling(smooth, min_periods=1).mean(), **line)
@@ -281,9 +283,14 @@ def plot_curves(runs_by_arm: dict[str, dict[int, dict]], head_steps: int, evalse
                     ax.plot(history["step"], history[column], marker="o", ms=3, **line)
 
         ax.axvline(head_steps, color=INK_2, lw=1, ls="--")
-        ax.text(head_steps, 1.0, " unfreeze backbone", transform=ax.get_xaxis_transform(), color=INK_2, fontsize=8, va="top")
+        # label at the top of the loss panel and at the bottom of the macro-F1 panels, clear of the curves
+        label_y, label_va = (1.0, "top") if column is None else (0.02, "bottom")
+        ax.text(head_steps, label_y, " unfreeze backbone", transform=ax.get_xaxis_transform(), color=INK_2, fontsize=8, va=label_va)
         ax.set_title(title.upper(), color=INK, fontsize=11, loc="left")
         ax.set_xlabel("step", color=INK_2, fontsize=9)
+        ax.set_ylabel("cross-entropy" if column is None else "macro-F1", color=INK_2, fontsize=9)
+        if column is not None:
+            ax.set_ylim(0, 1)  # one scale for every macro-F1 panel
 
     axes[0].legend(frameon=False, fontsize=8, labelcolor=INK)
     fig.tight_layout()
@@ -347,7 +354,7 @@ def make_figures(runs_by_arm: dict[str, dict[int, dict]], data: dict, head_steps
         for evalset in EVALSETS:
             labels = np.concatenate([run["labels"][evalset] for run in runs.values()])
             logits = np.concatenate([run["logits"][evalset] for run in runs.values()])
-            done(plot_confusion(labels, logits, f"{arm} - {EVAL_TITLES[evalset]}")[0], f"confusion_{arm}_{evalset}")
+            done(plot_confusion(labels, logits, f"{ARM_NAMES.get(arm, arm)} - {EVAL_TITLES[evalset]}")[0], f"confusion_{arm}_{evalset}")
 
     for pool, name, title in (("pv", "samples", "PlantVillage samples"), ("pd", "samples_plantdoc", "PlantDoc samples")):
         subset = data["train"][pool]
