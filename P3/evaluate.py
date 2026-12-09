@@ -187,7 +187,9 @@ def compareRoles(det:dict,photoDf:pd.DataFrame,device:str)->pd.DataFrame:
     keyArr=np.array([f"{o}/{f}" for o,f in zip(subsetOfficials,subsetFilenames)],dtype=object)
 
     rows=[]
-    for ckpt in sorted(RUNS_DIR.rglob("model.pt")):
+    # Only P2's two arms. The restored runs also hold an older lab-only pilot this code cannot load.
+    ckpts=[RUNS_DIR/arm/f"seed{seed}"/"model.pt" for arm in ("baseline","change") for seed in (0,1,2)]
+    for ckpt in [c for c in ckpts if c.exists()]:
         cfg=json.loads((ckpt.parent/"metrics.json").read_text())["config"]
         arm=cfg["arm"]
         seed=cfg["seed"]
@@ -258,7 +260,7 @@ def main()->None:
         runResults=compareRoles(det,photosDf,device)
         # still keeping this reminder in case runs folder is empty on a fresh clone
         if runResults.empty:
-            print("\nno P2 checkpoints found - get ../P2/runs/ from David, then rerun for the role comparison")
+            print("\nno P2 checkpoints found - extract them with: git archive 5515af7 P2/runs | tar -x -C ..  (from P3/), then rerun for the role comparison")
         else:
             runResults.to_csv(OUT_DIR/"role_comparison.csv",index=False)
             print(decideRole(runResults))

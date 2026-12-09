@@ -30,9 +30,9 @@ def main() -> None:
 
     net=None
     if not args.no_classifier:
-        ckpts=sorted(RUNS_DIR.rglob("model.pt"))
+        ckpts=[p for p in [RUNS_DIR/"change"/"seed2"/"model.pt"] if p.exists()]
         if ckpts:
-            print(f"classifier: {ckpts[0].parent.name}")
+            print("classifier: change/seed2")
             net=p2Model.load(ckpts[0],dev)
         else:
             print("no P2 checkpoint found - finder only")
