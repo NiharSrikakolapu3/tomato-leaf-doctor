@@ -1,0 +1,1623 @@
+{
+ "TEST/%2320+Bacterial+Spot+and+Speck.jpg": {
+  "box": [
+   53.9,
+   195.9,
+   410.5,
+   393.8
+  ],
+  "score": 0.7172
+ },
+ "TEST/0.jpg": {
+  "box": [
+   245.5,
+   138.0,
+   391.2,
+   256.9
+  ],
+  "score": 0.5416
+ },
+ "TEST/039b47d574bc4bb8a14259a1cd96a741.jpg": {
+  "box": [
+   323.5,
+   202.1,
+   607.2,
+   394.1
+  ],
+  "score": 0.6397
+ },
+ "TEST/07.17.18-Common_Tomato_Diseases_Canker-258x300.jpg": {
+  "box": [
+   16.8,
+   3.3,
+   228.8,
+   285.6
+  ],
+  "score": 0.6491
+ },
+ "TEST/100983448.jpg": {
+  "box": [
+   -0.2,
+   11.0,
+   397.2,
+   435.2
+  ],
+  "score": 0.5465
+ },
+ "TEST/11-40580_5.jpg": {
+  "box": null,
+  "score": 0.0
+ },
+ "TEST/110822-206-Tomato-blight.jpg": {
+  "box": [
+   18.1,
+   -0.6,
+   745.3,
+   428.4
+  ],
+  "score": 0.7953
+ },
+ "TEST/1234080-Early-Blight.jpg": {
+  "box": [
+   3.5,
+   1.0,
+   760.7,
+   682.9
+  ],
+  "score": 0.4231
+ },
+ "TEST/1684.jpg": {
+  "box": [
+   0.1,
+   4.3,
+   558.5,
+   625.7
+  ],
+  "score": 0.173
+ },
+ "TEST/17fc47.jpg": {
+  "box": [
+   411.9,
+   240.7,
+   547.0,
+   534.2
+  ],
+  "score": 0.3001
+ },
+ "TEST/18c.jpg": {
+  "box": [
+   1.9,
+   2.0,
+   347.5,
+   253.6
+  ],
+  "score": 0.8797
+ },
+ "TEST/2013-08-20-06.jpg": {
+  "box": [
+   140.7,
+   724.1,
+   208.2,
+   782.3
+  ],
+  "score": 0.3702
+ },
+ "TEST/2STEM.jpg": {
+  "box": [
+   52.0,
+   -2.7,
+   327.7,
+   627.7
+  ],
+  "score": 0.9296
+ },
+ "TEST/2septoria-tomato.jpg": {
+  "box": [
+   3.5,
+   12.0,
+   311.9,
+   269.9
+  ],
+  "score": 0.7215
+ },
+ "TEST/49%20Leafmold%20Bottom.jpg": {
+  "box": [
+   2.5,
+   18.0,
+   233.6,
+   122.9
+  ],
+  "score": 0.871
+ },
+ "TEST/50%20Leafmold%20Top.jpg": {
+  "box": [
+   24.4,
+   11.6,
+   228.4,
+   141.7
+  ],
+  "score": 0.8838
+ },
+ "TEST/55830b60a7cf2.image.jpg": {
+  "box": [
+   376.6,
+   680.2,
+   1170.8,
+   1722.1
+  ],
+  "score": 0.3883
+ },
+ "TEST/6134794031202304.jpeg.jpg": {
+  "box": [
+   359.1,
+   69.5,
+   601.6,
+   357.7
+  ],
+  "score": 0.2967
+ },
+ "TEST/636227737977191231-septoria-leaf-spot-VT.jpg": {
+  "box": [
+   8.9,
+   320.7,
+   181.3,
+   401.1
+  ],
+  "score": 0.3476
+ },
+ "TEST/636368370164094909-late-blight-15-.jpg": {
+  "box": [
+   71.5,
+   83.1,
+   506.8,
+   289.4
+  ],
+  "score": 0.7485
+ },
+ "TEST/6447731_orig.jpg": {
+  "box": [
+   4.0,
+   1.2,
+   482.3,
+   297.1
+  ],
+  "score": 0.8868
+ },
+ "TEST/7-17-Photo3_Septoria-MARY.jpg": {
+  "box": [
+   213.7,
+   2.2,
+   401.7,
+   341.2
+  ],
+  "score": 0.6567
+ },
+ "TEST/70.jpg": {
+  "box": [
+   121.4,
+   9.2,
+   355.0,
+   490.7
+  ],
+  "score": 0.7319
+ },
+ "TEST/8226402877_9abf151b5b_b.jpg": {
+  "box": [
+   2.0,
+   1.9,
+   1015.4,
+   683.9
+  ],
+  "score": 0.2457
+ },
+ "TEST/90e2c0.jpg": {
+  "box": [
+   175.6,
+   50.3,
+   1005.0,
+   1336.8
+  ],
+  "score": 0.5679
+ },
+ "TEST/9511.img.jpg": {
+  "box": [
+   -1.3,
+   3.8,
+   531.8,
+   395.6
+  ],
+  "score": 0.2089
+ },
+ "TEST/BIGSD.jpg": {
+  "box": [
+   392.0,
+   66.7,
+   439.0,
+   114.0
+  ],
+  "score": 0.3116
+ },
+ "TEST/Bacterial_spots563.jpg": {
+  "box": [
+   2.7,
+   -0.9,
+   797.4,
+   556.6
+  ],
+  "score": 0.5351
+ },
+ "TEST/D%29AlfMov.jpg": {
+  "box": [
+   13.2,
+   7.5,
+   129.9,
+   299.7
+  ],
+  "score": 0.8285
+ },
+ "TEST/DSCN1015.JPG.jpg": {
+  "box": [
+   4.4,
+   1.6,
+   1577.9,
+   1103.6
+  ],
+  "score": 0.4476
+ },
+ "TEST/E%29Tomato-late-blight-foliar.jpg": {
+  "box": [
+   64.8,
+   1.6,
+   289.4,
+   299.2
+  ],
+  "score": 0.6746
+ },
+ "TEST/IMG_1246.jpg": {
+  "box": [
+   4.5,
+   190.1,
+   1581.0,
+   1003.6
+  ],
+  "score": 0.6845
+ },
+ "TEST/IMG_5808.jpg": {
+  "box": [
+   1487.4,
+   50.1,
+   3455.2,
+   2576.6
+  ],
+  "score": 0.443
+ },
+ "TEST/LateBlt09_06.jpg": {
+  "box": [
+   113.5,
+   50.5,
+   255.8,
+   266.8
+  ],
+  "score": 0.3569
+ },
+ "TEST/RARZ4.jpg": {
+  "box": [
+   -19.4,
+   1047.3,
+   2561.8,
+   2346.8
+  ],
+  "score": 0.4568
+ },
+ "TEST/Shoemaker_7068.JPG.jpg": {
+  "box": [
+   3.2,
+   98.5,
+   562.3,
+   410.0
+  ],
+  "score": 0.3909
+ },
+ "TEST/Tom_Bact3.jpg": {
+  "box": [
+   49.8,
+   4.7,
+   155.9,
+   225.6
+  ],
+  "score": 0.8789
+ },
+ "TEST/Tom_Bact7.jpg": {
+  "box": [
+   46.6,
+   4.0,
+   370.9,
+   264.5
+  ],
+  "score": 0.5385
+ },
+ "TEST/Tomato%2BBacterial%2BSpot%2Bon%2BLeaves.jpg": {
+  "box": [
+   -0.1,
+   3.6,
+   384.5,
+   262.7
+  ],
+  "score": 0.4863
+ },
+ "TEST/Tomato-Mosaic-1wdr2jx-300x225.jpg": {
+  "box": null,
+  "score": 0.0
+ },
+ "TEST/Tomato59.JPG.jpg": {
+  "box": [
+   993.4,
+   892.7,
+   1213.8,
+   1191.0
+  ],
+  "score": 0.249
+ },
+ "TEST/Tomato_leaf.jpg": {
+  "box": [
+   17.0,
+   24.8,
+   2117.0,
+   2131.3
+  ],
+  "score": 0.7173
+ },
+ "TEST/bact-spot-fig-1.jpg": {
+  "box": [
+   51.5,
+   130.5,
+   1151.5,
+   568.3
+  ],
+  "score": 0.8208
+ },
+ "TEST/black_leaf_mold_in_zina_tina.jpg": {
+  "box": [
+   160.8,
+   29.8,
+   897.0,
+   665.1
+  ],
+  "score": 0.4827
+ },
+ "TEST/bugs-and-blight-061.jpg": {
+  "box": [
+   63.0,
+   14.9,
+   271.4,
+   401.3
+  ],
+  "score": 0.2729
+ },
+ "TEST/dsc_8148cs.jpg": {
+  "box": [
+   11.1,
+   3.4,
+   1299.7,
+   1271.6
+  ],
+  "score": 0.7504
+ },
+ "TEST/dscn3175.jpg": {
+  "box": [
+   1799.1,
+   162.7,
+   2109.6,
+   1953.9
+  ],
+  "score": 0.3324
+ },
+ "TEST/dscn6689.jpg": {
+  "box": [
+   139.4,
+   117.8,
+   836.4,
+   657.9
+  ],
+  "score": 0.5124
+ },
+ "TEST/early-blight-septoria-ls-fig-3.jpg": {
+  "box": [
+   187.0,
+   274.5,
+   904.7,
+   1111.6
+  ],
+  "score": 0.4596
+ },
+ "TEST/early_blight1-150x150.jpg": {
+  "box": null,
+  "score": 0.0
+ },
+ "TEST/earlyblight21_.jpg": {
+  "box": [
+   -3.4,
+   12.7,
+   1703.4,
+   2254.2
+  ],
+  "score": 0.3874
+ },
+ "TEST/everystockphoto-21099455-l.jpg": {
+  "box": [
+   7.7,
+   58.8,
+   496.8,
+   366.4
+  ],
+  "score": 0.8273
+ },
+ "TEST/fungus-univ-of-minnesoeta.jpg": {
+  "box": [
+   102.5,
+   142.8,
+   671.7,
+   462.0
+  ],
+  "score": 0.248
+ },
+ "TEST/fwa2013313115151.jpg": {
+  "box": [
+   251.2,
+   0.2,
+   321.6,
+   60.1
+  ],
+  "score": 0.1016
+ },
+ "TEST/glyphosate.jpg": {
+  "box": [
+   703.9,
+   9.8,
+   788.3,
+   104.0
+  ],
+  "score": 0.2262
+ },
+ "TEST/ill-tomato-of-tomato-mosaic-virus-DBE17N.jpg": {
+  "box": [
+   176.6,
+   573.9,
+   340.9,
+   869.0
+  ],
+  "score": 0.3088
+ },
+ "TEST/image.jpg": {
+  "box": [
+   148.9,
+   5.2,
+   490.0,
+   490.2
+  ],
+  "score": 0.4746
+ },
+ "TEST/late_blight_tomato_leaf_spore1x1200.jpg": {
+  "box": [
+   54.4,
+   511.6,
+   563.8,
+   814.5
+  ],
+  "score": 0.5306
+ },
+ "TEST/main-qimg-d9c2a93f60568485c989670d9bbf703b.jpg": {
+  "box": [
+   30.1,
+   27.1,
+   573.6,
+   446.4
+  ],
+  "score": 0.7277
+ },
+ "TEST/page_2.jpg": {
+  "box": [
+   15.5,
+   184.3,
+   265.8,
+   466.9
+  ],
+  "score": 0.4211
+ },
+ "TEST/sept4disease-019.jpg": {
+  "box": [
+   16.1,
+   195.5,
+   1898.1,
+   1318.4
+  ],
+  "score": 0.835
+ },
+ "TEST/tmv-tomato-34.jpg": {
+  "box": [
+   1116.2,
+   15.4,
+   3261.6,
+   2174.0
+  ],
+  "score": 0.3974
+ },
+ "TEST/tmv-tomato-9.jpg": {
+  "box": [
+   25.7,
+   99.4,
+   3639.9,
+   2447.9
+  ],
+  "score": 0.8934
+ },
+ "TEST/toma_TMV.jpg": {
+  "box": [
+   282.8,
+   161.6,
+   856.1,
+   481.0
+  ],
+  "score": 0.4296
+ },
+ "TEST/tomato_V8.jpg": {
+  "box": [
+   13.0,
+   124.4,
+   341.9,
+   252.6
+  ],
+  "score": 0.5727
+ },
+ "TEST/tomato_bacterial-speck_01_zoom.jpg": {
+  "box": [
+   6.0,
+   35.3,
+   897.7,
+   573.7
+  ],
+  "score": 0.8517
+ },
+ "TEST/tomato_early-blight_01_zoom.jpg": {
+  "box": [
+   9.8,
+   196.2,
+   102.9,
+   376.0
+  ],
+  "score": 0.3417
+ },
+ "TEST/tomato_virus_04_zoom.jpg": {
+  "box": [
+   77.3,
+   269.6,
+   119.2,
+   427.7
+  ],
+  "score": 0.3267
+ },
+ "TEST/tylcv-seminar-1-638.jpg": {
+  "box": [
+   24.8,
+   173.7,
+   227.3,
+   457.4
+  ],
+  "score": 0.2182
+ },
+ "TRAIN/05-069f1.jpg": {
+  "box": [
+   3.3,
+   4.1,
+   325.2,
+   196.0
+  ],
+  "score": 0.5882
+ },
+ "TRAIN/100_8283.jpg": {
+  "box": [
+   630.4,
+   1335.7,
+   1632.8,
+   2430.8
+  ],
+  "score": 0.3473
+ },
+ "TRAIN/118A_Tom_Late.jpg": {
+  "box": [
+   151.4,
+   0.1,
+   279.4,
+   268.1
+  ],
+  "score": 0.5892
+ },
+ "TRAIN/2.--Virused-tomato-leaves-versus.jpg": {
+  "box": [
+   -16.0,
+   -9.7,
+   1648.7,
+   904.1
+  ],
+  "score": 0.2159
+ },
+ "TRAIN/20130609_151253_zpsc7d93f62.jpg": {
+  "box": [
+   148.3,
+   389.3,
+   396.6,
+   598.7
+  ],
+  "score": 0.4248
+ },
+ "TRAIN/2014-08-27%2B-%2BCloser%2BView%2Bof%2BSeptoria%2BLeaf%2BSpot.jpg": {
+  "box": [
+   17.5,
+   27.3,
+   1384.2,
+   1588.4
+  ],
+  "score": 0.5386
+ },
+ "TRAIN/20809116-standard.jpg": {
+  "box": [
+   36.8,
+   59.9,
+   173.6,
+   280.5
+  ],
+  "score": 0.6701
+ },
+ "TRAIN/2373320.jpg": {
+  "box": [
+   231.3,
+   0.3,
+   381.9,
+   120.2
+  ],
+  "score": 0.2522
+ },
+ "TRAIN/30053_original.jpg": {
+  "box": [
+   2.1,
+   -1.4,
+   496.4,
+   332.8
+  ],
+  "score": 0.3354
+ },
+ "TRAIN/32-Septoria-leaf-spot.jpg": {
+  "box": [
+   0.7,
+   0.9,
+   375.2,
+   231.0
+  ],
+  "score": 0.8949
+ },
+ "TRAIN/5008922249_880e15c21f.jpg": {
+  "box": [
+   2.1,
+   1.5,
+   379.4,
+   483.2
+  ],
+  "score": 0.772
+ },
+ "TRAIN/51196-004-61703A1B.jpg": {
+  "box": [
+   63.6,
+   89.1,
+   226.2,
+   192.3
+  ],
+  "score": 0.2417
+ },
+ "TRAIN/5516100468998144.jpeg.jpg": {
+  "box": [
+   350.2,
+   263.9,
+   532.0,
+   494.1
+  ],
+  "score": 0.3695
+ },
+ "TRAIN/5866245865865216.jpeg.jpg": {
+  "box": [
+   433.2,
+   193.5,
+   623.1,
+   526.4
+  ],
+  "score": 0.3473
+ },
+ "TRAIN/6+1+09+019.jpg": {
+  "box": [
+   54.6,
+   235.4,
+   106.7,
+   301.9
+  ],
+  "score": 0.2258
+ },
+ "TRAIN/6032331.JPG.jpg": {
+  "box": [
+   516.4,
+   104.2,
+   570.7,
+   174.5
+  ],
+  "score": 0.2461
+ },
+ "TRAIN/6078710516023296.jpeg.jpg": {
+  "box": [
+   65.2,
+   12.1,
+   600.0,
+   690.0
+  ],
+  "score": 0.3681
+ },
+ "TRAIN/6242739939180544.jpeg.jpg": {
+  "box": [
+   -1.4,
+   174.1,
+   468.6,
+   539.2
+  ],
+  "score": 0.4325
+ },
+ "TRAIN/7262-drought.jpg": {
+  "box": [
+   35.6,
+   2.7,
+   289.3,
+   399.3
+  ],
+  "score": 0.5018
+ },
+ "TRAIN/B%29-Leafunsidecladosp-envez.jpg": {
+  "box": [
+   1.8,
+   -0.6,
+   397.6,
+   295.8
+  ],
+  "score": 0.4228
+ },
+ "TRAIN/BCH%20medium%20thumbnail%20for%20upload%20%2814%29.jpg": {
+  "box": [
+   152.9,
+   -0.0,
+   374.9,
+   95.6
+  ],
+  "score": 0.2766
+ },
+ "TRAIN/BCH%20small%20thumbnail%20for%20upload%20%2814%29.jpg": {
+  "box": [
+   56.1,
+   43.8,
+   135.3,
+   110.7
+  ],
+  "score": 0.1766
+ },
+ "TRAIN/CankerFoliar-copy-50-QUALITY-122b09b.jpg": {
+  "box": [
+   1.5,
+   1.9,
+   661.7,
+   498.1
+  ],
+  "score": 0.2027
+ },
+ "TRAIN/Early-blight.jpg": {
+  "box": [
+   114.9,
+   125.4,
+   351.3,
+   332.9
+  ],
+  "score": 0.3573
+ },
+ "TRAIN/Early_Blight_of_Tomato1687.jpg": {
+  "box": [
+   130.4,
+   5.2,
+   793.5,
+   517.5
+  ],
+  "score": 0.7189
+ },
+ "TRAIN/FS547-6-big.jpg": {
+  "box": [
+   6.8,
+   1.1,
+   634.7,
+   514.6
+  ],
+  "score": 0.7807
+ },
+ "TRAIN/HighTunnel_TLM6.jpg": {
+  "box": [
+   422.3,
+   141.1,
+   989.5,
+   918.4
+  ],
+  "score": 0.5019
+ },
+ "TRAIN/IMG_0591.jpg": {
+  "box": [
+   13.3,
+   393.2,
+   1913.2,
+   1431.6
+  ],
+  "score": 0.9565
+ },
+ "TRAIN/IMG_2061.JPG.jpg": {
+  "box": [
+   313.0,
+   704.2,
+   765.9,
+   1153.2
+  ],
+  "score": 0.2073
+ },
+ "TRAIN/LateBlt09_05.jpg": {
+  "box": [
+   279.6,
+   90.1,
+   400.4,
+   149.2
+  ],
+  "score": 0.2735
+ },
+ "TRAIN/LateBlt_FromRusinek.jpg": {
+  "box": [
+   207.6,
+   106.2,
+   421.8,
+   330.7
+  ],
+  "score": 0.4118
+ },
+ "TRAIN/Late_blight_on_tomato_leaf_%287871756748%29.jpg": {
+  "box": [
+   309.7,
+   -16.5,
+   3856.7,
+   2571.3
+  ],
+  "score": 0.8492
+ },
+ "TRAIN/Leaf%2Bsymptoms%2BMDA.jpg": {
+  "box": [
+   5.7,
+   -29.0,
+   1077.5,
+   1500.2
+  ],
+  "score": 0.5119
+ },
+ "TRAIN/Leaf+Mold+lower+leaf+surface+spores+%28conidia%29.jpg": {
+  "box": [
+   434.5,
+   140.9,
+   614.1,
+   450.7
+  ],
+  "score": 0.3791
+ },
+ "TRAIN/Septoria-leaf-spot-on-tomato-FOR-WEB.jpg": {
+  "box": [
+   3.3,
+   -0.9,
+   541.8,
+   311.6
+  ],
+  "score": 0.5213
+ },
+ "TRAIN/Septoria_Leaf_Spot_of_Tomato2241-450x300.jpg": {
+  "box": [
+   0.5,
+   40.3,
+   328.6,
+   288.8
+  ],
+  "score": 0.7594
+ },
+ "TRAIN/Septoria_tomato_Margaret%20B_p8170755_0002_25004.jpg": {
+  "box": [
+   233.9,
+   184.3,
+   399.8,
+   378.2
+  ],
+  "score": 0.3238
+ },
+ "TRAIN/TC3.jpg": {
+  "box": [
+   3.3,
+   13.7,
+   915.0,
+   711.0
+  ],
+  "score": 0.8696
+ },
+ "TRAIN/TMV-3.jpg": {
+  "box": null,
+  "score": 0.0
+ },
+ "TRAIN/TYLCV1.jpg": {
+  "box": null,
+  "score": 0.0
+ },
+ "TRAIN/Tom_Sept1.jpg": {
+  "box": [
+   22.0,
+   63.2,
+   59.1,
+   107.9
+  ],
+  "score": 0.2641
+ },
+ "TRAIN/Tomato%20greenhouse%20phythotoxicity03F.JPG.jpg": {
+  "box": [
+   24.6,
+   -1.6,
+   1021.6,
+   760.5
+  ],
+  "score": 0.3819
+ },
+ "TRAIN/Tomato%2Bleaf.jpg": {
+  "box": [
+   290.8,
+   237.9,
+   399.7,
+   422.0
+  ],
+  "score": 0.3182
+ },
+ "TRAIN/Tomato+mosaic+virus.jpg": {
+  "box": [
+   66.3,
+   82.1,
+   132.1,
+   148.3
+  ],
+  "score": 0.2701
+ },
+ "TRAIN/bac-canker.jpg": {
+  "box": [
+   62.2,
+   2.1,
+   327.1,
+   290.2
+  ],
+  "score": 0.4241
+ },
+ "TRAIN/bac-spot.jpg": {
+  "box": [
+   0.2,
+   297.7,
+   389.1,
+   592.1
+  ],
+  "score": 0.4689
+ },
+ "TRAIN/bac.jpg": {
+  "box": [
+   -1.9,
+   -0.5,
+   229.7,
+   140.8
+  ],
+  "score": 0.5616
+ },
+ "TRAIN/bacterial%20leaf%20spot.jpg": {
+  "box": [
+   51.6,
+   -1.5,
+   309.6,
+   335.9
+  ],
+  "score": 0.4876
+ },
+ "TRAIN/bacterial-canker3x2400-2ia1kgd.jpg": {
+  "box": [
+   129.2,
+   -61.5,
+   2020.5,
+   2691.0
+  ],
+  "score": 0.6045
+ },
+ "TRAIN/bacterial-leaf-spot.jpg": {
+  "box": [
+   117.1,
+   471.5,
+   241.3,
+   670.4
+  ],
+  "score": 0.2991
+ },
+ "TRAIN/bacterial-spot-of-tomato-7-638.jpg": {
+  "box": [
+   416.6,
+   145.1,
+   550.5,
+   342.9
+  ],
+  "score": 0.4806
+ },
+ "TRAIN/bacterialspottomato2.jpg": {
+  "box": [
+   59.0,
+   4.9,
+   299.8,
+   396.9
+  ],
+  "score": 0.8999
+ },
+ "TRAIN/bigseptoria01.jpg": {
+  "box": [
+   50.6,
+   65.1,
+   438.0,
+   248.8
+  ],
+  "score": 0.5914
+ },
+ "TRAIN/black%20leaf%20mold%20%283%29.JPG?itok=u5TDHCSM.jpg": {
+  "box": [
+   2.6,
+   6.6,
+   563.5,
+   374.7
+  ],
+  "score": 0.8673
+ },
+ "TRAIN/d-to-tylv-fo005-14496A31BE70553130A.jpg": {
+  "box": null,
+  "score": 0.0
+ },
+ "TRAIN/d41c86a650e49b8066d6b347d8e9d3ad.jpg": {
+  "box": [
+   81.7,
+   104.7,
+   133.4,
+   161.7
+  ],
+  "score": 0.3637
+ },
+ "TRAIN/depositphotos_120361722-stock-photo-tomato-leaf-closeup.jpg": {
+  "box": [
+   101.4,
+   58.2,
+   881.2,
+   680.3
+  ],
+  "score": 0.599
+ },
+ "TRAIN/ealryblight.jpg": {
+  "box": [
+   -0.4,
+   3.5,
+   598.8,
+   795.4
+  ],
+  "score": 0.492
+ },
+ "TRAIN/early-blight-closeup-sm.jpg": {
+  "box": [
+   253.8,
+   62.1,
+   454.4,
+   290.7
+  ],
+  "score": 0.355
+ },
+ "TRAIN/early-blight-septoria-ls-fig-3.jpg": {
+  "box": [
+   187.0,
+   274.5,
+   904.7,
+   1111.6
+  ],
+  "score": 0.4596
+ },
+ "TRAIN/early-blight1.jpg": {
+  "box": [
+   110.5,
+   5.8,
+   299.7,
+   342.2
+  ],
+  "score": 0.485
+ },
+ "TRAIN/eblight5.jpg": {
+  "box": [
+   114.4,
+   40.2,
+   358.2,
+   373.7
+  ],
+  "score": 0.3515
+ },
+ "TRAIN/grey-mould-botrytis-cinerea-on-bottom-of-a-tomato-leaf-late-in-the-AFRDAN.jpg": {
+  "box": [
+   1.4,
+   2.4,
+   864.2,
+   1198.4
+  ],
+  "score": 0.5645
+ },
+ "TRAIN/img_1028.jpg": {
+  "box": [
+   584.5,
+   447.4,
+   2297.9,
+   2448.4
+  ],
+  "score": 0.5177
+ },
+ "TRAIN/img_6564.jpg": {
+  "box": [
+   9.0,
+   59.2,
+   1740.0,
+   2190.9
+  ],
+  "score": 0.2304
+ },
+ "TRAIN/kg32-beefsteak-tomatoes-08_lg.jpg": {
+  "box": [
+   217.4,
+   1.0,
+   346.8,
+   253.6
+  ],
+  "score": 0.415
+ },
+ "TRAIN/late-blight-fungicides.jpg": {
+  "box": [
+   151.6,
+   -4.8,
+   2424.6,
+   1418.3
+  ],
+  "score": 0.8806
+ },
+ "TRAIN/late-blight-phytophthora-infestans-damage-to-tomato-leaves-and-fruit-cmnxnf.jpg": {
+  "box": [
+   86.5,
+   5.7,
+   273.1,
+   223.1
+  ],
+  "score": 0.3232
+ },
+ "TRAIN/late-blight-tom-leaf.jpg": {
+  "box": [
+   143.0,
+   0.9,
+   768.0,
+   520.6
+  ],
+  "score": 0.5956
+ },
+ "TRAIN/late_blight1.jpg": {
+  "box": [
+   5.1,
+   3.5,
+   596.1,
+   435.9
+  ],
+  "score": 0.9314
+ },
+ "TRAIN/late_blight_2013_longisland1x1200.jpg": {
+  "box": [
+   3.9,
+   -1.7,
+   1194.0,
+   933.0
+  ],
+  "score": 0.3273
+ },
+ "TRAIN/lateblightTom_lesion.jpg": {
+  "box": [
+   241.0,
+   206.3,
+   467.7,
+   441.7
+  ],
+  "score": 0.6549
+ },
+ "TRAIN/leaf_mold_tomato5x1200.jpg": {
+  "box": [
+   -0.4,
+   11.5,
+   1192.6,
+   1981.3
+  ],
+  "score": 0.4676
+ },
+ "TRAIN/leaf_mold_tomato6x1200.jpg": {
+  "box": [
+   -4.3,
+   5.8,
+   1179.7,
+   945.7
+  ],
+  "score": 0.2997
+ },
+ "TRAIN/p1020084s.jpg": {
+  "box": [
+   -3.1,
+   0.5,
+   790.4,
+   604.1
+  ],
+  "score": 0.2367
+ },
+ "TRAIN/patarea-bacteriana-frunzelor-pseudomonas-syringae-maculicola-31_5_2.jpg": {
+  "box": [
+   1.1,
+   1.6,
+   416.8,
+   621.5
+  ],
+  "score": 0.4456
+ },
+ "TRAIN/photo-2.jpg": {
+  "box": [
+   -0.9,
+   254.4,
+   874.5,
+   2032.5
+  ],
+  "score": 0.4023
+ },
+ "TRAIN/pm3.jpg": {
+  "box": [
+   15.4,
+   6.6,
+   2585.7,
+   1868.4
+  ],
+  "score": 0.8961
+ },
+ "TRAIN/psyllid-yellows.jpg": {
+  "box": [
+   8.6,
+   8.4,
+   2764.0,
+   1845.1
+  ],
+  "score": 0.3276
+ },
+ "TRAIN/role-of-whitefly-in-plant-virus-transmission-by-pmanikandan-13-638.jpg": {
+  "box": [
+   56.8,
+   98.9,
+   591.9,
+   458.2
+  ],
+  "score": 0.2325
+ },
+ "TRAIN/s-prasanth-kumar-young-scientist-awarded-presentation-2-728.jpg": {
+  "box": [
+   12.7,
+   1.6,
+   306.2,
+   153.0
+  ],
+  "score": 0.2869
+ },
+ "TRAIN/septoria+on+rudbeckia.jpg": {
+  "box": [
+   5.5,
+   -1.5,
+   1190.2,
+   344.4
+  ],
+  "score": 0.5714
+ },
+ "TRAIN/septoria-leaf-spot-treatment-leaf-spot-septoria-leaf-spot-soil-treatment-septoria-leaf-spot-tomato-organic-treatment.jpg": {
+  "box": [
+   59.7,
+   137.7,
+   536.7,
+   499.6
+  ],
+  "score": 0.4956
+ },
+ "TRAIN/septoria3.jpg": {
+  "box": [
+   4.8,
+   109.0,
+   561.4,
+   337.3
+  ],
+  "score": 0.7006
+ },
+ "TRAIN/septoria_leaf_spot_of_tomato-1500x750.jpg": {
+  "box": [
+   515.2,
+   4.5,
+   1003.0,
+   750.6
+  ],
+  "score": 0.5755
+ },
+ "TRAIN/symptoms_of_late_blight_0.jpg": {
+  "box": [
+   0.9,
+   738.7,
+   228.2,
+   861.7
+  ],
+  "score": 0.369
+ },
+ "TRAIN/tdisease7.jpg": {
+  "box": [
+   37.3,
+   1.2,
+   751.3,
+   556.7
+  ],
+  "score": 0.7719
+ },
+ "TRAIN/thumb-500.jpg": {
+  "box": null,
+  "score": 0.0
+ },
+ "TRAIN/tomato-disease-septoria-leaf-spot-d7e1x9.jpg": {
+  "box": [
+   192.7,
+   353.0,
+   299.3,
+   522.0
+  ],
+  "score": 0.3561
+ },
+ "TRAIN/tomato-late-blight-foliar-lesions_Scot-Nelson_CC-BY-SA-2.0.jpg": {
+  "box": [
+   159.0,
+   231.8,
+   506.7,
+   902.9
+  ],
+  "score": 0.4532
+ },
+ "TRAIN/tomato-late-blight-phytophthora-infestans-lesions-and-damage-on-tomato-bh3w9j.jpg": {
+  "box": [
+   0.4,
+   0.6,
+   509.7,
+   523.3
+  ],
+  "score": 0.3121
+ },
+ "TRAIN/tomato-leaf-26180166.jpg": {
+  "box": [
+   719.3,
+   557.3,
+   1200.6,
+   810.4
+  ],
+  "score": 0.3541
+ },
+ "TRAIN/tomato-leaf-6424287.jpg": {
+  "box": [
+   250.9,
+   103.2,
+   983.4,
+   787.5
+  ],
+  "score": 0.4815
+ },
+ "TRAIN/tomato-leaf-spot-septoria-lycopersici-on-a-tomato-leaflet-acg9j5.jpg": {
+  "box": [
+   98.4,
+   0.4,
+   340.3,
+   482.4
+  ],
+  "score": 0.9437
+ },
+ "TRAIN/tomato-leaves.jpg": {
+  "box": [
+   9.8,
+   4.9,
+   3844.3,
+   2583.2
+  ],
+  "score": 0.2777
+ },
+ "TRAIN/tomato-septoria-3-500x384.jpg": {
+  "box": [
+   405.2,
+   198.5,
+   500.6,
+   344.4
+  ],
+  "score": 0.437
+ },
+ "TRAIN/tomato-septoria-3.jpg": {
+  "box": [
+   1218.8,
+   598.1,
+   1499.7,
+   1034.6
+  ],
+  "score": 0.4792
+ },
+ "TRAIN/tomato-yellow-closeup-2.jpg": {
+  "box": [
+   179.7,
+   77.0,
+   233.0,
+   179.2
+  ],
+  "score": 0.2604
+ },
+ "TRAIN/tomato-yellow-closeup-3.jpg": {
+  "box": [
+   329.4,
+   51.6,
+   349.4,
+   72.7
+  ],
+  "score": 0.2954
+ },
+ "TRAIN/tomato-yellow-leaf-curl-disease-260nw-1072448252.jpg": {
+  "box": [
+   124.4,
+   120.5,
+   167.8,
+   165.3
+  ],
+  "score": 0.2164
+ },
+ "TRAIN/tomato-yellow-leaf-curl-virus-tomato-1.jpg": {
+  "box": [
+   0.3,
+   97.8,
+   102.8,
+   149.6
+  ],
+  "score": 0.2394
+ },
+ "TRAIN/tomato_Leaf-roll-physiological-7059-SLoewen_thm.jpg": {
+  "box": [
+   19.5,
+   20.7,
+   50.1,
+   80.0
+  ],
+  "score": 0.3853
+ },
+ "TRAIN/tomato_V8.jpg": {
+  "box": [
+   13.0,
+   124.4,
+   341.9,
+   252.6
+  ],
+  "score": 0.5727
+ },
+ "TRAIN/tomato_bacterial-speck_03_zoom.jpg": {
+  "box": [
+   644.4,
+   209.0,
+   785.8,
+   557.2
+  ],
+  "score": 0.421
+ },
+ "TRAIN/tomato_late-blight_04_zoom.jpg": {
+  "box": [
+   312.5,
+   436.5,
+   569.5,
+   677.2
+  ],
+  "score": 0.294
+ },
+ "TRAIN/tomato_late-blight_05_zoom.jpg": {
+  "box": [
+   128.5,
+   834.5,
+   730.5,
+   1198.3
+  ],
+  "score": 0.3285
+ },
+ "TRAIN/tomato_leaf-mold_02_zoom.jpg": {
+  "box": [
+   2.0,
+   390.0,
+   235.5,
+   676.5
+  ],
+  "score": 0.368
+ },
+ "TRAIN/tomato_mosaic_virus.jpg": {
+  "box": [
+   4.3,
+   1.3,
+   549.1,
+   411.9
+  ],
+  "score": 0.2123
+ },
+ "TRAIN/tomato_plants_1_original.JPG?1407178095.jpg": {
+  "box": [
+   985.4,
+   90.6,
+   1347.7,
+   294.5
+  ],
+  "score": 0.2962
+ },
+ "TRAIN/tomato_q1hq-early-blight-5052_zoom.jpg": {
+  "box": [
+   5.6,
+   0.1,
+   898.6,
+   675.1
+  ],
+  "score": 0.6178
+ },
+ "TRAIN/tylcv-seminar-1-638.jpg": {
+  "box": [
+   24.8,
+   173.7,
+   227.3,
+   457.4
+  ],
+  "score": 0.2182
+ },
+ "TRAIN/virus1.jpg": {
+  "box": [
+   98.9,
+   7.2,
+   359.8,
+   344.2
+  ],
+  "score": 0.154
+ },
+ "TRAIN/wd0phb4.jpg": {
+  "box": [
+   166.5,
+   58.2,
+   433.4,
+   607.0
+  ],
+  "score": 0.9491
+ },
+ "TRAIN/web1_copy_early-blight-6-_0.jpg": {
+  "box": [
+   190.8,
+   68.4,
+   585.3,
+   380.1
+  ],
+  "score": 0.3563
+ },
+ "TRAIN/yellowing.JPG.jpg": {
+  "box": [
+   0.4,
+   3.1,
+   292.8,
+   317.6
+  ],
+  "score": 0.3198
+ }
+}

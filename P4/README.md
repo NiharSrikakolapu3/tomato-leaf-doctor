@@ -13,7 +13,7 @@ P4 turns the classifier's output into what the gardener sees: a request for a cl
 
 ## Inputs
 
-The classifier is P2's EfficientNet-B0, both arms and all three seeds. Every number below uses P2's split. Everything was fitted on the 110 scored development photos, and the final partition was read once after that, by `final_run.py` at the repository root (results in the root README). P3's finder results are not in the repository, so P4 runs OWLv2 itself with the pilot's prompts.
+The classifier is P2's EfficientNet-B0, both arms and all three seeds. Every number below uses P2's split. Everything was fitted on the 110 scored development photos, and the final partition was read once after that, by `final_run.py` at the repository root (results in the root README). P4's `finder.py` runs OWLv2 with the pilot's two prompts, which the gate's retake cutoff was fitted on. P3's finder (`P3/finder.py`) gives the same scores with those prompts, and `final/` uses it.
 
 P2's runs were removed from `main` in 016991a, after the commit that added them (5515af7). `p2_logits.py` scores the whole photo in float32 and checks it against P2's saved logits, which were scored in bfloat16. The median difference is 0.11 to 0.17, and the few top-class changes are all photos where P2's two best classes were nearly tied.
 

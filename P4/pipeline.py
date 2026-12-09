@@ -46,14 +46,17 @@ def run_members(run):
 
 
 class LeafDoctor:
-    def __init__(self, runs, run="change_ensemble", device=None):
-        """`runs` is P2's runs folder, laid out as {arm}/seed{n}/model.pt."""
+    def __init__(self, runs, run="change_ensemble", device=None, finder=None):
+        """`runs` is P2's runs folder, laid out as {arm}/seed{n}/model.pt.
+
+        `finder` maps a PIL image to (box, score). The default is P4's OWLv2 finder.
+        """
         self.device = device or pick_device()
         settings = json.loads((HERE / "gate.json").read_text())
         self.views = settings["views"]
         self.gate = Gate(**settings["runs"][run])
         self.advice = json.loads((HERE / "results" / "advice_table.json").read_text())
-        self.find_leaf = Finder(self.device)
+        self.find_leaf = finder or Finder(self.device)
         self.models = [load_model(runs, arm, seed, self.device) for arm, seed in run_members(run)]
         self.writer = None
 

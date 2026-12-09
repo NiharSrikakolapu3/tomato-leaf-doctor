@@ -1,5 +1,14 @@
 # tomato-leaf-doctor
 
+Leaf Doctor triages a phone photo of a tomato leaf. It asks for a better photo, gives care steps from a university fact sheet, asks one question about the leaf, or refers the gardener to the UW-Madison Plant Disease Diagnostics Clinic. After a diagnosis it answers the gardener's own questions from the fact sheet.
+
+| Folder | Contents |
+| --- | --- |
+| `P2/` | The disease classifier: EfficientNet-B0 trained on lab photos only (baseline) or lab photos plus garden-photo crops (change), 3 seeds each, and the data splits (`P2/splits`) |
+| `P3/` | The leaf finder (OWLv2), its box-overlap test on development photos, and its non-leaf photo test |
+| `P4/` | The triage gate, care cards, step-to-source check, the trained question answerer and the demo. Setup and run commands are in `P4/README.md` |
+| `final/` | The whole system in one pipeline, with traces of every development photo |
+
 ## Final run
 
 `final_run.py` runs P2's final photos (`P2/splits/pd-split.csv`) once through the frozen system: the same finder, P2's six runs, and the gates from `P4/gate.json` (merged) and `P4/results/gate_fit.json` (8 classes). Nothing is fitted. 22 of P2's 184 scored final photos were development photos for earlier P4 versions (`earlier_dev_photos.txt`), so the headline numbers use the other 162:
@@ -10,10 +19,12 @@
 | 8 | Change (lab and real) | 5.6% | 21.0% | 1.9% | 5.6% | 66.0% |
 | 7, early blight and Septoria merged (served) | Change | 5.6% | 26.5% | 3.1% | 9.9% | 54.9% |
 
-One trained copy on the whole photo scores macro-F1 0.23 (baseline) and 0.58 (change). The proposal's decision rule holds: the change arm's macro-F1 gain on the merged classes, paired by seed and averaged, is 0.37 with a 95% interval of 0.29 to 0.44 (photos resampled 2,000 times), its wrong advice is under 5%, and its right advice beats the baseline's 16.7% with the same merge. The risk test still fails, because 55 of 100 photos are referred. The final photos did a little better than development (58 referred, 15.5 right). No final photo file is in P2's training or development sets, and the class mix is close to development's. `final_run.json` also has all 184 photos (change merged: 23.9% right, 3.8% wrong, 57.6% referred) and every photo's outcome.
+One trained copy on the whole photo scores macro-F1 0.23 (baseline) and 0.58 (change). The proposal's decision rule holds: the change arm's macro-F1 gain on the merged classes, paired by seed and averaged, is 0.37 with a 95% interval of 0.29 to 0.44 (photos resampled 2,000 times), its wrong advice is under 5%, and its right advice beats the baseline's 16.7% with the same merge. The risk test still fails, because 55 of 100 photos are referred. The final photos did better than development, where the same gate referred 58.2% and advised rightly on 15.5% (57.3% and 16.4% when the gate is fitted on 3 of 4 folds and scored on the fourth). No final photo file is in P2's training or development sets, and the class mix is close to development's. `final_run.json` also has all 184 photos (change merged: 23.9% right, 3.8% wrong, 57.6% referred) and every photo's outcome.
 
 Run once, after every setting is frozen, from the repository root. `PHOTOS` is P2's PlantDoc download folder and `WORK/P2/runs` holds P2's six runs (see `P4/README.md`):
 
 ```bash
-python final_run.py --runs WORK/P2/runs --photos PHOTOS --logits FINAL_LOGITS
+python final_run.py --runs WORK/P2/runs --photos PHOTOS --logits final/final_logits
 ```
+
+`final/final_logits` holds the saved classifier outputs and finder boxes of that run, so the command above rescores them without rerunning any model. Three final images appear twice in PlantDoc's files, once under TRAIN and once under TEST, and both copies are in the final partition. So the 162 scored rows are 159 distinct images, and one of them (`tomato_V8.jpg`) has two different labels.

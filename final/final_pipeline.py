@@ -1,180 +1,61 @@
+"""Leaf Doctor as one system: P3's leaf finder, P2's classifier, P4's gate, advice and answerer.
+
+    1 leaf finder   P3's OWLv2 finder (P3/finder.py), frozen: best leaf box and its score
+    2 classifier    P2's EfficientNet-B0, three trained copies of the change arm, each run on
+                    the box and on the whole photo, log-probabilities averaged
+    3 gate          P4's fitted temperature and thresholds (P4/gate.json): retake, advise,
+                    ask or refer
+    4 advice        P4's checked care cards and leaf-sign questions (P4/results/advice_table.json)
+    5 questions     the gardener's own question, answered by P4's fine-tuned writer from the
+                    diagnosed disease's fact sheet
+
+The gate's retake cutoff was fitted on finder scores from P4's two prompts, and the final run
+used them too, so P3's finder runs here with those prompts and the same 0.10 score floor.
+With its own prompts its scores are lower, and about half the photos would be asked for a
+retake. Everything after the finder is P4's pipeline (P4/pipeline.py), unchanged.
+"""
 import importlib.util
-import json
 import sys
 from pathlib import Path
+
 import torch
-from PIL import Image
 
-finalDir=Path(__file__).resolve().parent
-repoRoot=finalDir.parent
-p3Dir=repoRoot/"P3"
-p4Dir=repoRoot/"P4"
-for candidate in (str(p4Dir),str(repoRoot/"P2")):
-    if candidate not in sys.path:
-        sys.path.insert(0,candidate)
+FINAL =Path(__file__).resolve().parent
+ROOT = FINAL.parent
+for folder in (ROOT / "P4", ROOT / "P2"):
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
 
-from gate import Gate,average_views
-from labels import CLASSES
-from p2_classifier import NAME,SEEDS,crop_box,load_model,logits
+from finder import FINDER_MIN_SCORE, FINDER_PROMPTS, pick_device  # noqa: E402  (P4/finder.py)
+from pipeline import LeafDoctor, open_photo, top_classes  # noqa: E402,F401
 
-
-def defaultDevice():
-    if torch.cuda.is_available():
-        return "cuda"
-    if hasattr(torch.backends,"mps") and torch.backends.mps.is_available():
-        return "mps"
-    return "cpu"
+# P3/finder.py is loaded by path, because P4 also has a module named finder.
+_spec = importlib.util.spec_from_file_location("p3_finder", ROOT / "P3" / "finder.py")
+p3_finder = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(p3_finder)
 
 
-spec=importlib.util.spec_from_file_location("p3_finder_mod",p3Dir/"finder.py")
-p3FinderMod=importlib.util.module_from_spec(spec)
-spec.loader.exec_module(p3FinderMod)
-LeafFinderBase=p3FinderMod.LeafFinder
+class P3LeafFinder:
+    """P3's finder with the prompts and score floor the gate was fitted on. Returns (box, score)."""
+
+    def __init__(self, device):
+        self.finder = p3_finder.LeafFinder(str(device), prompts=FINDER_PROMPTS)
+        # P3 runs OWLv2 in float16 on CUDA. The gate was fitted on float32 scores.
+        self.finder.mod = self.finder.mod.float()
+        self.finder.dtype = torch.float32
+
+    def __call__(self, image):
+        found = self.finder.detect([image], topK=1)[0]
+        score = float(found["scores"][0])
+        if score <= FINDER_MIN_SCORE:
+            return None, 0.0
+        box = [round(float(v), 1) for v in found["boxes"][0]]
+        return box, round(score, 4)
 
 
-class LeafFinder(LeafFinderBase):
-    def __call__(self,img:Image.Image):
-        b=self.detect([img],topK=1)
-        if not b or len(b[0]["scores"])==0:
-            return None,0.0
-        targetBox=b[0]["boxes"][0]
-        targetScore=float(b[0]["scores"][0])
-        return [round(float(v),1) for v in targetBox],round(targetScore,4)
+class FinalLeafDoctor(LeafDoctor):
+    """P4's LeafDoctor with P3's finder as stage 1."""
 
-
-def groupKey(gate,index):
-    if gate.groups:
-        members=gate.groups[index]
-    else:
-        members=[index]
-    return "+".join(CLASSES[c] for c in members)
-
-
-def runMembers(run):
-    arm,which=run.split("_",1)
-    if which=="ensemble":
-        seeds=SEEDS
-    else:
-        seeds=[int(which.removeprefix("seed"))]
-    return [(arm,seed) for seed in seeds]
-
-
-class FinalLeafDoctor:
-    def __init__(self,runs,run="change_ensemble",device=None,advicePath=None):
-        if device:
-            self.device=device
-        else:
-            self.device=defaultDevice()
-        settings=json.loads((p4Dir/"gate.json").read_text())
-        self.views=settings["views"]
-        self.gate=Gate(**settings["runs"][run])
-        if advicePath:
-            tablePath=Path(advicePath)
-        else:
-            tablePath=p4Dir/"results"/"advice_table.json"
-        self.advice=json.loads(tablePath.read_text())
-        self.findLeaf=LeafFinder(str(self.device))
-        self.models=[load_model(runs,arm,seed,self.device) for arm,seed in runMembers(run)]
-
-    def classify(self,views):
-        outputs=[logits(model,views,self.device) for model in self.models]
-        return average_views([out[i:i+1] for out in outputs for i in range(len(views))])
-
-    def diagnose(self,image):
-        image=image.convert("RGB")
-        box,score=self.findLeaf(image)
-        if box is not None:
-            crop=crop_box(image,box)
-        else:
-            crop=image
-        viewList=[]
-        for v in self.views:
-            if v=="finder_box":
-                viewList.append(crop)
-            else:
-                viewList.append(image)
-        logProbs=self.classify(viewList)
-        routes,first,second,probs=self.gate.route(logProbs,[score])
-        route=routes[0]
-        top=[int(first[0]),int(second[0])]
-        if box is not None:
-            usedViews=self.views
-        else:
-            usedViews=["whole","whole"]
-        trace={
-            "stage1_finder":{
-                "box":box,
-                "score":score,
-                "retake_below":round(self.gate.retake_below,4),
-            },
-            "stage2_classifier":{
-                "network":NAME,
-                "models":len(self.models),
-                "views":usedViews,
-                "log_probabilities":[round(float(v),3) for v in logProbs[0]],
-            },
-            "stage3_gate":{
-                "temperature":round(self.gate.temperature,3),
-                "probabilities":{groupKey(self.gate,i):round(float(p),3) for i,p in enumerate(probs[0])},
-                "advise_at":round(self.gate.advise_at,3),
-                "ask_at":round(self.gate.ask_at,3),
-                "route":route,
-                "candidates":[groupKey(self.gate,i) for i in top],
-            },
-        }
-        trace["stage4_advice"]=self.adviceFor(route,top)
-        trace["route"]=trace["stage4_advice"]["route"]
-        return trace
-
-    def adviceFor(self,route,top):
-        clinic=self.advice["clinic"]
-        refer={
-            "route":"refer",
-            "message":f"Send sample to {clinic['name']}.",
-            "url":clinic["url"],
-        }
-        if route=="retake":
-            return {
-                "route":"retake",
-                "message":"Take closer, well-lit leaf photo.",
-            }
-        if route=="advise":
-            key=groupKey(self.gate,top[0])
-            card=self.advice["care"][key]
-            members=card.get("sections",[key])
-            sections=[
-                {
-                    "name":self.advice["care"][m]["name"],
-                    "steps":self.advice["care"][m]["steps"],
-                    "warnings":self.advice["care"][m]["warnings"],
-                }
-                for m in members
-            ]
-            return {
-                "route":"advise",
-                "class":key,
-                "name":card["name"],
-                "sections":sections,
-                "sources":card["sources"],
-            }
-        if route=="ask":
-            pair=[groupKey(self.gate,i) for i in top]
-            for q in self.advice["questions"]:
-                if set(q["pair"])==set(pair) and q["asked"]:
-                    return {
-                        "route":"ask",
-                        "question":q,
-                        "answers":{
-                            "A":q["choices"]["A"]["leads_to"],
-                            "B":q["choices"]["B"]["leads_to"],
-                            "not sure":"refer",
-                        },
-                    }
-        return refer
-
-def openPhoto(path):
-    return Image.open(path).convert("RGB")
-
-def topClasses(trace,count=3):
-    probabilities=trace["stage3_gate"]["probabilities"]
-    return sorted(probabilities.items(),key=lambda item:-item[1])[:count]
+    def __init__(self, runs, run="change_ensemble", device=None):
+        device = device or pick_device()
+        super().__init__(runs, run, device, finder=P3LeafFinder(device))

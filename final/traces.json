@@ -1,0 +1,187 @@
+[
+ {
+  "stage1_finder": {
+   "box": [
+    3.2,
+    96.0,
+    804.6,
+    536.5
+   ],
+   "score": 0.734,
+   "retake_below": 0.1702
+  },
+  "stage2_classifier": {
+   "network": "EfficientNet-B0 (P2)",
+   "models": 3,
+   "views": [
+    "finder_box",
+    "whole"
+   ],
+   "log_probabilities": [
+    -8.787,
+    -6.902,
+    -0.027,
+    -6.811,
+    -6.338,
+    -10.786,
+    -13.346,
+    -6.534
+   ]
+  },
+  "stage3_gate": {
+   "temperature": 2.148,
+   "probabilities": {
+    "early_blight+septoria_leaf_spot": 0.077,
+    "bacterial_spot": 0.014,
+    "late_blight": 0.826,
+    "leaf_mold": 0.035,
+    "mosaic_virus": 0.006,
+    "yellow_leaf_curl_virus": 0.002,
+    "healthy": 0.04
+   },
+   "advise_at": 0.776,
+   "ask_at": 0.91,
+   "route": "advise",
+   "candidates": [
+    "late_blight",
+    "early_blight+septoria_leaf_spot"
+   ]
+  },
+  "stage4_advice": {
+   "route": "advise",
+   "class": "late_blight",
+   "name": "late blight",
+   "sections": [
+    {
+     "name": "late blight",
+     "steps": [
+      {
+       "shown": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags.",
+       "quoted": false,
+       "check": {
+        "text": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags.",
+        "cited": [
+         1
+        ],
+        "ok": true,
+        "support": 1.0,
+        "problems": [],
+        "recited": false
+       },
+       "source": "https://pddc.wisc.edu/2015/07/28/late-blight/"
+      },
+      {
+       "shown": "The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed.",
+       "quoted": false,
+       "check": {
+        "text": "The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed.",
+        "cited": [
+         2
+        ],
+        "ok": true,
+        "support": 1.0,
+        "problems": [],
+        "recited": false
+       },
+       "source": "https://pddc.wisc.edu/2015/07/28/late-blight/"
+      },
+      {
+       "shown": "Bagged plants should then be put out for trash pickup.",
+       "quoted": false,
+       "check": {
+        "text": "Bagged plants should then be put out for trash pickup.",
+        "cited": [
+         3
+        ],
+        "ok": true,
+        "support": 1.0,
+        "problems": [],
+        "recited": false
+       },
+       "source": "https://pddc.wisc.edu/2015/07/28/late-blight/"
+      }
+     ],
+     "warnings": [
+      {
+       "shown": "“Diseased plants or plant parts (e.g., tomato fruits or potato tubers) should not be composted.”",
+       "index": 4,
+       "source": "https://pddc.wisc.edu/2015/07/28/late-blight/"
+      },
+      {
+       "shown": "“Once tomato fruits or potato tubers begin to show symptoms of late blight, they should NOT be eaten, nor should they be canned or otherwise preserved.”",
+       "index": 7,
+       "source": "https://pddc.wisc.edu/2015/07/28/late-blight/"
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Late Blight (UW Plant Disease Facts D0068)",
+     "url": "https://pddc.wisc.edu/2015/07/28/late-blight/",
+     "care_sha": "347c863c87e1efe1",
+     "symptoms_sha": "5d87ac0dae306fac"
+    }
+   ]
+  },
+  "route": "advise",
+  "photo": "TOMATO%20LATE%20BLIGHT%20ON%20LEAF.jpg",
+  "question": {
+   "asked": "How should I get rid of the infected plants?",
+   "answered": true,
+   "by_class": [
+    {
+     "class": "late_blight",
+     "name": "late blight",
+     "answered": true,
+     "raw": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags [9]. The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed [10]. Bagged plants should then be put out for trash pickup [11].",
+     "parts": [
+      {
+       "shown": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags.",
+       "quoted": false,
+       "check": {
+        "text": "For home gardeners, the preferred method of disposal is to pull affected plants (roots and all), and place them in plastic bags.",
+        "cited": [
+         8
+        ],
+        "ok": true,
+        "support": 1.0,
+        "problems": [],
+        "recited": false
+       }
+      },
+      {
+       "shown": "The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed.",
+       "quoted": false,
+       "check": {
+        "text": "The bags should be left in the sun for a few days to make sure that plants, as well as any P. infestans, are totally killed.",
+        "cited": [
+         9
+        ],
+        "ok": true,
+        "support": 1.0,
+        "problems": [],
+        "recited": false
+       }
+      },
+      {
+       "shown": "Bagged plants should then be put out for trash pickup.",
+       "quoted": false,
+       "check": {
+        "text": "Bagged plants should then be put out for trash pickup.",
+        "cited": [
+         10
+        ],
+        "ok": true,
+        "support": 1.0,
+        "problems": [],
+        "recited": false
+       }
+      }
+     ]
+    }
+   ],
+   "message": "The fact sheet does not answer this. The UW-Madison Plant Disease Diagnostics Clinic can (608-262-2863 or pddc@wisc.edu, https://pddc.wisc.edu/)."
+  }
+ }
+]

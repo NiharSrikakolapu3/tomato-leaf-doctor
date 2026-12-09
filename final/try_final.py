@@ -1,55 +1,82 @@
+"""Run photos through the whole Leaf Doctor system (final_pipeline.py) and save every stage's output.
+
+Your own photos:
+    python final/try_final.py --runs WORK/P2/runs leaf.jpg [--question "Can I compost the plants?"]
+
+P2's 110 scored development photos, checked against P4's pipeline (P4/results/dev_traces.json):
+    python final/try_final.py --runs WORK/P2/runs --dev PHOTOS
+
+`WORK/P2/runs` holds P2's six trained runs (see the README). `PHOTOS` is P2's PlantDoc download
+folder. Traces go to final/traces.json or, with --dev, final/dev_traces.json.
+"""
 import argparse
-import importlib
+import csv
 import json
-import sys
 from pathlib import Path
 
-hereDir=Path(__file__).resolve().parent
-sys.path.insert(0,str(hereDir))
+from final_pipeline import FINAL, ROOT, FinalLeafDoctor, open_photo, top_classes
+from p2_classifier import P2_TO_P4, photo_file
 
-nameMap={
-    "bacterial-spot":"bacterial_spot",
-    "early-blight":"early_blight",
-    "late-blight":"late_blight",
-    "leaf-mold":"leaf_mold",
-    "septoria": "septoria_leaf_spot",
-    "mosaic-virus":"mosaic_virus",
-    "yellow-leaf-curl":"yellow_leaf_curl_virus",
-    "healthy":"healthy",
-}
+
+def dev_photos():
+    """P2's development photos with one label per photo, the 110 the gate was fitted on."""
+    with open(ROOT / "P2" / "splits" / "pd-split.csv") as handle:
+        rows = [r for r in csv.DictReader(handle) if r["split"] == "dev" and r["mixed"] == "False"]
+    return [(f"{r['official']}/{r['filename']}", P2_TO_P4[r["class_name"]]) for r in rows]
+
+
+def show_answer(doctor, trace, question):
+    advice = trace["stage4_advice"]
+    if advice["route"] != "advise":
+        print("  (questions are answered after a diagnosis, this photo was not advised)")
+        return
+    reply = doctor.answer(question, advice["class"])
+    trace["question"] = {"asked": question, **reply}
+    for part in reply["by_class"]:
+        text = " ".join(p["shown"] for p in part["parts"]) if part["answered"] else reply["message"]
+        print(f"  {part['name']}: {text}")
+
 
 def main():
-    a=argparse.ArgumentParser()
-    a.add_argument("photos",nargs="*",type=Path)
-    a.add_argument("--module",default="final_pipeline")
-    a.add_argument("--runs",type=Path,default=hereDir.parent/"P2"/"runs")
-    a.add_argument("--run",default="change_ensemble")
-    a.add_argument("--dev",type=int,default=0)
-    b=a.parse_args()
-    fp=importlib.import_module(b.module)
-    doctor=fp.FinalLeafDoctor(b.runs,run=b.run)
-    items=[(p.name,fp.openPhoto(p),None) for p in b.photos]
-    if b.dev:
-        from classifier import plantdoc
-        from classifier.config import PLANTDOC_DIR
+    parser = argparse.ArgumentParser()
+    parser.add_argument("photos", nargs="*", type=Path)
+    parser.add_argument("--runs", type=Path, required=True)
+    parser.add_argument("--run", default="change_ensemble")
+    parser.add_argument("--dev", type=Path, metavar="PHOTOS")
+    parser.add_argument("--question")
+    args = parser.parse_args()
+    if not args.photos and not args.dev:
+        raise SystemExit("give photos, or --dev PHOTOS")
 
-        _,photos=plantdoc.load_or_make_split(plantdoc.download())
-        photos=photos[(photos["split"]=="dev")&~photos["mixed"]].head(b.dev)
-        for o,f,c in zip(photos["official"],photos["filename"],photos["class_name"]):
-            items.append((f"{o}/{f}",plantdoc.open_rgb(plantdoc.local_path(PLANTDOC_DIR,o,f)),nameMap[c]))
+    doctor = FinalLeafDoctor(args.runs, args.run)
+    traces = []
+    if args.dev:
+        p4_routes = {t["photo"]: t["route"] for t in
+                     json.loads((ROOT / "P4" / "results" / "dev_traces.json").read_text())["traces"]}
+        for key, truth in dev_photos():
+            trace = doctor.diagnose(open_photo(photo_file(args.dev, key)))
+            trace.update(photo=key, true_class=truth, p4_pipeline_route=p4_routes[key])
+            traces.append(trace)
+            print(f"{key}: {trace['route']} (true {truth})", flush=True)
+        routes = [t["route"] for t in traces]
+        summary = {"run": args.run, "photos": len(traces),
+                   "routes": {r: routes.count(r) for r in ("retake", "advise", "ask", "refer")},
+                   "same_route_as_p4_pipeline": sum(t["route"] == t["p4_pipeline_route"] for t in traces)}
+        print(json.dumps(summary, indent=2))
+        out = FINAL / "dev_traces.json"
+        out.write_text(json.dumps({"summary": summary, "traces": traces}, indent=1, ensure_ascii=False) + "\n")
+    else:
+        for path in args.photos:
+            trace = doctor.diagnose(open_photo(path, apply_exif=True))
+            trace["photo"] = path.name
+            print(f"{path.name}: {trace['route']}, top classes {top_classes(trace)}")
+            if args.question:
+                show_answer(doctor, trace, args.question)
+            traces.append(trace)
+        out = FINAL / "traces.json"
+        out.write_text(json.dumps(traces, indent=1, ensure_ascii=False) + "\n")
+    print(f"saved {out.relative_to(ROOT)}")
 
-    if not items:
-        raise SystemExit("need photos or --dev N")
 
-    traces={}
-    for name,image,truth in items:
-        t=doctor.diagnose(image)
-        traces[name]=t
-        print(f"{name}: {t['route']} (true={truth})")
-
-    out=hereDir/"try_final_traces.json"
-    out.write_text(json.dumps(traces,indent=2,default=str))
-    print(f"saved {out.name}")
-
-if __name__=="__main__":
+if __name__ == "__main__":
     main()
