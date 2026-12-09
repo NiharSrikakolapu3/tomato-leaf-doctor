@@ -1,5 +1,5 @@
-"""Fit the triage gate for both arms on development photos and run the proposal's checks. Writes
-gate.json and results/gate_fit.json."""
+"""Fit the triage gate for both arms on development photos and run the proposal's checks. Builds the
+gate's inputs first when --logits has none, then writes gate.json and results/gate_fit.json."""
 import argparse
 import json
 import sys
@@ -22,6 +22,12 @@ SERVED = "change_ensemble"
 RISK_LIMITS = {"referral": 0.50, "question": 0.25, "wrong_advice": 0.05}
 CARE_OVERLAP_MIN = 0.5
 MAX_MERGES = 2
+
+# P2 scored in bfloat16 on CUDA and the inputs are built in float32, so the logits differ a
+# little (median 0.11 to 0.17 on P2's runs), and the top class can flip where P2's two best
+# logits were nearly tied. A preprocessing mismatch moves them by far more.
+MAX_MEDIAN_DIFFERENCE = 0.2
+MAX_TIE_MARGIN = 0.35
 
 
 def load_seeds(folder):
@@ -224,11 +230,76 @@ def fit_everything(seeds, show=True):
     return report, gate_file
 
 
+def find_boxes(keys, photos, out):
+    """The finder's best box and score for each photo, cached in out/finder.json."""
+    from pipeline import Finder, open_photo, photo_file  # loads the models' code, so only when needed
+
+    cache = out / "finder.json"
+    found = json.loads(cache.read_text()) if cache.exists() else {}
+    missing = [key for key in keys if key not in found]
+    if missing:
+        finder = Finder()
+        for key in missing:
+            box, score = finder(open_photo(photo_file(photos, key)))
+            found[key] = {"box": box, "score": score}
+        cache.write_text(json.dumps(found, indent=1) + "\n")
+    return found
+
+
+def build_inputs(runs, photos, out):
+    """Run the finder and P2's six runs on P2's development photos, and save {arm}_seed{n}.npz."""
+    from pipeline import load_model, logits, open_photo, p3_finder, photo_file, pick_device
+
+    out.mkdir(parents=True, exist_ok=True)
+    device = pick_device()
+
+    reference = np.load(runs / "change" / "seed0" / "logits_pd_dev_photo.npz", allow_pickle=True)
+    keys = [str(k) for k in reference["ids"]]
+    boxes = find_boxes(keys, photos, out)
+    images = [open_photo(photo_file(photos, key)) for key in keys]
+    crops = [p3_finder.cropWithMargin(image, boxes[key]["box"]) if boxes[key]["box"] else image
+             for image, key in zip(images, keys)]
+    scores = np.array([boxes[key]["score"] for key in keys], dtype=np.float32)
+
+    for arm in ARMS:
+        for seed in SEEDS:
+            saved = np.load(runs / arm / f"seed{seed}" / "logits_pd_dev_photo.npz", allow_pickle=True)
+            assert [str(k) for k in saved["ids"]] == keys, "P2's runs scored different photos"
+            model = load_model(runs, arm, seed, device)
+            whole = logits(model, images, device)
+            difference = float(np.median(np.abs(whole - saved["logits"]).max(axis=1)))
+            flipped = whole.argmax(1) != saved["logits"].argmax(1)
+            best_two = np.sort(saved["logits"], axis=1)[:, -2:]
+            margin = best_two[:, 1] - best_two[:, 0]
+            assert difference < MAX_MEDIAN_DIFFERENCE and np.all(margin[flipped] < MAX_TIE_MARGIN), (
+                f"{arm} seed {seed}: whole photo differs from P2's logits by {difference:.3f}, "
+                f"top class flips on {flipped.sum()} photos")
+            np.savez(
+                out / f"{arm}_seed{seed}.npz",
+                photo=np.array(keys),
+                group=np.array([str(g) for g in saved["groups"]]),
+                label=saved["labels"].astype(np.int64),
+                whole=whole.astype(np.float32),
+                finder_box=logits(model, crops, device).astype(np.float32),
+                finder_score=scores,
+                classes=np.array(CLASSES),
+            )
+            print(f"{arm} seed {seed}: median difference from P2's whole-photo logits {difference:.3f}, "
+                  f"top class flips on {flipped.sum()} near-tied photos")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--logits", type=Path, required=True)
+    parser.add_argument("--runs", type=Path, help="P2's runs, read only when --logits has no inputs yet")
+    parser.add_argument("--photos", type=Path, help="P2's PlantDoc download, read only when --logits has no inputs yet")
     parser.add_argument("--out", type=Path, default=HERE)
     args = parser.parse_args()
+
+    if not all((args.logits / f"{arm}_seed{seed}.npz").exists() for arm in ARMS for seed in SEEDS):
+        if args.runs is None or args.photos is None:
+            parser.error(f"{args.logits} has no inputs yet, so --runs and --photos are needed to build them")
+        build_inputs(args.runs, args.photos, args.logits)
 
     report, gate_file = fit_everything(load_seeds(args.logits))
     results = args.out / "results"

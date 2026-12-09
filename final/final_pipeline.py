@@ -18,10 +18,9 @@ for folder in (ROOT / "P4", ROOT / "P2"):
         sys.path.insert(0, str(folder))
 
 # P4 modules (P3's finder is loaded by path below)
-from fit_gate import RISK_LIMITS, macro_f1  # noqa: E402
+from fit_gate import RISK_LIMITS, find_boxes, macro_f1  # noqa: E402
 from gate import OUTCOMES, Gate, average_views, evaluate, merge_labels, shares  # noqa: E402
 from labels import CLASSES, P2_TO_P4  # noqa: E402
-from p2_logits import find_boxes  # noqa: E402
 from pipeline import (ARMS, FINDER_MIN_SCORE, FINDER_PROMPTS, SEEDS, LeafDoctor, load_model, logits,  # noqa: E402
                       open_photo, p3_finder, photo_file, pick_device, top_classes)
 
@@ -117,7 +116,7 @@ def trace_photo(doctor: FinalLeafDoctor, path: Path, question: str | None = None
 # its wrong advice is < 5%, and its right advice is >= the baseline's
 
 def export_logits(keys: list[str], labels: np.ndarray, runs: Path, photos: Path, out: Path) -> None:
-    """all six runs on the whole photo + P4 finder's box, saved like P4/p2_logits.py"""
+    """all six runs on the whole photo + P4 finder's box, saved like P4/fit_gate.py's inputs"""
     out.mkdir(parents=True, exist_ok=True)
     device = pick_device()
     boxes = find_boxes(keys, photos, out)

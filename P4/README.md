@@ -54,8 +54,8 @@ Every answer is in `results/qa_eval.json`.
 Do the setup in the root README first. Training the answerer and running the teacher need `qa/requirements-gpu.txt` on a GPU. From `P4/`:
 
 ```bash
-python p2_logits.py --runs ../WORK/P2/runs --photos ../data/plantdoc --out LOGITS   # or skip and use LOGITS=dev_logits
-python fit_gate.py --logits LOGITS          # gate.json and results/gate_fit.json, 3 seconds
+python fit_gate.py --logits dev_logits     # gate.json and results/gate_fit.json from the saved inputs, 3 seconds
+python fit_gate.py --runs ../WORK/P2/runs --photos ../data/plantdoc --logits LOGITS   # or: build the inputs into LOGITS first, then fit
 python passages.py                          # the 8 fact sheets, into .cache/
 python build_advice.py                      # results/advice_table.json and review_sheet_blank.md
 python validate_source_check.py             # results/source_check_validation.json
