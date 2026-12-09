@@ -1,12 +1,5 @@
-"""Trace development photos through all four stages and check the pipeline matches the gate fit.
-
-The pipeline reruns the finder and classifier on this machine, so its routes are compared
-with the routes the fitted gate gives on the saved logits. Small differences can come from
-running the finder on a different GPU.
-
-Usage:
-    python trace_dev.py --runs P2_RUNS --logits DIR --photos PHOTOS [--run change_ensemble]
-"""
+"""Trace development photos through the pipeline and check its routes match the gate fit on the
+saved logits."""
 import argparse
 import json
 import sys

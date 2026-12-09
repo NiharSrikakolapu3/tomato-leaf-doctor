@@ -1,14 +1,5 @@
-"""Answer a gardener's own question from the diagnosed disease's fact sheet.
-
-The writer model gets the sheet's numbered symptom and care sentences and the question. It
-answers in 1 to 3 sentences, each ending with the number of the sentence it comes from, or
-replies NOT IN SHEET. Every answer sentence then goes through the same step-to-source check
-as the care steps: a sentence that fails is replaced by a quote of the sentence it cites.
-A refusal, or an answer with nothing left to show, sends the gardener to the clinic.
-
-The same prompt is used to write the training answers (qa/make_data.py), to train the
-writer (qa/train.py), to test it (qa/evaluate.py) and in the app (pipeline.py).
-"""
+"""Answer a gardener's own question from the diagnosed disease's fact sheet, citing its sentences.
+Sentences that fail the step-to-source check are replaced by a quote of the sentence they cite."""
 import re
 
 from labels import DISPLAY
@@ -60,11 +51,8 @@ def is_refusal(text):
 
 
 def parse_answer(text):
-    """[(sentence, cited 0-based indices)], or None for a refusal.
-
-    Text after the last citation, or an answer with no citations at all, becomes one
-    uncited sentence, which the check then matches against every sheet sentence.
-    """
+    """Split an answer into [(sentence, cited 0-based indices)], or None for a refusal. Uncited text
+    becomes one sentence with no citations."""
     if is_refusal(text):
         return None
     pieces = []
@@ -87,10 +75,8 @@ def full_stop(sentence):
 
 
 def checked_answer(text, sentences):
-    """What the gardener is shown, with every check result.
-
-    Returns {"refused", "parts": [{"shown", "quoted", "check"}], "supported", "written"}.
-    """
+    """What the gardener is shown, with every check result. Returns {"refused", "parts",
+    "supported", "written"}."""
     parsed = parse_answer(text)
     if parsed is None:
         return {"refused": True, "parts": [], "supported": 0, "written": 0}

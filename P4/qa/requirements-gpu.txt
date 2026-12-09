@@ -1,0 +1,10 @@
+# Training the answerer and running the 14B teacher (qa/make_data.py, qa/train.py, qa/evaluate.py).
+# Tested with Python 3.12 on Ubuntu with one RTX 5070 Ti.
+torch==2.14.0
+transformers==5.22.2
+peft==0.22.0
+accelerate==1.16.0
+datasets==5.2.0
+trl==1.19.0
+vllm==0.34.0
+nltk==3.10.4

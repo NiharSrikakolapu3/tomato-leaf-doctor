@@ -1,9 +1,5 @@
-"""Where each class's advice comes from, and which page sections hold it.
-
-Each section is a (start heading, stop heading) pair. Headings match by prefix,
-ignoring case. The pages are fetched at run time, so their text stays out of the
-repository (see passages.py).
-"""
+"""Where each class's advice comes from: the fact sheet pages and the headings that bound the
+sections used."""
 from dataclasses import dataclass, field
 
 UW_PDDC = "https://pddc.wisc.edu"

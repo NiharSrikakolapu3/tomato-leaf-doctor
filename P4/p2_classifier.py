@@ -1,12 +1,5 @@
-"""P2's trained classifier, loaded and fed the way P2's own evaluation does it.
-
-P4 imports P2's code from P2/classifier instead of copying it, so the gate always sees the
-same preprocessing P2 trained and scored with: short side to 256, center 256 square, then
-the center 224 crop inside P2's predict_logits.
-
-P2's runs live in a folder laid out as {arm}/seed{n}/model.pt, with arm baseline (lab photos
-only) or change (lab photos and real garden crops).
-"""
+"""P2's trained classifier, imported from P2/classifier so the gate gets exactly P2's
+preprocessing."""
 import sys
 from pathlib import Path
 

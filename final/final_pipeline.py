@@ -20,7 +20,7 @@ from pathlib import Path
 
 import torch
 
-FINAL =Path(__file__).resolve().parent
+FINAL = Path(__file__).resolve().parent
 ROOT = FINAL.parent
 for folder in (ROOT / "P4", ROOT / "P2"):
     if str(folder) not in sys.path:
@@ -39,10 +39,11 @@ class P3LeafFinder:
     """P3's finder with the prompts and score floor the gate was fitted on. Returns (box, score)."""
 
     def __init__(self, device):
-        self.finder = p3_finder.LeafFinder(str(device), prompts=FINDER_PROMPTS)
-        # P3 runs OWLv2 in float16 on CUDA. The gate was fitted on float32 scores.
-        self.finder.mod = self.finder.mod.float()
-        self.finder.dtype = torch.float32
+        # P3 loads OWLv2 in float16 on CUDA, but the gate was fitted on float32 scores.
+        # So load it in float32 on the CPU, then move it to the device.
+        self.finder = p3_finder.LeafFinder("cpu", prompts=FINDER_PROMPTS)
+        self.finder.dev = torch.device(device)
+        self.finder.mod = self.finder.mod.to(self.finder.dev)
 
     def __call__(self, image):
         found = self.finder.detect([image], topK=1)[0]

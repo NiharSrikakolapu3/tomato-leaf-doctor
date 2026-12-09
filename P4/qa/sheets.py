@@ -1,16 +1,5 @@
-"""Collect the training sheets: UW Plant Disease Facts about diseases other than ours.
-
-UW sheets use the same question headings: "What is X?", "What does X look like?", "Where does
-X come from?", then one or two care questions ("How do I save ...", "How can I prevent ...")
-up to "For more information". The symptom and care sections are cut from those headings and
-split into sentences the same way as the tomato sheets. The sheets the app itself answers
-from, and their close relatives, are left out so the tomato test stays unseen.
-
-The text is copyrighted, so it is cached in P4/.cache/training_sheets.json (git-ignored).
-
-Usage:
-    python qa/sheets.py
-"""
+"""Collect the training sheets: UW Plant Disease Facts about diseases the app does not cover. The
+copyrighted text is cached in P4/.cache/training_sheets.json (git-ignored)."""
 import json
 import re
 import sys

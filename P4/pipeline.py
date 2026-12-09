@@ -1,17 +1,5 @@
-"""The whole Leaf Doctor pipeline for one photo, with every stage's output kept for the trace.
-
-    1 leaf finder   OWLv2, frozen: best "tomato leaf" box and its score, or a retake request
-    2 classifier    P2's EfficientNet-B0, three seeds of the change arm, each on the box and
-                    on the whole photo: the six log-probabilities averaged
-    3 gate          fitted temperature and thresholds (gate.json): advise, ask or refer
-    4 advice        the checked advice table the fine-tuned writer built (results/advice_table.json)
-    5 questions     the gardener's own question, answered by the fine-tuned writer from the
-                    diagnosed class's sheet (answerer.py), on request
-
-The care cards and the look-at-the-leaf questions are written offline (build_advice.py).
-Answers to the gardener's own questions are written live. Both only show text that passed
-the step-to-source check or is quoted from the sheet.
-"""
+"""The whole Leaf Doctor pipeline for one photo (finder, classifier, gate, advice, answerer),
+keeping every stage's output for the trace."""
 import json
 from pathlib import Path
 
@@ -47,10 +35,8 @@ def run_members(run):
 
 class LeafDoctor:
     def __init__(self, runs, run="change_ensemble", device=None, finder=None):
-        """`runs` is P2's runs folder, laid out as {arm}/seed{n}/model.pt.
-
-        `finder` maps a PIL image to (box, score). The default is P4's OWLv2 finder.
-        """
+        """`runs` is P2's runs folder ({arm}/seed{n}/model.pt). `finder` maps a PIL image to (box,
+        score) and defaults to P4's OWLv2 finder."""
         self.device = device or pick_device()
         settings = json.loads((HERE / "gate.json").read_text())
         self.views = settings["views"]
@@ -94,12 +80,8 @@ class LeafDoctor:
         return trace
 
     def answer(self, question, key):
-        """The gardener's own question about class `key`.
-
-        For merged classes ("early_blight+septoria_leaf_spot") each disease's sheet answers on
-        its own, the way the writer was trained and tested, and both answers are shown.
-        Returns {"answered", "by_class": [{"class", "name", "answered", "raw", "parts"}], "message"}.
-        """
+        """Answer the gardener's own question about class `key` from its fact sheet. A merged class
+        answers from each disease's sheet separately."""
         if self.writer is None:
             self.writer = QAWriter(ADAPTER, self.device)
         passages = load_passages()
@@ -112,7 +94,7 @@ class LeafDoctor:
             by_class.append({"class": member, "name": DISPLAY[member], "answered": answered,
                              "raw": raw, "parts": result["parts"] if answered else []})
         clinic = self.advice["clinic"]
-        message = (f"The fact sheet does not answer this. The {clinic['name']} can "
+        message = (f"The fact sheet does not answer this. The {clinic['name']} can help "
                    f"({clinic['contact']}, {clinic['url']}).")
         return {"answered": any(c["answered"] for c in by_class), "by_class": by_class, "message": message}
 
