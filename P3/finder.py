@@ -47,7 +47,7 @@ class LeafFinder:
         self.dtype=myDtype
 
     @torch.no_grad()
-    def detect(self,imgs:list[Image.Image],topK:int=MY_TOP_K)->list[dict]:
+    def detect(self,imgs:list[Image.Image],topK:int=MY_TOP_K,clip:bool=True)->list[dict]:
         # The processor wants one copy of the prompts per image.
         textBatch=[self.tags]*len(imgs)
         inputs=self.proc(text=textBatch,images=imgs,return_tensors="pt")
@@ -76,10 +76,12 @@ class LeafFinder:
 
             scores,order=scoresRaw[i].topk(min(topK,scoresRaw.shape[1]))
             boxes=xyxy[order].cpu().numpy()
-            boxes=np.stack(
-                [boxes[:,0].clip(0,w),boxes[:,1].clip(0,h),boxes[:,2].clip(0,w),boxes[:,3].clip(0,h)],
-                axis=-1,
-            )
+            # clip=False keeps boxes that run past the photo edge, as P4's gate was fitted on.
+            if clip:
+                boxes=np.stack(
+                    [boxes[:,0].clip(0,w),boxes[:,1].clip(0,h),boxes[:,2].clip(0,w),boxes[:,3].clip(0,h)],
+                    axis=-1,
+                )
             out.append({"boxes":boxes.astype(np.float32),"scores":scores.cpu().numpy().astype(np.float32)})
         return out
 
