@@ -1,12 +1,4 @@
-"""Rebuild the answerer's training files from qa/data and the fetched training sheets.
-
-qa/data holds every kept example as (sheet, question, teacher answer), without the sheet
-text. This script puts each example back into the app's prompt, exactly as make_data.py
-wrote it, so the output is the train.jsonl and valid.jsonl that qa/train.py used.
-
-Usage (from P4/, after python qa/sheets.py):
-    python qa/rebuild_data.py --out DATA
-"""
+"""Rebuild the answerer's exact training files from qa/data and the fetched training sheets."""
 import argparse
 import hashlib
 import json

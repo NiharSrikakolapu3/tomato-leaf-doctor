@@ -1,25 +1,5 @@
-"""Fit the triage gate for both arms on development photos, and run the Nov 15 checks.
-
-Reads one logits file per arm and seed (format in P4/README.md) and writes:
-    gate.json            the fitted gate for every run, which the demo and final run load
-    results/gate_fit.json every number behind the decisions below
-
-The served classifier of an arm is its three seeds together, each run on the finder's best
-box and on the whole photo, with the six log-probabilities averaged (gate.average_views).
-Each seed alone, on both views, is also fitted to show the spread between seeds.
-
-Decisions, in the proposal's order:
-  1. top-two rule     questions become referrals in both arms if the change arm has the true
-                      class in its top two on under 70% of development photos
-  2. per run          temperature on development photos, retake cutoff, then the thresholds
-                      with the most right advice at under 5% wrong advice and under 25% questions
-  3. risk test        served change arm: under 50% referral, 25% questions, 5% wrong advice
-  4. fallback         if the risk test fails, merge up to two most-confused pairs whose care
-                      overlaps, in both arms, and test again
-
-Usage:
-    python fit_gate.py --logits DIR
-"""
+"""Fit the triage gate for both arms on development photos and run the proposal's checks. Writes
+gate.json and results/gate_fit.json."""
 import argparse
 import json
 import sys

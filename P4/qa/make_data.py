@@ -1,20 +1,6 @@
-"""Write the writer's training examples with a larger teacher model (run on a GPU).
-
-For each training sheet (qa/sheets.py), the teacher (Qwen2.5-14B-Instruct, 4-bit AWQ) writes
-gardener questions: 8 that the sheet's numbered sentences answer and 4 that they do not.
-It then answers every question with the app's own prompt (answerer.qa_messages).
-
-An example is kept only when it is right by the app's own rules:
-  - a question the sheet answers, with every answer sentence passing the step-to-source
-    check. When the greedy answer fails, up to 4 sampled answers are tried in turn.
-  - a question the sheet does not answer, where the teacher replied NOT IN SHEET.
-Everything else is dropped. A hash of the sheet name keeps about one sheet in ten for validation (6 of the 100).
-
-Writes in OUT: train.jsonl, valid.jsonl (prompt and completion messages) and stats.json.
-
-Usage:
-    python qa/make_data.py --out DIR
-"""
+"""Write the answerer's training examples with the 14B teacher, keeping only those right by the
+app's own rules (run on a GPU). A hash of the sheet name holds out about one sheet in ten for
+validation."""
 import argparse
 import hashlib
 import json

@@ -1,28 +1,6 @@
-"""Build the advice table: care steps for every class, and one question for every pair.
-
-Everything is written by the fine-tuned answerer (Qwen2.5-1.5B with the adapter in
-qa/writer_lora), with the same prompt it was trained on, so the cards come from the same
-model as the live answers.
-
-Care steps: the answerer is asked three fixed gardener questions per class (what to do with
-the sick plants, how to stop the spread, how to keep it from coming back). Their answer
-sentences, in order and without repeats, become the card's steps, up to 5.
-Leaf signs: the answerer is asked what the disease looks like on the leaves, given only the
-key sign sentences (the symptom sentence its sheet's photo points at, and the one before).
-Each disease's sign is one choice in the pair questions. A pair is only asked about when both
-choices use a word the other sheet lacks, otherwise the gate refers it to the clinic.
-Every sentence goes through the step-to-source check, and anything that fails is replaced by
-its source sentence, quoted. A merged pair of classes (gate.json "merged") is shown as its
-members' cards, one section each ("If it is early blight"), the way the live answers treat it.
-
-Writes:
-    results/advice_table.json   what the demo shows, with every check result
-    results/review_sheet_blank.md  the two-teammate check, blank: each step beside its sentence
-                                   (results/review_sheet.md is the copy the reviewers filled in)
-
-Usage:
-    python build_advice.py [--device mps]
-"""
+"""Build the advice table with the fine-tuned answerer: checked care steps for every class and one
+A-or-B leaf-sign question for every pair. Writes results/advice_table.json and
+results/review_sheet_blank.md."""
 import argparse
 import itertools
 import json
@@ -90,11 +68,7 @@ def topic(passages, labels):
 
 
 def write_care(writer, item):
-    """Ask the fixed questions and turn the answer sentences into checked care steps.
-
-    The answerer sees the symptom and care sentences numbered together, as in training.
-    A sentence resting only on a symptom sentence is not a care step and is skipped.
-    """
+    """Ask the fixed care questions and turn the answer sentences into checked care steps."""
     symptoms = [r["text"] for r in item["symptoms"]]
     care = [r["text"] for r in item["care"]]
     questions = HEALTHY_QUESTIONS if item["classes"] == ["healthy"] else CARE_QUESTIONS

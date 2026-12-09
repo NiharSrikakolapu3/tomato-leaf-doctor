@@ -1,14 +1,5 @@
-"""Fine-tune the writer (Qwen2.5-1.5B-Instruct) on the teacher's checked examples, with LoRA.
-
-LoRA trains small low-rank matrices beside every linear layer (rank 8, about 9 million
-numbers) and leaves the model's 1.5 billion weights unchanged. The loss is on the answer
-only, not on the sheet and question. Run on a GPU.
-
-Writes the adapter (adapter_config.json, adapter_model.safetensors) and train_log.json to OUT.
-
-Usage:
-    python qa/train.py --data DIR --out DIR
-"""
+"""Fine-tune the answerer (Qwen2.5-1.5B-Instruct) with LoRA on the teacher's checked examples, with
+the loss on the answer only. Run on a GPU."""
 import argparse
 import json
 import math

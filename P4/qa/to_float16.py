@@ -1,10 +1,4 @@
-"""Save a float16 copy of the trained adapter, as committed in qa/writer_lora.
-
-train.py saves the adapter in float32 (36 MB). The app loads the float16 copy (18 MB).
-
-Usage (from P4/):
-    python qa/to_float16.py --adapter ADAPTER --out qa/writer_lora
-"""
+"""Save the float16 copy of the trained adapter that the app loads (qa/writer_lora)."""
 import argparse
 import shutil
 from pathlib import Path

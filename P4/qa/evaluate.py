@@ -1,26 +1,5 @@
-"""Test the writer on the tomato questions (qa/tomato_questions.json). Run on a GPU.
-
-Four systems answer every question with the app's prompt and greedy decoding:
-    base          Qwen2.5-1.5B-Instruct as downloaded
-    base_fewshot  the same model, with 3 worked examples from the training data before the
-                  question (2 the sheet answers, 1 NOT IN SHEET, from 3 different non-tomato
-                  sheets, drawn at random with seed 0). Tests whether a better prompt alone
-                  does what training does.
-    tuned         the same model with the trained adapter (qa/train.py)
-    teacher       Qwen2.5-14B-Instruct-AWQ, the model that wrote the training answers
-
-Scoring (by the app's own rules, no model judges):
-    sheet answers the question (32):  answered at all, every sentence passes the
-        step-to-source check, and it cites at least one sentence marked as answering it
-    sheet does not answer it (16):   replies NOT IN SHEET, so the app refers to the clinic
-
-Usage:
-    python qa/evaluate.py --system student --adapter DIR   # base and tuned
-    python qa/evaluate.py --pick-examples DATA            # writes qa/fewshot_examples.json
-    python qa/evaluate.py --system fewshot
-    python qa/evaluate.py --system teacher
-    python qa/evaluate.py --score                         # writes results/qa_eval.json
-"""
+"""Score four answerers (as downloaded, with worked examples, tuned, and the teacher) on the tomato
+questions by the app's own rules. Run on a GPU."""
 import argparse
 import json
 import os

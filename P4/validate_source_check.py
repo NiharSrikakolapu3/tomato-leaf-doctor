@@ -1,17 +1,5 @@
-"""How well does the step-to-source check catch altered steps? Tested on the real care sentences.
-
-For every care sentence of every class, the check sees faithful versions, which should
-pass, and altered versions, which should be flagged:
-    faithful   the sentence itself, and its first clause alone
-    altered    a negation removed, a negation added, a number changed, a product swapped,
-               a disposal action swapped, an extra instruction appended
-An altered version is only made when the sentence has the thing to alter.
-
-Writes results/source_check_validation.json and prints the catch rate for each kind.
-
-Usage:
-    python validate_source_check.py
-"""
+"""Measure how well the step-to-source check passes faithful versions and flags altered versions of
+the real care sentences. Writes results/source_check_validation.json."""
 import json
 import re
 import sys

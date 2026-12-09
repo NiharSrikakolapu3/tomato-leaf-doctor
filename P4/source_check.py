@@ -1,20 +1,5 @@
-"""Step-to-source check: does each written step say only what its fact-sheet sentence says?
-
-A step passes when all of these hold against the sentence(s) it cites:
-  support   every content word of the step appears in the source (after stemming and a
-            short list of same-meaning words), so a swapped product or quantity fails
-  numbers   every number in the step appears in the source
-  negation  the step has as many negations ("do not", "avoid") as the part of the source it
-            covers, so "do not compost" cannot become "compost"
-  risk      named separately when a missing word is a treatment or disposal word
-  qualifier a step that burns keeps "where allowed by local ordinance", and a step that
-            applies a pesticide keeps its label wording, when the source has them
-A step with a wrong or missing citation is re-matched to the best sentence, or the best
-two neighbouring sentences, first.
-A step that still fails is replaced by its source sentence, quoted word for word.
-Known blind spot: swapping two words that are both in the sentence ("bury or hot compost"
-becoming "compost or hot compost") keeps the same words and passes.
-"""
+"""Step-to-source check: a written step passes only if its words, numbers and negations match the
+sentence it cites. A step that fails is replaced by a quote of that sentence."""
 import re
 from collections import Counter
 from dataclasses import asdict, dataclass, field
@@ -56,13 +41,7 @@ class StepCheck:
 
 
 def source_negations(step_stems, sentence):
-    """Negations in the source sentence that negate something the step says.
-
-    A negation counts when the step uses the first content word after it ("not be
-    composted", "avoid overhead watering"), or a later word of its clause that the sentence
-    uses nowhere else ("nor canned or otherwise preserved"). So "do not eat symptomatic
-    fruit" does not count against a step about burning plants.
-    """
+    """Negations in the source sentence that negate something the step says."""
     clauses = [tokens(clause) for clause in CLAUSE_END.split(sentence)]
     words = [w for clause in clauses for w in clause]
     in_sentence = Counter(content_stems(sentence))
@@ -118,14 +97,8 @@ def judge(step, sentences):
 
 
 def check_step(step, cited, passage):
-    """Check one step against the passage sentences it cites (0-based indices).
-
-    If the cited sentences fail, every single sentence is tried, then every neighbouring
-    pair whose two sentences are both needed to cover the step's words (so an altered copy
-    of one sentence cannot borrow a negation from its neighbour). The first span that passes
-    is used. If none passes, the quoted fallback is the cited sentence, which is what the
-    writer meant to rewrite, or the best-supported span when the step cited nothing usable.
-    """
+    """Check one step against the sentences it cites, then against every sentence and neighbouring
+    pair if those fail. If nothing passes, the cited sentence is quoted instead."""
     valid = [i for i in cited if 0 <= i < len(passage)]
     if valid:
         problems, support = judge(step, [passage[i] for i in valid])
@@ -153,11 +126,8 @@ def quote(passage, indices):
 
 
 def checked_steps(steps, passage):
-    """Run the check on (text, cited) steps, quoting the source for any that fail.
-
-    A quote that repeats an earlier quote is dropped. A quote of a sentence that an earlier
-    step only shortened replaces that step, so the rest of the sentence is not lost.
-    """
+    """Run the check on (text, cited) steps, quoting the source for any that fail and dropping
+    repeated quotes."""
     results = []
     seen_texts = set()
     for text, cited in steps:
