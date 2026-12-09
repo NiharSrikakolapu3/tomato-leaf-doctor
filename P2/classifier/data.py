@@ -19,7 +19,7 @@ IMG_EXTS = {".jpg", ".jpeg", ".png"}
 # DOWNLOAD
 
 def download(dest: Path = PLANTVILLAGE_DIR) -> Path:
-    """sparse clone of only the 8 tomato folders (~150 MB instead of the full repo)"""
+    """sparse clone of just the tomato folders"""
     color = dest / "raw" / "color"
     if color.exists() and all((color / folder).is_dir() for _, folder in CLASSES):
         return color
@@ -133,7 +133,7 @@ def load_resized(path: Path, size: int = STORE_SIZE) -> np.ndarray:
 
 
 def load_images(df: pd.DataFrame, color_dir: Path = PV_COLOR_DIR, cache_name: str = "pv_tomato_256", workers: int = 8) -> np.ndarray:
-    """uint8 (N, 256, 256, 3) in df order, cached as .npy (memory-mapped on reload)"""
+    """uint8 (N, 256, 256, 3), cached to .npy"""
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     array_path = CACHE_DIR / f"{cache_name}.npy"
     index_path = CACHE_DIR / f"{cache_name}_index.csv"

@@ -1,55 +1,42 @@
 # P2: Disease classifier
 
-EfficientNet-B0, starting from ImageNet weights, fine-tuned on 8 tomato classes: bacterial spot, early blight, late blight, leaf mold, Septoria leaf spot, mosaic virus, yellow leaf curl virus and healthy. The two arms of the controlled comparison differ only in their training data:
+EfficientNet-B0 (ImageNet weights) fine-tuned on 8 tomato classes. Two arms, 3 seeds each (0, 1, 2):
 
-- **Baseline:** PlantVillage lab photos only.
-- **Change:** each batch element comes from PlantDoc garden-photo crops with probability 0.5, otherwise from PlantVillage.
+- **Baseline:** PlantVillage only
+- **Change:** each batch item is a PlantDoc crop with p=0.5, otherwise PlantVillage
 
-Each arm is trained with seeds 0, 1 and 2.
+Code is in `classifier/` (data loading, PlantDoc handling, model, training, diagnostics). Saved splits are in `splits/`, plots in `figures/`.
 
-| File | Contents |
-| --- | --- |
-| `classifier/config.py` | Classes, paths and the training settings (`TrainConfig`) |
-| `classifier/data.py` | PlantVillage download, grouping photos of the same leaf, train/dev split |
-| `classifier/plantdoc.py` | PlantDoc download (tomato photos only), near-duplicate grouping, train/dev/final split, labeled-box crops |
-| `classifier/model.py` | EfficientNet-B0 with an 8-way output layer, backbone freezing, prediction |
-| `classifier/train.py` | Two-stage training of both arms, with evaluation every 50 steps |
-| `classifier/diagnostics.py` | Arm comparison with bootstrap intervals, per-class F1, leakage and background checks |
-| `splits/` | `pv-split.csv` and `pd-split.csv`, the saved splits every run uses |
-| `figures/` | Loss curves, confusion matrices and sample images |
+## Setup
 
-## Training
+Cross-entropy with class-balanced sampling, batch 64, bf16, AdamW (wd 0.01). Same augmentation for both arms: random 224 crop from 256, flips, 0.2 color jitter.
 
-- **Loss:** cross-entropy, with class-balanced sampling within each data pool.
-- **Augmentation, the same in both arms:** a random 224 crop from a 256 square, horizontal and vertical flips, and brightness, contrast and saturation jitter of 0.2.
-- **Stage 1, 200 steps:** only the output layer is trained (10,248 parameters), with the backbone and its BatchNorm statistics frozen. AdamW at a learning rate of 1e-3.
-- **Stage 2, 600 steps:** all 4,017,796 parameters are trained at a learning rate of 2e-4, with 30 warmup steps and cosine decay.
-- **Common settings:** weight decay 0.01, batch 64, bfloat16 mixed precision.
+1. 200 steps, head only, lr 1e-3
+2. 600 steps, full model, lr 2e-4 with 30 warmup steps + cosine decay
 
-The splits:
-
-| Data | Train | Dev | Final |
+| | Train | Dev | Final |
 | --- | --- | --- | --- |
-| PlantVillage, split by leaf | 12,063 | 3,017 | none |
-| PlantDoc tomato photos, split by near-duplicate group | 447 | 113 | 186 |
+| PlantVillage (split by leaf) | 12,063 | 3,017 | - |
+| PlantDoc (split by near-duplicate group) | 447 | 113 | 186 |
 
-PlantDoc's final partition holds every official test photo, anything that nearly duplicates one, and held-out training groups to reach 186.
+PlantDoc final = the official test set + near duplicates + some held-out train groups.
 
-Macro-F1 on development data, as the mean of 3 seeds with a 95% interval from resampling photos. "Whole" is the 110 single-label PlantDoc dev photos:
+## Results
 
-| Arm | Garden photos, whole | Garden photos, labeled crops | Lab photos |
+Dev macro-F1, mean of 3 seeds (95% bootstrap CI):
+
+| | PlantDoc photos | PlantDoc crops | PlantVillage |
 | --- | --- | --- | --- |
-| Baseline | 0.25 (0.18 to 0.31) | 0.25 (0.20 to 0.29) | 0.99 |
-| Change | 0.51 (0.42 to 0.58) | 0.46 (0.39 to 0.52) | 0.97 |
-| Majority-class guess | 0.04 | 0.05 | 0.07 |
+| Baseline | 0.25 (0.18-0.31) | 0.25 (0.20-0.29) | 0.99 |
+| Change | 0.51 (0.42-0.58) | 0.46 (0.39-0.52) | 0.97 |
+| Majority class | 0.04 | 0.05 | 0.07 |
 
-## Running it
+## Running
 
 ```bash
-cd P2
-uv sync              # CUDA 13 wheels, see pyproject.toml for other machines
-uv run pv-download   # PlantVillage's 8 tomato classes, into ../data/plantvillage
-uv run pv-train      # downloads PlantDoc's tomato photos, then trains both arms x 3 seeds into runs/
+uv sync              # CUDA 13 by default, see pyproject.toml
+uv run pv-download
+uv run pv-train      # also downloads PlantDoc; trains both arms x 3 seeds into runs/
 ```
 
-Each run takes about 100 to 170 seconds on one GPU. The six trained runs (`runs/{arm}/seed{n}/model.pt`, with logits, histories and metrics) were committed in 5515af7 and later removed from `main`, which keeps only `runs/change/seed2`. Restore all six with `git archive 5515af7 P2/runs | tar -x -C WORK`. P4 and `final/` load them from there.
+Each run is ~2-3 min on one GPU. Only `runs/change/seed2` is on `main`; the full set of runs can be restored with `git archive 5515af7 P2/runs | tar -x -C WORK` (P4 and `final/` use them).

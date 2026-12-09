@@ -12,7 +12,7 @@ from sklearn.preprocessing import StandardScaler
 
 from .config import CLASS_NAMES, NUM_CLASSES
 
-# plot palette: categorical slots in fixed order, quiet ink / grid
+# plot colors
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 INK, INK_2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 BLUE_RAMP = ["#fcfcfb", "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
@@ -166,8 +166,7 @@ def per_class_f1(runs: dict[int, dict], evalset: str = "pd_dev_photo") -> pd.Dat
 # ARM COMPARISON
 
 def macro_f1_batch(y: np.ndarray, pred: np.ndarray, weights: np.ndarray) -> np.ndarray:
-    """macro-F1 for B weighted resamples at once - y, pred: (N,), weights: (B, N) counts.
-    matches sklearn f1_score(average="macro", labels=range(8), zero_division=0)"""
+    """macro-F1 for each row of weights (B, N), same as sklearn's with zero_division=0"""
     tp = np.stack([(weights * ((y == c) & (pred == c))).sum(1) for c in ALL_LABELS], 1)
     n_true = np.stack([(weights * (y == c)).sum(1) for c in ALL_LABELS], 1)
     n_pred = np.stack([(weights * (pred == c)).sum(1) for c in ALL_LABELS], 1)
@@ -179,16 +178,13 @@ def macro_f1_batch(y: np.ndarray, pred: np.ndarray, weights: np.ndarray) -> np.n
 
 def compare_arms(runs_by_arm: dict[str, dict[int, dict]], evalset: str = "pd_dev_photo",
                  base: str = "baseline", change: str = "change", n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
-    """paired comparison on one eval set (the proposal's decision rule).
-
-    macro-F1 is averaged over seeds per arm. the 95% interval resamples photos (all crops of a
-    drawn photo come along) with the same draw for both arms, so the gain interval is paired"""
+    """seed-averaged macro-F1 per arm + paired bootstrap CI over photos"""
     arms = (base, change)
     reference = next(iter(runs_by_arm[base].values()))
     y = reference["labels"][evalset]
 
     groups = reference["groups"][evalset]
-    if len(groups) != len(y):   # no photo ids (PlantVillage) -> each image is its own unit
+    if len(groups) != len(y):   # PlantVillage has no photo ids
         groups = np.arange(len(y))
 
     for arm in arms:

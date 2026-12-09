@@ -66,12 +66,12 @@ def augment(batch_u8: torch.Tensor, config: TrainConfig, gen: torch.Generator) -
 
 @dataclass
 class Subset:
-    """rows `index` of a shared uint8 image array (N, 256, 256, 3) - nothing is copied"""
+    """view into a shared image array"""
     images: np.ndarray
     labels: np.ndarray
     index: np.ndarray
-    ids: np.ndarray | None = None      # file path / box id per row of `images`
-    groups: np.ndarray | None = None   # photo id per row of `images` (bootstrap resampling unit)
+    ids: np.ndarray | None = None      # file path / box id
+    groups: np.ndarray | None = None   # photo id, used for bootstrap
 
     def __len__(self) -> int:
         return len(self.index)
@@ -142,8 +142,7 @@ def train_one(
     run_dir: Path | None = None,
     verbose: bool = True,
 ) -> RunResult:
-    """`train` has pool "pv" (PlantVillage) and, for the change arm, "pd" (PlantDoc crops).
-    each batch element is from "pd" with probability config.real_fraction, class-balanced within its pool"""
+    # each batch item comes from train["pd"] with prob real_fraction, else train["pv"]
     device = torch.device(device)
     seed_all(config.seed)
     torch.backends.cudnn.benchmark = True
@@ -318,8 +317,7 @@ def load_run(run_dir: Path) -> dict:
 # DATA FOR BOTH ARMS
 
 def load_all_data() -> dict:
-    """PlantVillage + PlantDoc train/dev crops + dev whole photos, as Subsets.
-    PlantDoc final photos are dropped before any of their pixels are cached"""
+    # PlantDoc final photos are dropped before anything gets cached
     from . import data, plantdoc
 
     data.download()
