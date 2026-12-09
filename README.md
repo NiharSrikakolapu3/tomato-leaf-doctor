@@ -22,7 +22,9 @@ mkdir -p WORK && git archive 5515af7 P2/runs | tar -x -C WORK      # P2's six tr
 (cd P2 && python -c "from classifier.plantdoc import download; download()")   # PlantDoc's tomato photos, into data/plantdoc
 ```
 
-`data/plantdoc` is the `PHOTOS` folder in the commands below and in each folder's README. Training P2's classifier uses P2's own environment (`P2/README.md`), and training the answerer needs `P4/qa/requirements-gpu.txt` on a GPU.
+`data/plantdoc` is the `PHOTOS` folder in the commands below and in each folder's README.
+
+Or run everything at once: `leaf_doctor_colab.ipynb` does this setup, reruns every stage, checks each output against the saved one and opens the demo. In Colab, pick a T4 GPU and Run all. It clones this repository at a fixed commit, or uses `leaf-doctor-packet.zip` (the repository with P2's six runs) if that is uploaded first. Training P2's classifier uses P2's own environment (`P2/README.md`), and training the answerer needs `P4/qa/requirements-gpu.txt` on a GPU.
 
 ## Final run
 
