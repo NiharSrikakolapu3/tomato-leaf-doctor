@@ -1,7 +1,15 @@
 \documentclass[10pt]{article}
 \usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\renewcommand{\ttdefault}{lmtt}
+\DeclareUnicodeCharacter{215B}{1/8}
+\else
 \usepackage{libertinus}
-\usepackage{microtype}
+\fi
+\usepackage[expansion=false]{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -30,154 +38,181 @@
 \begin{document}
 
 \begin{center}
-{\LARGE\bfseries Leaf Doctor: a tomato disease triage assistant for real garden photos}\\[4pt]
-ECE 539 Fall 2026, Final Report, Team G11: David Baghdady, Patrick Chen, Nagasri Srikakolapu, Kyle Sha\\
-Repository: \url{https://github.com/NiharSrikakolapu3/tomato-leaf-doctor}
+{\LARGE\bfseries Leaf Doctor: \vspace{0.1cm} \\ A Tomato Disease Triage Assistant for Real Garden Photos}\\[8pt]
+ECE 539 (Fall 2026), Final Report, Team G11: David Baghdady, Patrick Chen, Nagasri Srikakolapu, Kyle Sha\\
+\url{https://github.com/NiharSrikakolapu3/tomato-leaf-doctor}
 \end{center}
 
-\section{Task and summary}
+\section{Task and Summary}
+To a home gardener or hobbyist, identifying and properly managing plant disease is a daunting task, as many tomato leaf diseases look alike but need different care. Of our eight classes (early blight, Septoria leaf spot, bacterial spot, late blight, leaf mold, mosaic, yellow leaf curl and healthy), the first three all show small dark spots.
 
-A home gardener photographs a sick tomato leaf with a phone and cannot tell which disease it is. Leaf Doctor answers with one of four actions: retake the photo, follow care steps from a university fact sheet, answer one question that separates two likely diseases, or send a sample to the UW-Madison Plant Disease Diagnostics Clinic. After a diagnosis, the gardener can type their own question, and it is answered from the same fact sheet. We judge the system by the action a gardener gets on real garden photos, not by a label on lab photos, because a classifier trained only on lab photos scores 0.99 macro-F1 on held-out lab photos but 0.23 on our held-back garden photos.
+\textbf{Leaf Doctor} assists by identifying tomato leaf diseases and giving care guidance drawn from university fact sheets, from a single photo of a leaf, such as one taken with a phone. Specifically, it outputs one of four results: (i) follow care steps from a university fact sheet, (ii) ask the gardener one A-or-B question that separates two likely diseases, (iii) send a sample to the UW-Madison Plant Disease Diagnostics Clinic, or (iv) retake the photo (when no leaf is found with confidence). After a diagnosis, the gardener can type their own questions, which are answered from the same fact sheet.
 
-\textbf{Findings.} On 162 held-back garden photos, run once after every setting was frozen, adding garden-photo crops to the classifier's training (our technical change) raises a single trained classifier's macro-F1 on whole photos from 0.23 to 0.58 (mean of 3 seeds, 8 classes). The share of photos that get right advice rises from 16.7\% to 26.5\%, and wrong advice falls from 7.4\% to 3.1\%. This passes the decision rule fixed in our proposal. The system still refers 54.9\% of photos to the clinic, so it fails the proposal's risk test (under 50\%). Separately, fine-tuning a 1.5-billion-parameter language model on checked answers from a 14-billion-parameter teacher raises its right answers on 48 unseen tomato questions from 7 to 41, the same as the teacher.
+\textbf{Findings.} We judge the system by its actions on real garden photos rather than on labeled lab photos, since a classifier trained only on lab photos scores 0.99 macro-F1 on lab development photos but only 0.25 on garden development photos. Our technical change adds garden-photo crops to the classifier's training. On our 162 held-back garden photos, kept aside until every setting was frozen, it raises a single trained network's macro-F1 on whole photos from 0.23 to 0.58 (mean of 3 seeds, 8 classes). Our proposal [34] fixed a decision rule for the change (Section~6.3): a macro-F1 gain, right advice at least the baseline's and wrong advice under 5\%. With the whole photo, the input that rule names, it fails on right advice (13.0\% against 16.7\%), as it did on development photos. It passes with the input we chose on development photos before the final run, a leaf finder's box and the whole photo averaged (the served input). Right advice rises from 16.7\% to 26.5\% (95\% interval for the gain +2.5 to +17.3 points) and wrong advice falls from 7.4\% to 3.1\% (-8.6 to -0.6). Referral to the clinic is 54.9\%.
+Separately, fine-tuning a 1.5-billion-parameter language model on a 14-billion-parameter teacher's answers that pass our step-to-source check (Section~2) raises its right answers on 48 unseen tomato questions from 7 as downloaded (25 with three worked examples in the prompt) to 41, the teacher's score, all run in the vLLM engine [17]. As the app runs it, in Hugging Face Transformers [14], it answers 39 of 48 correctly.
 
-\section{System}
+\section{Pipeline}
 
-Figure~\ref{fig:system} shows the five stages and one development photo's path through them, and Table~\ref{tab:stages} lists each stage's interface. Three stages are neural (1, 2 and 5), and we trained two of them (2 and 5). The code for each stage is in the repository folder named in Table~\ref{tab:stages}, and \texttt{final/final\_pipeline.py} connects them.
+Figure~\ref{fig:system} shows the five stages and one development photo's path through them, and Table~\ref{tab:stages} lists each stage's interface. Three stages are neural (1, 2 and 5), and we trained two of them (2 and 5). The folders \texttt{P2/}, \texttt{P3/} and \texttt{P4/} are named after the proposal's work parts: P2 holds the data splits and classifier, P3 the leaf finder, and P4 the gate, care cards and answerer. \texttt{final/final\_pipeline.py} connects the stages into the app. The notebook \texttt{leaf\_doctor\_colab.ipynb} reruns and checks every stage (Section~\ref{sec:repro}).
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  stage/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=1.15cm, text width=2.5cm, inner sep=3pt, line width=0.7pt},
-  trained/.style={stage, fill=blue!9, draw=blue!60!black},
-  fitted/.style={stage, fill=orange!13, draw=orange!75!black},
-  frozen/.style={stage, fill=gray!13, draw=gray!70!black},
-  checked/.style={stage, fill=white, draw=black!65},
-  action/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, text width=2.1cm, minimum height=0.85cm, inner sep=3pt, fill=green!5, draw=green!45!black, line width=0.7pt},
-  ex/.style={font=\scriptsize\itshape, align=center, text width=2.75cm, text=black!78},
-  arr/.style={-{Stealth[length=2mm]}, line width=0.8pt, black!70}
+stage/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=1.15cm, text width=2.5cm, inner sep=3pt, line width=0.7pt},
+trained/.style={stage, fill=blue!9, draw=blue!60!black},
+fitted/.style={stage, fill=orange!13, draw=orange!75!black},
+frozen/.style={stage, fill=gray!13, draw=gray!70!black},
+checked/.style={stage, fill=white, draw=black!65},
+action/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, text width=2.1cm, minimum height=0.85cm, inner sep=3pt, fill=green!5, draw=green!45!black, line width=0.7pt},
+ex/.style={font=\scriptsize\itshape, align=center, text width=2.75cm, text=black!78},
+arr/.style={-{Stealth[length=2mm]}, line width=0.8pt, black!70}
 ]
 \node[inner sep=0] (photo) at (0,0) {\includegraphics[width=2.45cm]{figures/trace_photo.jpg}};
-\node[frozen, right=0.5cm of photo] (find) {\textbf{1 Leaf finder}\\OWLv2, frozen};
-\node[trained, right=0.5cm of find] (cls) {\textbf{2 Classifier}\\EfficientNet-B0, 3 copies, box and whole photo};
-\node[fitted, right=0.5cm of cls] (gate) {\textbf{3 Triage gate}\\temperature and two thresholds};
+\node[frozen, right=0.5cm of photo] (find) {\textbf{1 Leaf Finder}\\OWLv2 (frozen)};
+\node[trained, right=0.5cm of find] (cls) {\textbf{2 Classifier}\\EfficientNet-B0,  box and whole photo};
+\node[fitted, right=0.5cm of cls] (gate) {\textbf{3 Triage Gate}\\Temperature \& thresholds};
 \draw[arr] (photo) -- (find);
 \draw[arr] (find) -- (cls);
 \draw[arr] (cls) -- (gate);
-\node[ex, above=1mm of photo] {development photo, labeled late blight};
-\node[ex, above=1mm of find] {box drawn in yellow,\\score 0.73 $\geq$ 0.17};
-\node[ex, above=1mm of cls] {late blight log-probability $-0.03$};
-\node[ex, above=1mm of gate] {late blight 0.83 $\geq$ 0.78,\\so advise};
-\node[checked, below=1.0cm of gate] (card) {\textbf{4 Care card}\\written offline, every sentence checked};
-\node[trained, right=0.5cm of card] (ans) {\textbf{5 Answerer}\\Qwen2.5-1.5B with a LoRA adapter};
+\node[ex, above=1mm of photo] {Development Photo (labeled \underline{late blight})};
+\node[ex, above=1mm of find] {Bounding Box,\\score 0.734 $\geq$ 0.170 (visualized in yellow)};
+\node[ex, above=1mm of cls] {Late blight log-prob. $-0.03$};
+\node[ex, above=1mm of gate] {Late blight 0.826 $\geq$ 0.776,\\so advise};
+\node[checked, below=1.0cm of gate] (card) {\textbf{4 Care Cards}\\Offline \& static};
+\node[trained, right=0.5cm of card] (ans) {\textbf{5 Online Answerer}\\Qwen2.5-1.5B with a LoRA adapter};
 \node[action, left=0.45cm of card] (refer) {Refer to the clinic};
-\node[action, left=0.3cm of refer] (ask) {Ask one leaf-sign question};
+\node[action, left=0.3cm of refer] (ask) {Ask one clarifying question};
 \node[action, left=0.3cm of ask] (retake) {Ask for a new photo};
 \draw[arr] (gate) -- node[right, font=\scriptsize] {advise} (card);
 \draw[arr] (gate.south) ++(-0.3,0) -- ++(0,-0.45) -| (refer.north);
 \draw[arr] (gate.south) ++(-0.3,0) -- ++(0,-0.45) -| (ask.north);
 \draw[arr] (gate.south) ++(-0.3,0) -- ++(0,-0.45) -| (retake.north);
 \draw[arr] (card) -- (ans);
+\coordinate (gapx) at ([xshift=0.225cm]refer.east);
+\draw[arr, dashed] (ask.south) -- ++(0,-0.3) -| (gapx) -- (card.west);
+\node[ex, anchor=north] at ([yshift=-0.3cm]refer.south) {answer picks a card};
 \node[ex, below=1mm of card] {3 steps and 2 quoted warnings from the late blight sheet};
 \node[ex, below=1mm of ans, text width=3.0cm] {``How should I get rid of the infected plants?'' 3 cited sentences, all pass};
-\node[font=\scriptsize, anchor=west] at ([yshift=-0.95cm]retake.south west) {%
+\node[font=\scriptsize, anchor=west] at ([yshift=-1.55cm]retake.south west) {%
 \tikz\node[fill=blue!9, draw=blue!60!black, minimum size=6pt, inner sep=0]{}; trained by us \quad
 \tikz\node[fill=orange!13, draw=orange!75!black, minimum size=6pt, inner sep=0]{}; fitted on development photos \quad
-\tikz\node[fill=gray!13, draw=gray!70!black, minimum size=6pt, inner sep=0]{}; frozen, used as published};
+\tikz\node[fill=gray!13, draw=gray!70!black, minimum size=6pt, inner sep=0]{}; frozen, used as published \quad
+\tikz\node[fill=white, draw=black!65, minimum size=6pt, inner sep=0]{}; written offline, then checked \quad
+\tikz\node[fill=green!5, draw=green!45!black, minimum size=6pt, inner sep=0]{}; action shown to the gardener};
 \end{tikzpicture}
-\caption{The system, with one development photo traced through it. Table~\ref{tab:trace} gives every intermediate output.}
+\caption{The pipeline with one development photo traced through it. Table~\ref{tab:trace} explains intermediate outputs in detail.}
 \label{fig:system}
 \end{figure}
 
 \begin{table}[H]
 \centering\small
-\caption{Stages and the handoffs between them.}
+\caption{Pipeline stages and the handoffs between them.}
 \label{tab:stages}
 \begin{tabularx}{\textwidth}{@{}P{2.0cm}P{4.3cm}L@{}}
 \toprule
-Stage (folder) & Model and parameters & Input $\rightarrow$ output handed on \\
+Stage \emph{(Folder)} & Model and Parameters & Input $\rightarrow$ Output passed along \\
 \midrule
-1 Leaf finder (\texttt{P3/}) & OWLv2 base/16 [6], frozen. Prompts ``a photo of a leaf'' and ``a tomato leaf''. The final run used the same settings in \texttt{P4/finder.py} & Photo $\rightarrow$ best leaf box and its score \\
-2 Classifier (\texttt{P2/}) & EfficientNet-B0 [8], 4.0M parameters, trained by us, 3 seeds & Box crop (10\% margin) and whole photo $\rightarrow$ 8 log-probabilities, averaged over 3 copies $\times$ 2 views \\
-3 Triage gate (\texttt{P4/gate.py}) & Temperature 2.148 and thresholds 0.776 (advise), 0.910 (ask), 0.170 (retake), fitted on 110 development photos & Log-probabilities and finder score $\rightarrow$ retake if the score is under 0.170, else probabilities over 7 classes (early blight and Septoria share one card), then advise if the top class reaches 0.776, ask if the top two together reach 0.910, otherwise refer \\
-4 Advice (\texttt{P4/results}) & Care cards and A-or-B leaf-sign questions written offline by stage 5's model. A rule-based step-to-source check passes each sentence & Class $\rightarrow$ care card. Pair of classes $\rightarrow$ question whose answer selects a card \\
-5 Answerer (\texttt{P4/qa}) & Qwen2.5-1.5B-Instruct [12] with a LoRA adapter [15], 9.2M trained parameters & Gardener's question and the diagnosed disease's numbered sheet sentences $\rightarrow$ 1 to 3 cited sentences, or \texttt{NOT IN SHEET}, which shows the clinic's contact \\
+1 Leaf finder (\texttt{P3/}) & OWLv2 base/16 [6], frozen. Prompts ``a photo of a leaf'' and ``a tomato leaf'', the ones the gate was fitted on & Photo $\rightarrow$ best leaf box and its score. \\
+2 Classifier (\texttt{P2/}) & EfficientNet-B0 [8], 4.0M parameters with our 8-class head, lab-and-garden version trained by us 3 times with different seeds & Box crop (with a 10\% margin) and whole photo $\rightarrow$ 8 log-probabilities, averaged over the 3 networks and 2 views. \\
+3 Triage gate (\texttt{P4/}) & Temperature 2.148 and thresholds 0.776 (advise), 0.910 (ask), 0.170 (retake), fitted on 110 development photos & Log-probabilities and finder score $\rightarrow$ retake when score is under 0.170, else probabilities over 7 classes (early blight and Septoria share one card), then advise when top class reaches 0.776, ask when top two together reach 0.910, and otherwise refer. \\
+4 Care cards (\texttt{P4/}) & Care cards and A-or-B clarifying questions written offline by stage 5's model. A rule-based step-to-source check passes each sentence & Class $\rightarrow$ care card. Pair of classes $\rightarrow$ question whose answer selects a card \\
+5 Answerer (\texttt{P4/qa/}) & Qwen2.5-1.5B-Instruct [12] with a LoRA adapter [15], 9.2M trained parameters & Gardener's question and the diagnosed disease's numbered sheet sentences $\rightarrow$ 1 to 3 cited sentences, or \texttt{NOT IN SHEET}, which shows the clinic's contact \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Step-to-source check.} A sentence written by the language model is shown only if every content word and number in it appears in the sheet sentence it cites, it has as many negations as that sentence, and it keeps qualifiers such as ``where allowed by local ordinance''. A failing sentence is replaced by a quote of the sentence it cites. On altered copies of all 143 care sentences, the check passes all 162 faithful versions and flags every removed or added negation, changed number and appended instruction, plus 16 of 21 swapped products or disposal actions.
+\textbf{Terms.} The final, or held-back, photos are the test photos (Section~6.1). A development result is cross-fitted when the gate was fitted on 3 of 4 folds and scored on the fourth, and in sample when fitted and scored on the same photos. P4's pipeline is the code that fitted the gate and scored the final photos. Unlike the app in \texttt{final/}, it does not clip the finder's boxes to the photo's edges. Content words are all words outside a fixed list of common words, compared after stemming.
+
+\textbf{Step-to-source check.} A sentence written by the language model is shown only if every content word and number in it appears in the sheet sentence it cites, it has as many negations as that sentence, and it keeps listed qualifier phrases such as ``where allowed by local ordinance''. A failing sentence is replaced by a quote of the sentence it cites. The care sections of the 8 sheets hold 143 sentences, from which the cards show 32 steps. On altered copies of all 143, the check passes all 143 unchanged and 19 cut to their first clause, a cut that can drop a condition (Section~9), and flags all 135 removed or added negations, 13 changed numbers and 143 appended instructions, plus 16 of 21 swapped products or disposal actions. Its rules were written from the app's 8 sheets and fixed on November 22, before the answerer's test questions existed, so these rates are in-sample.
 
 \section{Design reasoning}
 
-Table~\ref{tab:design} gives the key choices, the reason for each, and the course idea behind it. Three choices changed from the proposal, each decided on development photos: the classifier's two views are averaged instead of choosing one, the thresholds also respect the 25\% cap on questions, and the writer is fine-tuned instead of used as downloaded, so that it can answer the gardener's own questions.
+Table~\ref{tab:design} gives the key choices, the reason for each, and the course idea behind it. Three choices changed from the proposal: the classifier's two views are averaged instead of choosing one, the threshold search itself keeps questions under the risk test's 25\% cap, and the answerer is fine-tuned instead of used as downloaded, so that it can answer the gardener's own questions.
 
-\begin{table}[H]
+\begin{table}[!tb]
 \centering\small
 \caption{Key design choices.}
 \label{tab:design}
 \begin{tabularx}{\textwidth}{@{}P{3.6cm}L P{3.3cm}@{}}
 \toprule
-Choice & Reason & Course idea \\
+\textbf{Choice} & \textbf{Reason} & \textbf{Course Idea} \\
 \midrule
-Score actions on garden photos, and the classifier by macro-F1 & Lab results do not carry over (0.99 against 0.23), and lab-only training can learn background shortcuts [4]. Final classes have 15 to 29 photos, and macro-F1 weights each disease equally & Held-out evaluation (Activity 11) \\
-Fine-tune an ImageNet EfficientNet-B0, head first, then all layers & Only 447 garden training photos. Training the head first, then all layers, distorts pretrained features less under a distribution shift [5]. B0 beats ResNet-50 on ImageNet with 5.3M against 26M parameters [8] & Transfer learning (Activity 24), BatchNorm kept in evaluation mode while the backbone is frozen (Activity 21), AdamW with warmup (Activity 14) \\
-The change: half of each batch from garden crops, with identical augmentation & The data mix is the only difference between the two arms, so the comparison isolates it & Data augmentation (Activity 23) \\
-Temperature scaling, then thresholds, instead of always taking the top class & A fine-tuned network's softmax is overconfident [9]. Wrong advice costs a gardener more than a referral, so the gate abstains when unsure [10] & Softmax, cross-entropy and decision thresholds (Activities 6 and 7) \\
-Average 3 seeds $\times$ (box, whole photo) & Of the inputs compared on development photos, this gave the lowest held-out wrong advice and more right advice than one copy on both views (16.4\% against 12.4\%). The proposal's rule would have used whole photos only, since the box alone scored lower F1. We departed from it on a small margin (5.5\% against 5.8\% wrong advice, about one photo of 110) & Variation across training runs (Activity 11) \\
-Frozen OWLv2 as the finder & Text prompts need no box training. OWLv2 reports strong results on rare classes [6], where Grounding DINO's authors report weakness [7]. We run it through Hugging Face Transformers [14] & Vision transformers (Activity 34) \\
-Answer only from the diagnosed disease's sheet, then check every sentence & A language model writes fluent text it cannot support. Retrieval by class [11] and the check keep each answer to what the sheet says & How networks generate (Activity 36) \\
-LoRA, rank 8, on a 1.5B model & The weight update is a rank-8 product $BA$ beside each linear layer, 0.6\% of the parameters, so it trains in 8 minutes and runs on a laptop & Rank and bottlenecks of linear layers (Activity 3) \\
-Loss on the answer tokens only, from a larger teacher & The student learns to predict the teacher's checked answers token by token, which is sequence-level distillation [16] & Next-token targets (Activity 27) \\
-Test questions one at a time & In batched decoding with vLLM [17], an answer changed when other questions in the batch changed & Inference with batches (Activity 35) \\
+Five separate stages instead of one photo-to-advice model & No dataset pairs garden photos with care advice, but each stage has its own data and its own test (Section~8). Each stage reuses a pretrained network for one narrow job, which needs far less data than learning the whole task & Transfer learning: reuse and adapt a pretrained network \\
+Four actions (retake, advise, ask, refer) instead of always naming a disease & The top class alone is wrong on about 4 in 10 development photos (59.1\% accuracy). Each action covers a different doubt: no clear leaf, one confident class, two likely classes (the right one is among them on 79\% of development photos), or no clear answer, which goes to the clinic & Decision thresholds that trade one kind of error for another \\
+\midrule
+Scoring actions on garden photos, and the classifier by macro-F1. & Lab results do not carry over (0.99 on lab development photos, 0.25 on garden development photos), and lab-only training can learn background shortcuts [4]. The 8 classes have 15-29 final photos each, and macro-F1 weights each disease equally. & Evaluation on unseen data \\
+Fine-tuning ImageNet [23] EfficientNet-B0 head-first, then all layers. & Only 447 garden training photos are available, and training the head first \emph{before} all layers distorts pretrained features \emph{less} under distribution shift [5]. Also, B0 beats ResNet-50 [33] on ImageNet with 5.3M against 26M parameters [8]. & Transfer learning, BatchNorm, frozen backbones \\
+Adding garden photos: each training image is a garden-photo crop with probability 0.5 & Lab photos have plain backgrounds a classifier can use as shortcuts [4], and PlantDoc reports gains from training on real photos [2]. Garden crops move training toward the photos the app sees. Every other setting, including augmentation, is shared, so the comparison isolates the data mix & Adapting a pretrained network across a distribution shift. Data augmentation (flips and color jitter), the same for both classifiers \\
+Temperature scaling, then thresholds, instead of always taking the top class & A fine-tuned network's softmax is overconfident [9]. Wrong advice costs a gardener more than a referral, so the gate abstains when unsure [10] & Softmax, cross-entropy and decision thresholds \\
+Merge early blight and Septoria at the gate & The proposal's fallback if the risk test failed on development photos, which it did with 8 classes (70.0\% referral). It merges the most-confused pair whose care sections' content-word stems have a Jaccard overlap of at least 0.5: early blight and Septoria (50 confusions over the 6 single networks, 3 seeds of each classifier, on development photos, overlap 0.91). Bacterial spot and Septoria are confused more often (65) but overlap only 0.21. Up to two pairs could merge, and only this one qualified & The softmax probabilities of merged classes add \\
+Average 3 networks on 2 views (box and whole photo) & The proposal's rule picks the whole photo by macro-F1 alone (Section~6.3). Judged on actions and cross-fitted, no input passed (Section~8). Both views came closest, missing the 5\% wrong-advice limit by one photo of 110 while beating the baseline's right advice, and have the highest development macro-F1 (0.57)
+& Ensembles [32], and variation across training runs \\
+Frozen OWLv2 as the finder & Like Grounding DINO [7], OWLv2 [6] matches image regions to a text prompt, so it needs no box labels, and its score sets one retake cutoff. Its loose boxes on virus photos (Section~7) cost less because the box is averaged with the whole photo. We run it through Hugging Face Transformers [14] & Vision transformers, contrastive image-text pretraining \\
+Answer only from the diagnosed disease's sheet, then check every sentence & A language model writes fluent text it cannot support. Retrieval by class [11] and the check keep each answer to what the sheet says & How networks generate \\
+LoRA, rank 8, on a 1.5B model & The weight update is a rank-8 product $BA$ beside each linear layer, 0.6\% of the parameters, so it trains in 8 minutes and is stored in 18 MB. The small 1.5B base model is what lets the app run on a laptop & Rank and bottlenecks of linear layers \\
+Loss on the answer tokens only, from a larger teacher & The student learns to predict the teacher's checked answers token by token, which is sequence-level distillation [16] & Next-token targets \\
+Test questions one at a time & In batched decoding with vLLM [17], an answer changed when other questions in the batch changed & Inference with batches \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{One photo through the system}
 
-Table~\ref{tab:trace} follows the development photo in Figure~\ref{fig:system} through every handoff. Running \texttt{final/try\_final.py} on this photo reproduces it, and the output is saved in \texttt{final/traces.json}.
+Table~\ref{tab:trace} follows the development photo in Figure~\ref{fig:system} through every handoff.
 
-\begin{table}[H]
+\begin{table}[!tb]
 \centering\small
-\caption{Trace of one development photo (PlantDoc ``TOMATO LATE BLIGHT ON LEAF'', 818 $\times$ 550 pixels, labeled late blight).}
+\caption{Trace of one development photo through the connected system in \texttt{final/} (PlantDoc ``TOMATO LATE BLIGHT ON LEAF'', 818 $\times$ 550 pixels, labeled late blight).}
 \label{tab:trace}
 \begin{tabularx}{\textwidth}{@{}P{2.1cm}L@{}}
 \toprule
 Stage & Output and handoff \\
 \midrule
 1 Leaf finder & Box from (3, 96) to (805, 537) with score 0.734. That is above the retake cutoff of 0.170, so the crop (box plus a 10\% margin) and the whole photo go on. \\
-2 Classifier & Three trained copies, each on the crop and the whole photo. Averaged log-probabilities: late blight $-0.03$ (probability 0.97), then Septoria $-6.34$ and healthy $-6.53$. \\
+2 Classifier & The three trained networks, each on the crop and the whole photo. Averaged log-probabilities: late blight $-0.03$ (0.99 after normalizing), then Septoria $-6.34$ and healthy $-6.53$. \\
 3 Triage gate & After dividing by the temperature 2.148 and merging early blight with Septoria: late blight 0.826, early blight or Septoria 0.077, healthy 0.040. 0.826 is above the advise threshold 0.776, so the route is \emph{advise late blight}. \\
-4 Care card & From UW fact sheet D0068 [13]: ``pull affected plants (roots and all), and place them in plastic bags'', leave the bags in the sun for a few days, then put them out for trash pickup. Each step passes the check against the sentence it cites. Two warnings are quoted word for word: do not compost diseased plants, and do not eat fruit with symptoms. \\
-5 Answerer & The gardener asks ``How should I get rid of the infected plants?''. The answer is three sentences citing sheet sentences 9, 10 and 11, and all three pass the check. \\
+4 Care cards & From UW fact sheet D0068 [13]: ``pull affected plants (roots and all), and place them in plastic bags'', leave the bags in the sun for a few days, then put them out for trash pickup. Each step passes the check against the sentence it cites. Two warnings are quoted word for word: diseased plants or plant parts ``should not be composted'', and fruits showing symptoms ``should NOT be eaten, nor should they be canned or otherwise preserved''. \\
+5 Answerer & The gardener asks ``How should I get rid of the infected plants?''. The answer is sheet sentences 9, 10 and 11, word for word with their citations, the same three sentences as the care steps above, and all three pass the check. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The other routes hand off the same way. A photo whose finder score is under 0.170 gets a request for a closer, well-lit photo of one leaf. The proposal allowed questions only if the right class is in the top two for at least 70\% of development photos. It is for 79\%. When the top two classes together reach 0.910, the gardener sees one question, for example, for bacterial spot against early blight or Septoria: does the leaf show ``small (less than ⅛ inch), sometimes water-soaked'' circular areas (bacterial spot), or spots with ``concentric rings'' or ``a whitish center and a dark border'' (early blight or Septoria)? The answer selects the care card, and ``not sure'' refers.
+The other routes hand off the same way. A photo whose finder score is under 0.170 gets a request for a closer, well-lit photo of one leaf. The proposal allowed questions only if the right class is in the top two for at least 70\% of development photos, and it is for 79\%. When the top two classes together reach 0.910, the gardener sees one question, for example, for bacterial spot against early blight or Septoria: does the leaf show ``small (less than ⅛ inch), sometimes water-soaked'' circular areas (bacterial spot), or spots with ``concentric rings'' or ``a whitish center and a dark border'' (early blight or Septoria)? The answer selects the care card, and ``not sure'' refers.
 
 \section{Training}
 
 \subsection{Classifier (P2)}
 
-\textbf{Data.} 12,063 PlantVillage lab photos [1] of the 8 classes (294 to 4,287 per class), and, for the change arm only, crops of the labeled leaf boxes in the 447 PlantDoc [2] training photos. Each pool is sampled class-balanced. Each photo is scaled so its short side is 256 and center-cropped to a 256 square, then a random 224 crop is taken, with horizontal and vertical flips and 20\% brightness, contrast and saturation jitter. \textbf{Loss.} Cross-entropy over the 8 classes. \textbf{Updated and frozen parameters.} Stage 1, 200 steps: only the new 8-way output layer (10,248 parameters) is updated, with the backbone frozen and its BatchNorm statistics fixed, AdamW at a learning rate of $10^{-3}$. Stage 2, 600 steps: all 4,017,796 parameters, learning rate $2\times10^{-4}$ with 30 warmup steps and cosine decay, weight decay 0.01, batch 64. Each arm is trained with seeds 0, 1 and 2, about 100 to 170 seconds per run on one GPU. \textbf{Evidence.} Figure~\ref{fig:clscurves} shows the training loss and development macro-F1 every 50 steps. The loss jumps when the backbone is unfrozen at step 200, then falls. Both arms reach 0.97 to 0.99 macro-F1 on lab development photos, but on whole garden photos the baseline stays near 0.25 while the change arm reaches about 0.51 (3-seed means, 0.25 [0.18, 0.31] against 0.51 [0.42, 0.58]). A majority-class guess scores 0.04. The change arm's garden-photo F1 peaks near 0.55 to 0.58 between steps 350 and 600 and ends lower, so a shorter run might have scored a little better. We kept the planned 800 steps and did not pick a stopping step on development photos.
+\textbf{Data.} We train two versions of the classifier: the baseline on 12,063 PlantVillage lab photos [1] of the 8 classes (294 to 4,287 per class), and the lab-and-garden classifier, which also trains on crops of the labeled leaf boxes in the 447 PlantDoc [2] garden training photos. Each pool is sampled class-balanced. Each photo is scaled so its short side is 256 and center-cropped to a 256 square, then a random 224 crop is taken, with horizontal and vertical flips and 20\% brightness, contrast and saturation jitter. Evaluation uses the center 224 crop. \textbf{Loss.} Cross-entropy over the 8 classes. \textbf{Updated and frozen parameters.} Both phases use AdamW [21] with weight decay 0.01 and batches of 64. Phase 1, 200 steps: only the new 8-way output layer (10,248 parameters) is updated, with the backbone frozen and its BatchNorm statistics fixed, at a learning rate of $10^{-3}$. Phase 2, 600 steps: all 4,017,796 parameters, learning rate $2\times10^{-4}$ with 30 warmup steps and cosine decay [22]. Each classifier is trained in PyTorch [30] three times, with seeds 0, 1 and 2, about 100 to 170 seconds per run on one GPU. \textbf{Evidence.} Figure~\ref{fig:clscurves} shows the training loss (mean over 25 steps) and development macro-F1 every 50 steps. The loss jumps when the backbone is unfrozen at step 200, then falls. Both classifiers reach 0.97 to 0.99 macro-F1 on lab development photos, but on the 110 whole garden development photos (one network, 3-seed mean, 95\% intervals from resampling photos) the baseline ends at 0.25 [0.18, 0.31] and the lab-and-garden classifier at 0.51 [0.42, 0.58]. A majority-class guess scores 0.04. Lab photos also carry a background shortcut, as [4] found for all of PlantVillage: a random forest [29] given only 8 pixels near the border of each lab photo (corners and edge midpoints), mostly background, reaches macro-F1 0.59 on the lab development photos (logistic regression 0.51, majority class 0.07, \texttt{P2/results/background\_shortcut.csv}). The lab-and-garden classifier's garden-photo macro-F1 peaks near 0.55 to 0.58 between steps 350 and 650. We kept the planned 800 steps instead of choosing a stopping step on development photos, which keeps those photos for fitting the gate.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/classifier_curves_2rows.png}
-\caption{Classifier training (\texttt{P2/figures/loss-curves.png}). Blue: baseline (lab photos only). Orange: change (lab photos and garden crops). Solid, dashed and dotted lines are seeds 0, 1 and 2.}
+\caption{Classifier training curves. Blue is the \underline{baseline} (lab photos only), whereas orange is the \underline{lab-and-garden classifier} (lab photos and garden crops). Solid, dashed and dotted lines are seeds 0, 1 and 2 respectively. Macro-F1 is over the 8 classes, on development data.}
 \label{fig:clscurves}
 \end{figure}
 
 \subsection{Answerer (P4)}
 
-\textbf{Data.} 100 other UW-Madison plant disease fact sheets with the same layout (2,136 sentences). The 8 sheets the app uses and their tomato relatives are left out, so the tomato test is unseen. The teacher, Qwen2.5-14B-Instruct-AWQ [12, 18], wrote 12 questions per sheet (8 the sheet answers, 4 it does not) and answered them with the app's prompt. We kept only answers that pass the app's own rules: 752 of 800 answers whose every sentence passes the check, and 288 of 400 \texttt{NOT IN SHEET} replies. That gives 974 training and 66 validation examples, with 10 sheets held out for validation. \textbf{Loss.} Next-token cross-entropy on the answer tokens only, with the prompt tokens masked. \textbf{Updated and frozen parameters.} A LoRA adapter (rank 8, scale 16, dropout 0.05) beside every linear layer, 9.2 million trained parameters. The 1.5 billion base parameters stay frozen. 2 epochs, learning rate $2\times10^{-4}$, 16 examples per update, 8 minutes on one RTX 5070 Ti. \textbf{Evidence.} Figure~\ref{fig:anscurves}. Validation loss is 0.073 after the first epoch and 0.062 after the second, so the second epoch still helps on held-out sheets.
+\textbf{What it does and why we train it.} The answerer is the language model that answers a gardener's own question, such as ``Can I compost the plants?'', from the fact sheet of the diagnosed disease. It must reply in 1 to 3 sentences that each cite the sheet sentence they come from, or reply NOT IN SHEET when the sheet does not cover the question, so the app can refer the gardener to the clinic. Qwen2.5-1.5B-Instruct [12] as downloaded answers only 7 of 48 questions about the app's own 8 tomato sheets correctly (Table~\ref{tab:qa}). Qwen2.5-14B-Instruct-AWQ [12, 18], quantized to 4 bits, gets 41, but it is about nine times larger, and the app should run on a laptop. So we fine-tune the 1.5B to copy the 14B's checked answers, which is sequence-level distillation [16]. The tuned model also writes the care cards and the A-or-B questions offline (Section~2).
+
+\textbf{What it learns.} The skill is reading, not tomato knowledge: answer only from the sheet in the prompt, cite each sentence used, and decline when the sheet does not say. UW-Madison fact sheets share one layout, so this skill can be learned on other diseases. We use 100 UW-Madison sheets about diseases the app does not cover (2,136 sentences, 94 sheets for training and 6 for validation, listed in \texttt{P4/qa/data}), and leave out the app's own sheets and their close relatives, bacterial speck of tomato and the Spanish version of the late blight sheet. On the 12 questions about the two sheets from other universities, UConn's leaf mold [25] and NC State's yellow leaf curl [26], the trained model answers 10 (9 as the app runs it), against 31 (30) of 36 on the six UW-Madison sheets. The 48 test questions are about those 8 sheets, so they measure the skill on sheets the model has never seen.
+
+\textbf{Data.} For each of the 100 sheets, the 14B teacher wrote 12 questions, 8 that the sheet answers and 4 that it does not, and answered them with the app's prompt. We kept an example only if it passes the app's own rules. For an answerable question, every answer sentence must pass the step-to-source check (752 of 800 kept, 24 of them from a sampled retry after the first answer failed). For the others, the reply must be NOT IN SHEET (288 of 400 kept). That gives 974 training and 66 validation examples (\texttt{P4/qa/data}). The validation examples come from 6 whole sheets, picked by a hash of the sheet name, so validation loss is measured on unseen sheets.
+
+\textbf{Loss.} Next-token cross-entropy on the answer tokens only. The sheet and question in the prompt are masked, so the model is not trained to reproduce them.
+
+\textbf{Updated and frozen parameters.} A LoRA adapter [15] (PEFT [31], rank 8, alpha 16, dropout 0.05) beside every linear layer adds 9.2 million trained parameters, 0.6\% of the model. The 1.5 billion base parameters stay frozen. Training ran for 2 epochs with AdamW [21] at learning rate $2\times10^{-4}$, batches of 4 with 4 accumulation steps (16 examples per update), and cosine decay [22] after a warmup over the first 5\% of updates. It took 8 minutes on one RTX 5070 Ti.
+
+\textbf{Evidence.} Figure~\ref{fig:anscurves} shows the training and validation loss. We fixed 2 epochs before training. Logged every 5 updates, training loss falls from 0.31 to 0.08 within the first 25 of 122 updates, then stays between 0.05 and 0.12, so the answer format is learned early. Validation loss, measured once per epoch, was lower after the second epoch (0.062) than after the first (0.073).
+Section~7 gives the test results (Table~\ref{tab:qa}).
+
+% \textbf{Data.} 100 UW-Madison fact sheets about diseases the app does not cover, with the same layout (2,136 sentences). The model learns a reading skill, not tomato facts: answer only from the sheet in the prompt, cite each sentence used, and reply NOT IN SHEET otherwise. The 8 sheets the app uses and their close relatives are left out of training, so the 48 test questions on those sheets measure that skill on sheets the model has never seen. The teacher, Qwen2.5-14B-Instruct-AWQ [12, 18], wrote 12 questions per sheet (8 the sheet answers, 4 it does not) and answered them with the app's prompt. We kept only answers that pass the app's own rules: 752 of 800 answers whose every sentence passes the check (24 of them from a sampled retry after the greedy answer failed), and 288 of 400 \texttt{NOT IN SHEET} replies. That gives 974 training and 66 validation examples. A hash of each sheet's name holds out about one sheet in ten for validation, which here picked 6 of the 100. \textbf{Loss.} Next-token cross-entropy on the answer tokens only, with the prompt tokens masked. \textbf{Updated and frozen parameters.} A LoRA adapter (rank 8, alpha 16, dropout 0.05) beside every linear layer, 9.2 million trained parameters. The 1.5 billion base parameters stay frozen. 2 epochs, learning rate $2\times10^{-4}$, 16 examples per update, 8 minutes on one RTX 5070 Ti. \textbf{Evidence.} Figure~\ref{fig:anscurves}. Validation loss is 0.073 after the first epoch and 0.062 after the second, so the second epoch still helps on held-out sheets.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.5\textwidth]{figures/answerer_curves.png}
-\caption{Answerer training (\texttt{P4/results/qa\_train\_log.json}).}
+\caption{Answerer training loss every 5 updates and validation loss after each epoch (\texttt{P4/results/qa\_train\_log.json}).}
 \label{fig:anscurves}
 \end{figure}
 
@@ -185,7 +220,9 @@ The other routes hand off the same way. A photo whose finder score is under 0.17
 
 \subsection{Data splits}
 
-Table~\ref{tab:splits} gives the partitions. PlantVillage is split by leaf, so photos of the same leaf stay on one side. PlantDoc's final partition holds every official test photo, any photo whose image hash nearly matches one, and enough held-out training groups to reach the planned size. The rest is split into train and development by near-duplicate group, stratified by class. Photos whose boxes carry two different labels are not scored. Every learned or chosen setting used only training and development data: the classifier's weights, the views, the temperature, the thresholds and the merge. The final photos were read once, on December 5, after everything was frozen. The proposal planned the freeze for December 2, and it moved because the gate and answerer were finished later. No setting changed after the final photos were read. 22 of the 184 scored final photos had been development photos for an earlier version of the gate, built before the team settled on this split, so the headline numbers use the other 162. On all 184, the served system gives 23.9\% right advice, 3.8\% wrong advice and 57.6\% referral, close to the 162. Three final images appear twice in PlantDoc's files, once as a training file and once as a test file, and both copies are in the final partition, so the 162 rows hold 159 distinct images. One of them carries two different labels (bacterial spot and Septoria).
+Table~\ref{tab:splits} gives the partitions. PlantVillage is split by leaf, so photos of the same leaf stay on one side. PlantDoc's final partition holds every official test photo, any photo whose 64-bit difference hash is within 4 bits of one, and enough groups from the official training files to come close to the planned 188 photos (186). The rest is split into train and development by near-duplicate group, stratified by class. Photos whose own boxes carry two different labels are not scored. All weights, the temperature and the thresholds were fitted on training and development data only and frozen before the final photos were first scored, on December 5. Later analyses of those photos (Sections~7 and 10) change no setting. %The proposal planned the freeze for December 2, and it moved because the gate and answerer were finished later.
+22 of the 184 scored final photos had been development photos in our earlier pilot split (112 development photos), on which we first chose to average both views, cap questions within the threshold search and merge early blight with Septoria. We set these 22 aside before the final run, so the headline numbers use the other 162, and every setting was fitted again on the 110 development photos. Each of the three choices also follows from those 110 alone: without the merge the risk test fails there (70.0\% referral), the cap is the risk test's own limit, and both views come closest to passing the decision rule there (Table~\ref{tab:design}).
+On all 184, the 22 included, the decision rule also passes (right advice 23.9\% against 15.8\%, wrong 3.8\% against 8.7\%). Three final images appear twice in PlantDoc's files, as a training and a test file, so the 162 rows hold 159 distinct images. One of them is labeled bacterial spot in one copy and Septoria in the other, and both copies are scored, giving one wrong and one right advice. Dropping both copies gives 26.3\% right and 2.5\% wrong advice on 160 photos.
 
 \begin{table}[H]
 \centering\small
@@ -195,29 +232,47 @@ Table~\ref{tab:splits} gives the partitions. PlantVillage is split by leaf, so p
 \toprule
 Partition & PlantVillage (lab) & PlantDoc (garden) & Used for \\
 \midrule
-Train & 12,063 photos & 447 photos (438 scored) & Classifier weights \\
-Development & 3,017 photos & 113 photos (110 scored) & Views, temperature, thresholds, merge \\
+Train & 12,063 photos & 447 photos & Classifier weights \\
+Development & 3,017 photos & 113 photos (110 scored) & PlantDoc: views, temperature, thresholds, merge. PlantVillage: lab scores only \\
 Final & none & 186 photos (184 scored, 162 headline) & One run after freezing \\
 \midrule
-Answerer & \multicolumn{2}{l}{100 non-tomato UW sheets (90 train, 10 validation)} & Adapter weights \\
-Answerer test & \multicolumn{2}{l}{48 tomato questions on the app's 8 sheets} & Written before any model answered them \\
+Answerer & \multicolumn{2}{l}{100 non-tomato UW sheets (94 train, 6 validation)} & Adapter weights \\
+Answerer test & \multicolumn{2}{l}{48 tomato questions on the app's 8 sheets} & Written and keyed before any model answered them, not by the teacher \\
+Finder test & \multicolumn{2}{l}{95 photos with no leaf, 12 leaves of other plants} & Finder checks only. Wikimedia Commons [27] and Lorem Picsum [28] photos \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Metrics}
 
-\textbf{System.} Each photo gets one outcome, and the five shares sum to 100\%: retake, right advice (the advised class is the photo's label), wrong advice (it is not, or a question whose two choices both miss the label), question (the label is one of the two choices), and referral. Right advice is the benefit to the gardener, wrong advice is the harm, and referral is the cost of caution. The proposal's risk test requires under 50\% referral, under 25\% questions and under 5\% wrong advice. \textbf{Classifier.} Macro-F1 over the 8 classes, or the 7 after merging, with 95\% intervals from resampling photos 2,000 times. \textbf{Answerer.} For a question the sheet answers, the answer is right if every sentence passes the check and it cites a sentence we marked as answering it before testing. For a question the sheet does not answer, it is right if it replies \texttt{NOT IN SHEET}.
+\textbf{System.} Each photo gets one outcome, and the five shares sum to 100\% (up to rounding in the tables): retake, right advice (the advised class is the photo's label), wrong advice (it is not, or a question whose two choices both miss the label), question (the label is one of the two choices), and referral. Right advice is the benefit to the gardener, wrong advice is the harm, and referral is the cost of caution. Intervals for changes in these shares resample photos 2,000 times, keeping each photo's two outcomes paired. \textbf{Classifier.} Macro-F1 over the 8 classes, or the 7 after merging, with 95\% intervals from resampling photos 2,000 times (percentile bootstrap [20]). Table~\ref{tab:f1} lists the forms we report. The decision rule's gain is computed for each seed and then averaged, so it differs from $0.63 - 0.25$. \textbf{Answerer.} For a question the sheet answers, the answer is right if every sentence passes the check and it cites a sentence we marked as answering it before testing. For a question the sheet does not answer, it is right if it replies \texttt{NOT IN SHEET}. The check is also the filter for the answerer's training data (Section~5.2), so the model is trained toward passing it. Citing a sentence marked as answering the question is not part of that filter. The answerer sees only the advised class's sheet, so this test measures it on photos with right advice, and Section~8 covers the rest.
+\begin{table}[H]
+\centering\small
+\caption{The macro-F1 measures we report, as baseline / lab-and-garden classifier.}
+\label{tab:f1}
+\begin{tabularx}{\textwidth}{@{}P{2.9cm}Lccc@{}}
+\toprule
+Measure & Networks and input & Classes & Development & Final \\
+\midrule
+One network (P2) & 1, mean of 3 seeds, whole photo & 8 & 0.25 / 0.51 & 0.23 / 0.58 \\
+Served classifier & 3 averaged, box and whole photo & 8 & 0.23 / 0.54 & 0.26 / 0.61 \\
+Served, merged & The same, early blight and Septoria merged after the gate's temperature & 7 & 0.25 / 0.57 & 0.25 / 0.63 \\
+Decision rule's gain & 1 per seed, box and whole photo, averaged over seeds & 7 & & 0.37 [0.29, 0.44] \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Baseline and controlled comparison}
 
-The baseline is the same system with the classifier trained on lab photos only. This is how PlantVillage classifiers such as [3] are trained, so it shows what a lab-trained system gives a real gardener. The change adds the garden-photo crops, filling half of each training batch on average. Everything else is matched: network and initialization, 800 update steps, batch size, learning rates and schedule, augmentation, preprocessing, seeds 0 to 2, the finder, the gate's fitting procedure (each arm fits its own temperature and thresholds on the same 110 development photos by the same rule), and the final photos, run once. Our proposal fixed the decision rule in advance: the change wins if its paired macro-F1 gain on the final photos, on the merged classes and averaged over seeds, has a 95\% interval above zero, its wrong advice stays under 5\%, and its right advice is at least the baseline's.
+The baseline is the same system with the classifier trained on lab photos only. This is how PlantVillage classifiers such as [3] are trained, so it shows what a lab-trained system gives a real gardener. The technical change, the lab-and-garden classifier, adds the garden-photo crops: each training image is a garden crop with probability 0.5, so half of each batch on average. Everything else is matched: network and initialization, 800 update steps, batch size, learning rates and schedule, augmentation, preprocessing, seeds 0 to 2, the finder, the gate's fitting procedure (each classifier gets its own temperature and thresholds, fitted on the same 110 development photos by the rule below), and the final photos. Our proposal fixed the decision rule in advance: the lab-and-garden classifier wins if its paired macro-F1 gain on the final photos, on the merged classes and averaged over seeds, has a 95\% interval above zero, its wrong advice stays under 5\%, and its right advice is at least the baseline's. The proposal also named one deciding input, whole photo or finder box, to be chosen on development photos by the mean of both classifiers. Single networks of both classifiers pick the whole photo by that rule (merged macro-F1 0.42 against 0.40 for the box). We served the average of both views instead (Section~3), so Section~7 reports the gain for all three inputs.
+
+\textbf{Fitting the gate.} For each classifier, on the 110 development photos: the retake cutoff sends under 5\% of photos to retake, the temperature $T$ minimizes the negative log-likelihood on the rest (a log-spaced grid from 0.25 to 20) [9], and the advise and ask thresholds give the most right advice that keeps wrong advice under 5\% and questions under 25\%. Ties go to more questions containing the right class, then to higher thresholds.
 
 \section{Results}
 
 \begin{table}[H]
 \centering\small
-\caption{Final run on 162 held-back photos (\texttt{final\_run.json}). Shares of photos. Macro-F1 and accuracy are for the averaged classifier's top class, on 8 classes or on the 7 after merging.}
+\caption{Final run on 162 held-back photos, through P4's pipeline (\texttt{final/final\_run.json}, Section~2). Shares of photos. Macro-F1 and accuracy are for the averaged classifier's top class, on 8 classes or on the 7 after merging.}
 \label{tab:final}
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}llrrrrrrr@{}}
@@ -225,7 +280,7 @@ The baseline is the same system with the classifier trained on lab photos only. 
 Classes & Training data & Retake & Right & Wrong & Question & Referral & Accuracy & Macro-F1 \\
 \midrule
 8 & Lab only (baseline) & 5.6\% & 6.2\% & 4.3\% & 0.6\% & 83.3\% & 34.6\% & 0.26 \\
-8 & Lab and garden (change) & 5.6\% & 21.0\% & 1.9\% & 5.6\% & 66.0\% & 61.7\% & 0.61 \\
+8 & Lab and garden & 5.6\% & 21.0\% & 1.9\% & 5.6\% & 66.0\% & 61.7\% & 0.61 \\
 7, merged & Lab only (baseline) & 5.6\% & 16.7\% & 7.4\% & 1.9\% & 68.5\% & 43.2\% & 0.25 \\
 \rowcolor{blue!6} 7, merged & Lab and garden (served) & 5.6\% & 26.5\% & 3.1\% & 9.9\% & 54.9\% & 65.4\% & 0.63 \\
 \bottomrule
@@ -235,26 +290,51 @@ Classes & Training data & Retake & Right & Wrong & Question & Referral & Accurac
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.5\textwidth]{figures/outcomes.png}
-\caption{Outcomes of the served system (merged classes) for each training data mix, as shares of the 162 held-back photos.}
+\caption{Outcomes of the served gate through P4's pipeline (merged classes) for each training data mix, as shares of the 162 held-back photos. Unlabeled segments: wrong advice 3.1\% (ours), questions 1.9\% (lab only), retake 5.6\% (both).}
 \label{fig:outcomes}
 \end{figure}
 
-\textbf{The comparison.} Table~\ref{tab:final} and Figure~\ref{fig:outcomes} give the outcomes. A single trained classifier on the whole photo, averaged over the 3 seeds on 8 classes, scores 0.23 macro-F1 with lab-only training and 0.58 with garden crops added. A majority-class guess scores under 0.05. The served system's paired macro-F1 gain is 0.37 with a 95\% interval of 0.29 to 0.44 (0.35 on whole photos alone, 0.37 on finder boxes alone), its wrong advice is 3.1\%, and its right advice of 26.5\% beats the baseline's 16.7\%. So the change wins by the proposal's rule. The risk test fails, because 54.9\% of photos are referred. The final photos did better than development, where the served gate referred 58.2\% and advised rightly on 15.5\% (57.3\% and 16.4\% when the gate is fitted on 3 of 4 folds and scored on the fourth). We do not know why. The class mix is similar, and the gap in right advice is about two standard errors, so we treat the development numbers as the more cautious estimate.
+\begin{table}[H]
+\centering\small
+\caption{The served gate through P4's pipeline on the 162 held-back photos, by true class. Counts of photos. Recall and F1 are for the averaged classifier's top class.}
+\label{tab:perclass}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+True class & Photos & Right & Wrong & Question & Referral & Retake & Recall & F1 \\
+\midrule
+Early blight or Septoria & 48 & 20 & 0 & 7 & 20 & 1 & 0.83 & 0.75 \\
+Late blight & 27 & 8 & 0 & 1 & 18 & 0 & 0.70 & 0.75 \\
+Bacterial spot & 23 & 2 & 3 & 6 & 12 & 0 & 0.43 & 0.43 \\
+Leaf mold & 18 & 4 & 2 & 0 & 11 & 1 & 0.39 & 0.50 \\
+Yellow leaf curl & 16 & 2 & 0 & 1 & 9 & 4 & 0.63 & 0.65 \\
+Mosaic & 15 & 1 & 0 & 0 & 11 & 3 & 0.47 & 0.48 \\
+Healthy & 15 & 6 & 0 & 1 & 8 & 0 & 0.87 & 0.84 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The comparison.} Table~\ref{tab:final} and Figure~\ref{fig:outcomes} give the outcomes. Table~\ref{tab:f1} gives every macro-F1 measure. The decision rule's paired macro-F1 gain is 0.37 with a 95\% interval of 0.29 to 0.44. Per seed it is 0.373, 0.344 and 0.381, so it does not hinge on one seed. The interval resamples photos with the three seeds held fixed. On whole photos alone it is 0.35 [0.28, 0.43], and on finder boxes alone 0.37 [0.29, 0.45], so every input passes the macro-F1 condition. With the served input, wrong advice is 3.1\% and right advice 26.5\% against the baseline's 16.7\% (43 against 27 of 162 photos, 95\% interval for the gain +2.5 to +17.3 points), so it passes the proposal's rule. With the whole photo alone, the input that rule names, and each classifier's gate fitted for it on development photos, it fails the right-advice condition, 13.0\% (21 photos) against the baseline's 16.7\% (27, as with both views), because its gate asks a question on 19.1\% of photos instead of advising (wrong advice 3.1\%). On the finder's box alone, wrong advice is 6.2\%, over the limit.
+The final photos did better than development, where the served gate advised rightly on 15.5\% and referred 58.2\% (16.4\% and 57.3\% cross-fitted).
+The lab-and-garden classifier's top class is right more often on final photos (65.4\% against 59.1\%) at about the same mean confidence (0.61 against 0.62), and right advice rises in every class but healthy. Neither the class mix nor the photos' origin (29.0\% right advice on official test photos, 24.7\% on the rest) explains it, and the gap is about two standard errors. On development photos the right-advice gain over the baseline was +2.8 points cross-fitted and -2.7 in sample, so we treat that gain as uncertain.
+
+% The final photos did better than development, where the served gate referred 58.2\% and advised rightly on 15.5\% (57.3\% and 16.4\% when the gate is fitted on 3 of 4 folds and scored on the fourth. The folds split single photos, and 3 near-duplicate pairs fall in different folds, which may flatter these slightly). We do not know why. The class mix is similar, and the gap in right advice is about two standard errors, so we treat the development numbers as the more cautious estimate. On development photos the two classifiers' right advice was also close: the merged baseline gave 18.2\% in sample and 13.6\% held out, against the lab-and-garden classifier's 15.5\% and 16.4\%. Its clear lead in right advice appears only on the final photos.
 
 \textbf{Success and failure patterns.}
 \begin{itemize}
 \item \emph{The baseline gives right advice on almost one card only.} 24 of its 27 right advices are the early blight or Septoria card, and it never advises rightly on bacterial spot, leaf mold, healthy, mosaic or yellow leaf curl photos. With garden crops, right advice reaches every one of the 7 cards, and 23 of 43 are outside the merged pair.
-\item \emph{Wrong advice comes from one confusion and one out-of-scope photo.} 3 of the 5 wrong advices are bacterial spot photos advised as early blight or Septoria at 0.80 to 0.81, just above the 0.78 threshold. All three diseases show small dark leaf spots. One photo labeled leaf mold has a file name describing grey mould (\emph{Botrytis}), a disease outside our 8 classes, and was advised as late blight at 0.92. The fifth was a question whose two choices both missed the label.
-\item \emph{Questions land on that same confusion.} 14 of the 17 questions are bacterial spot against early blight or Septoria, and 16 of 17 contain the right class.
-\item \emph{Retakes are mostly virus photos.} 7 of the 9 retake requests are yellow leaf curl (4) or mosaic (3). These viruses curl or mottle the whole plant instead of spotting one leaf, and P3 measured the finder's top box overlapping a labeled leaf (IoU of at least 0.5) on 1 of 11 yellow leaf curl development photos, against 55\% over all classes (mean IoU 0.14 against 0.51).
-\item \emph{The gate is cautious.} The top class is right on 65.4\% of photos, but the gate advises on only 47 of 162 (29.0\%). 46 of the 89 referred photos had the right top class, with a median top probability of 0.49. Advising on them would also advise on many wrong ones and break the 5\% limit on wrong advice.
+\item \emph{Wrong advice comes from one confusion, one out-of-scope photo and one missed question.} 3 of the 5 wrong advices are bacterial spot photos advised as early blight or Septoria at 0.80 to 0.81, just above the 0.776 threshold. All three diseases show small dark leaf spots. One of the three is the image with a different label in each copy (Section~6.1). One photo labeled leaf mold has a file name describing grey mould (\emph{Botrytis}), a disease outside our 8 classes, and was advised as late blight at 0.92. The fifth was a question whose two choices both missed the label.
+\item \emph{Questions land on that same confusion.} 14 of the 17 questions are bacterial spot against early blight or Septoria, and 16 of 17 contain the right class. The 17th counts as wrong advice, because both its choices miss the label.
+\item \emph{Retakes are mostly virus photos.} 7 of the 9 retake requests are yellow leaf curl (4) or mosaic (3). These viruses curl or mottle the whole plant instead of spotting one leaf, and with the served prompts the finder's top box overlaps a labeled leaf (intersection over union, IoU, of at least 0.5) on 2 of 11 yellow leaf curl development photos, against 64\% over all classes.
+\item \emph{The gate is cautious.} The top class is right on 65.4\% of photos, but the gate advises on only 29.0\%, and 46 of the 89 referred photos had the right top class. On development photos, lowering the advise threshold to 0.75 would add 5 right and 1 wrong advice, taking wrong advice to 5.5\%, over the limit.
 \end{itemize}
 
-\textbf{Answerer.} Table~\ref{tab:qa} compares four answerers on the 48 test questions with the same prompt and greedy decoding. Asked ``How should I get rid of the infected plants?'' about late blight, the downloaded model rewords the sheet (``to ensure complete destruction'') and puts citation numbers before its sentences, so its sentences fail the check. The trained model gives the three cited sentences of Table~\ref{tab:trace}. Asked how far late blight spores travel in the wind, which the sheet does not say, the downloaded model invents an answer and the trained one replies \texttt{NOT IN SHEET}, so the app gives the clinic's contact. The trained model's most serious miss: asked whether late blight fruit that looks fine can be eaten, it quotes the rule that fruit with symptoms should not be eaten, instead of the sentence saying healthy-looking fruit is safe. Three worked examples in the prompt (drawn at random from the training data, run once) lift the downloaded model to 25, but it then declines 13 of the 32 questions the sheet answers and still adds claims the sheet does not make, such as ``No, a plant with bacterial spot cannot be cured''.
+\textbf{Answerer.} Table~\ref{tab:qa} compares four answerers on the 48 test questions with the same prompt (plus 3 worked examples in row 2) and greedy decoding, all run in vLLM [17]. The app runs the trained model in Hugging Face Transformers [14], which also works on a laptop, and there the same adapter answers 39 (last row). Two answers change from right to wrong. Asked whether a late blight plant can still be saved, it cites a symptom sentence instead of the one saying it cannot. Asked how to check for leaf mold, it replies \texttt{NOT IN SHEET} although the sheet describes the signs. The adapter and prompt are the same, so we attribute these two greedy choices to numerical differences between the engines and their library versions, which we did not trace.
+Asked ``How should I get rid of the infected plants?'' about late blight, the downloaded model rewords the sheet (``to ensure complete destruction'') and puts citation numbers before its sentences, so its sentences fail the check. The trained model gives the three cited sentences shown in Table~\ref{tab:trace}, row 5. Asked how far late blight spores travel in the wind, which the sheet does not say, the downloaded model invents an answer and the trained one replies \texttt{NOT IN SHEET}, so the app gives the clinic's contact. The trained model's most serious miss: asked whether late blight fruit that looks fine can be eaten, it quotes the rule that fruit with symptoms should not be eaten, instead of the sentence saying healthy-looking fruit is safe. Three worked examples in the prompt (drawn at random from the training data, run once) lift the downloaded model to 25, but it then declines 13 of the 32 questions the sheet answers and still adds claims the sheet does not make, such as ``the fruit from an infected plant is not safe to eat'' about mosaic.
 
 \begin{table}[H]
 \centering\small
-\caption{Answerer test, 48 unseen tomato questions (\texttt{P4/results/qa\_eval.json}).}
+\caption{Answerer test, 48 unseen tomato questions. The first four rows run in vLLM [17] (\texttt{P4/results/qa\_eval.json}), the last as the app runs it, in Hugging Face Transformers [14] (\texttt{P4/results/qa\_eval\_app.json}). Four answers differ between the engines, two of them from right to wrong.}
+
 \label{tab:qa}
 \begin{tabularx}{\textwidth}{@{}Lrrrr@{}}
 \toprule
@@ -262,58 +342,61 @@ Answerer & Right (of 48) & Sheet answers it (of 32) & Sheet does not (of 16) & S
 \midrule
 Qwen2.5-1.5B as downloaded & 7 & 4 & 3 & 49 of 94 \\
 Same, with 3 worked examples in the prompt & 25 & 10 & 15 & 17 of 24 \\
-\rowcolor{blue!6} Same, with our trained adapter (served) & 41 & 26 & 15 & 48 of 48 \\
+Same, with our trained adapter & 41 & 26 & 15 & 48 of 48 \\
+
 Qwen2.5-14B teacher & 41 & 27 & 14 & 43 of 50 \\
+\rowcolor{blue!6} Our trained adapter as the app runs it (served) & 39 & 24 & 15 & 48 of 48 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Leaf finder.} On 113 development photos with labeled leaves, the finder's top box has a mean IoU of 0.51 with the labeled leaf it overlaps most, and overlaps one with an IoU of at least 0.5 on 55\% of photos, from 78\% for bacterial spot to 9\% for yellow leaf curl. Of 95 photos with no tomato leaf (brick, soil, hoses, pets, documents and similar), 89 score below a cutoff that rejects at most 5\% of development photos. This non-leaf test used P3's own prompts (``a tomato leaf'', ``a photo of a tomato leaf''), not the two the served system uses.
+\textbf{Leaf finder.} \texttt{final/served\_finder\_tests.py} tests the finder as the system serves it, with the gate's prompts and retake cutoff of 0.170. On 113 development photos with labeled leaves, its top box has a mean IoU of 0.60 with the labeled leaf it overlaps most, and an IoU of at least 0.5 on 64\% of photos, from 85\% for early blight to 18\% for yellow leaf curl. It sends 87 of 95 photos with no leaf to retake, but only 2 of 12 leaves of other plants, so it checks for a leaf, not a tomato leaf.
 
 \section{How the components interact}
 
 \begin{itemize}
-\item \textbf{Finder $\rightarrow$ gate.} The retake cutoff is a cutoff on the finder's score scale, which depends on the prompts. When the system was first connected with P3's finder using P3's own prompts, 52 of the 110 development photos fell under the cutoff and were asked for a retake, against 5 with the prompts the cutoff was fitted on. \texttt{final/} now runs P3's finder with the fitted prompts, and it then gives the same action as P4's pipeline on all 110 development photos (\texttt{final/dev\_traces.json}). A fitted threshold belongs to the exact upstream configuration it was fitted on.
-\item \textbf{Finder $\rightarrow$ classifier.} The crop changes how confident the classifier is, not only how often it is right. On development photos (merged classes, averaged over seeds), one copy scores macro-F1 0.52 on the box, 0.56 on the whole photo and 0.57 on both. But held out, the box alone lets the gate advise rightly on 21.5\% of photos and wrongly on 6.1\%, while the served average of three copies on both views gives 16.4\% and 5.5\%. We served the input with the least wrong advice. On the final photos the gain over the baseline is similar for box, whole photo and both (0.37, 0.35, 0.37).
-\item \textbf{Classifier $\rightarrow$ gate.} The averaged classifier is overconfident: its calibration error on development photos is 0.25, and dividing the log-probabilities by the fitted temperature of 2.148 brings it to 0.08. In the traced photo, late blight drops from 0.97 to 0.83 and still clears 0.78. Without this step the thresholds would not mean what they say.
-\item \textbf{Gate $\rightarrow$ advice.} Merging early blight and Septoria at the gate (their care steps share 91\% of their words) raises right advice from 21.0\% to 26.5\% and cuts referral from 66.0\% to 54.9\%, at the cost of wrong advice rising from 1.9\% to 3.1\%. The classifier still predicts 8 classes, and the gardener sees both diseases' steps on one card.
-\item \textbf{Gate $\rightarrow$ answerer.} The answerer only sees the diagnosed disease's sheet. The check tests that each answer sentence uses only the words, numbers and negations of the sentence it cites. That limits what the language model can add, though in validation it missed 5 of 21 swapped products or actions. It cannot catch a wrong diagnosis: a wrongly advised photo gets correct sheet text about the wrong disease. So the gate's wrong advice (3.1\%) passes straight through to the answers, on top of the answerer's own misses on correct diagnoses, such as the fruit example in Section~7.
+\item \textbf{Finder $\rightarrow$ gate.} The retake cutoff is a cutoff on the finder's score scale, which depends on the prompts. When the system was first connected with P3's finder using P3's own prompts, 52 of the 110 development photos fell under the cutoff and were asked for a retake, against 5 with the prompts the cutoff was fitted on. \texttt{final/} now runs P3's finder with the fitted prompts, and it then gives the same action as P4's pipeline on all 110 development photos (\texttt{final/dev\_traces.json}).
+\item \textbf{Finder $\rightarrow$ classifier.} The classifier trained on crops of hand-drawn leaf boxes and on lab photos, but when served it sees the finder's box (with a 10\% margin) and the whole garden photo. With three networks on each input (development photos, merged classes), macro-F1 is 0.52 on the box, 0.55 on the whole photo and 0.57 on both. Cross-fitted, right and wrong advice are 24.5\% and 8.2\% on the box, 6.4\% and 3.6\% on the whole photo, and 16.4\% and 5.5\% on both, against the baseline's right advice of 16.4\%, 12.7\% and 13.6\%.
+\item \textbf{Classifier $\rightarrow$ gate.} The averaged classifier is overconfident: its expected calibration error on development photos (10 equal-width confidence bins, the gap between confidence and accuracy averaged over the bins and weighted by their size [9]) is 0.25. Dividing the log-probabilities by the fitted temperature of 2.148 brings it to 0.08, and also to 0.08 cross-fitted. In the traced photo, late blight drops from 0.99 to 0.826 and still clears 0.776.
+\item \textbf{Gate $\rightarrow$ care cards.} Merging early blight and Septoria at the gate raises right advice from 21.0\% to 26.5\% and cuts referral from 66.0\% to 54.9\%, at the cost of wrong advice rising from 1.9\% to 3.1\%. Part of the gain comes from the merge itself: of the 9 photos that get right advice only after merging, 2 had early blight and Septoria mixed up, which the merge makes right by definition. The classifier still predicts 8 classes, and the gardener sees both diseases' steps on one card.
+\item \textbf{Gate $\rightarrow$ answerer.} The answerer only sees the diagnosed disease's sheet. It cannot catch a wrong diagnosis: a wrongly advised photo gets correct sheet text about the wrong disease. So the gate's wrong advice (3.1\%) passes straight through to the answers, on top of the answerer's own misses on correct diagnoses, such as the fruit example in Section~7.
 \end{itemize}
 
 \section{Conclusions and limitations}
 
-\textbf{Supported by the evidence.} (1) Adding garden-photo crops to training produced every gain we measured on garden photos: macro-F1 from 0.23 to 0.58, right advice from 16.7\% to 26.5\%, and wrong advice from 7.4\% to 3.1\% on photos never used in development, with a gain interval of 0.29 to 0.44. (2) A gate fitted on 110 development photos kept wrong advice under 5\% on the unseen photos, but only just: 3.1\% is 5 of 162 photos, with a 95\% interval of 1.3\% to 7.0\%, and on development photos held out from the fit it was 5.5\%. (3) Training a 1.5B model on 974 checked teacher answers makes it as good as its 14B teacher on unseen tomato questions (41 of 48), with every sentence passing the check. A better prompt alone gets about half way (25). \textbf{Not supported.} The system is not yet useful on its own: it refers 54.9\% of photos, which fails our risk test.
+\textbf{Supported by the evidence.} (1) Adding garden-photo crops to training gave a clear macro-F1 gain on garden photos never used in development, for every input: from 0.23 to 0.58 for a single network on whole photos, and 0.37 (95\% interval 0.29 to 0.44) by the decision rule's measure. With the served input it also cut wrong advice from 7.4\% to 3.1\% (-8.6 to -0.6 points). (2) The served gate's wrong advice on the final photos, 3.1\% (5 of 162), is under the 5\% limit as a point estimate. Its 95\% Wilson interval [19] runs from 1.3\% to 7.0\%, and cross-fitted on development photos it was 5.5\%, so holding the limit with confidence needs a larger test set.
+(3) Training a 1.5B model on 974 checked teacher answers raises its right answers on 48 unseen tomato questions from 7 to 41 in vLLM (95\% Wilson interval 73\% to 93\%), its 14B teacher's score, and to 39 as the app runs it (68\% to 90\%).
+A better prompt alone gets about half way (25). \textbf{Uncertain.} The right-advice gain, and with it the pass of the proposal's rule: it holds with the served input (16.7\% to 26.5\%) but not with the whole photo, and was -2.7 points in sample on development photos (Section~7). \textbf{Not yet met.} The risk test's referral limit: 54.9\% of photos go to the clinic, against a target under 50\%. Referral is the safe outcome. The merged gate already referred 58.2\% of development photos before freezing, and the proposal names no step after the merge.
 
 \textbf{Limitations.}
 \begin{itemize}
-\item \emph{Small test set.} 162 photos (159 distinct images), 15 to 29 per class, so per-class results are rough, and there is one final run.
-\item \emph{Stand-in photos.} PlantDoc photos are web images, not gardeners' phone photos, and some labels are doubtful or out of scope, like the grey mould photo.
-\item \emph{Few garden training photos.} 447 photos against 12,063 lab photos. Bacterial spot and the two viruses remain weak.
-\item \emph{Finder.} It misses virus symptoms, and the non-leaf test used different prompts from the served system.
-\item \emph{Answerer test.} 48 questions on 8 sheets, scored by our own rules, and one draw of worked examples. The writer mostly copies sheet sentences, so cards are complete but not shorter. The A-or-B questions were not tested with photos or real gardeners. Each choice is copied from its fact sheet, so answering from the sheet, as the proposal planned, would always pick the right choice and test nothing.
-\item \emph{Advice review.} Two teammates checked every shown care step and leaf sign against its source sentence, as the proposal planned (\texttt{P4/results/review\_sheet.md}). They found only small problems, none serious enough to change the cards by hand. The most notable: one of the 32 steps drops a condition: the bacterial spot card recommends preventive copper sprays without the sheet's ``where bacterial spot has been a recurring problem''. The check tests that a step adds nothing, not that it keeps every condition. The late blight card also has no prevention step, because the writer answered \texttt{NOT IN SHEET} to ``How do I keep it from coming back next year?'' although the sheet recommends resistant varieties.
+\item \emph{Small test set.} 162 photos (159 distinct images), 15 to 29 per class, so per-class results have wide intervals.
+
+\item \emph{Stand-in photos.} PlantDoc photos are real garden photos collected from the web, not photos taken by our users, and some labels are doubtful or out of scope, like the grey mould photo, and the system has no path for diseases outside its 8 classes.
+\item \emph{Scored pipeline.} The final photos were scored only through P4's pipeline. Clipping the boxes, as the app does, changed 22 boxes but no action on the 110 development photos.
+\item \emph{Mosaic sheet.} The mosaic card quotes UW's tobacco mosaic sheet [13], a related virus, and that sheet never mentions tomato.
+\item \emph{Few garden training photos.} 447 photos against 12,063 lab photos. Bacterial spot, leaf mold and mosaic have the lowest F1 (0.43 to 0.50), and mosaic gets the fewest right advices, 1 of 15 photos (Table~\ref{tab:perclass}).
+\item \emph{Questions.} The 16 questions that include the right class count as neither right nor wrong advice. If every gardener answered correctly, right advice would be 36.4\%, and if every answer were wrong, wrong advice would be 13.0\%.
+\item \emph{Finder.} Its box rarely matches the labeled leaf on virus photos (2 of 11 yellow leaf curl development photos), and it passes 10 of 12 leaves of other plants, so it checks for a leaf, not a tomato leaf.
+\item \emph{Answerer test.} 48 questions on the 8 sheets the check's rules were written from, scored by our own rules, and one draw of worked examples. Blind human grading of the answers and a user study with gardeners are future work.
+
+\item \emph{Care card review.} Two teammates checked every care step and A-or-B question shown to the gardener against its source sentence, as the proposal planned (\texttt{P4/results/review\_sheet.md}). They changed no card by hand, and two problems remain in the app. One of the 32 steps drops a condition: the bacterial spot card recommends preventive copper sprays without the sheet's ``where bacterial spot has been a recurring problem''. The check tests that a step adds nothing, not that it keeps every condition, and in its in-sample test it missed 5 of 21 swapped products or actions. The late blight card also has no prevention step, because the answerer replied \texttt{NOT IN SHEET} to ``How do I keep it from coming back next year?'' although the sheet recommends resistant varieties.
 \end{itemize}
 
-The most direct next step is more garden photos for the weak classes, since that data change produced every gain we measured.
+The most direct next step is more garden photos for the weak classes.
 
-\section{Reproducibility}
+\section{Reproducibility}\label{sec:repro}
 \sloppy
 
-The repository holds all code and saved results.
+The repository holds all code and saved results. Its notebook, \texttt{leaf\_doctor\_colab.ipynb}, reproduces and validates every single result derived from scratch. Run from the repository root on a GPU-enabled machine (~30mins with an RTX 5070Ti). Specifically, this entails:
 \begin{itemize}
-\item \textbf{Code.} \texttt{P2/}: the classifier, the splits (\texttt{P2/splits}) and the training figures. \texttt{P3/}: the finder with its overlap and non-leaf tests. \texttt{P4/}: the gate, advice, step-to-source check, answerer training and test, and a Gradio demo, with setup and run commands in \texttt{P4/README.md}. \texttt{final/}: every stage connected, and the final run. \texttt{leaf\_doctor\_colab.ipynb} reruns every stage and checks it against the saved results.
-\item \textbf{Data and models.} PlantVillage and PlantDoc are public GitHub repositories, downloaded by P2's code. \texttt{P4/passages.py} fetches the fact sheets. OWLv2 and Qwen come from Hugging Face. The trained adapter is in \texttt{P4/qa/writer\_lora}, and P2's six trained runs are in commit 5515af7.
-\item \textbf{Saved results.} \texttt{final/final\_run.json} has every final photo's outcome, and \texttt{final/final\_logits} the saved classifier outputs and finder boxes, so the final numbers can be recomputed without running a model. \texttt{P4/results} has the gate fit, the advice table and every answerer test answer. \texttt{P3/outputs} has the finder tests, and \texttt{final/dev\_traces.json} every development photo's stage outputs.
-\item \textbf{Commands.} Python with PyTorch, torchvision, transformers, peft, nltk, pandas, scikit-learn and Pillow:
-\end{itemize}
-{\footnotesize\begin{verbatim}
-git archive 5515af7 P2/runs | tar -x -C WORK                    # P2's six trained runs
-jupyter nbconvert --to notebook --execute --inplace leaf_doctor_colab.ipynb   # or Run all in Colab
-\end{verbatim}}
-Classifier training (\texttt{uv run pv-train} in \texttt{P2/}, see \texttt{P2/README.md}) takes about 2 minutes per run on one GPU, the answerer's training and test need a GPU with vLLM, and everything else runs on a laptop. One photo through the whole system takes about 10 seconds on an Apple M4 Pro.
+\item \textbf{Rebuilt from scratch.} It installs the tested packages (\texttt{requirements.txt}), downloads PlantDoc, PlantVillage and the fact sheets, makes both splits again, retrains P2's six classifiers and the answerer's LoRA, reruns the finder tests, refits the gate, rewrites the care cards, runs the whole system on the development photos and the report's example, and scores the final photos through P4's pipeline. It ends with this report's figures, a table of every check, and the Gradio demo [24].
+\item \textbf{Checked exactly.} Everything that involves no training: both splits, the gate refitted from the saved classifier outputs (\texttt{P4/dev\_logits}), the step-to-source check's test, the saved answers rescored, and the final numbers rescored from the saved classifier outputs and finder boxes (\texttt{final/final\_logits}), which must give \texttt{final/final\_run.json}.
+\item \textbf{Checked within a margin.} GPU training does not repeat bit for bit, so results that depend on retrained weights are compared within stated margins, for example classifier macro-F1 within 0.05, the share of each action within 5 points, and the retrained answerer within 2 of the shipped adapter's 39 of 48 right answers, both run as the app runs them. It also checks that the retrained classifiers still pass the decision rule on the final photos.
 
-\section*{Use of AI tools}
-\todo{Team: describe how each member used AI tools, as the syllabus requires. P3/README.md already has one member's statement. Note that the answerer's training answers were written by the Qwen2.5-14B teacher as part of the method.}
+
+\end{itemize}
+The root README's setup restores the six classifiers trained for this report, and the answerer's adapter is in \texttt{P4/qa/writer\_lora}. One photo through the whole system takes about 10 seconds on an Apple M4 Pro.
 
 \section*{References}
 \small
@@ -330,12 +413,28 @@ Classifier training (\texttt{uv run pv-train} in \texttt{P2/}, see \texttt{P2/RE
 \item Y. Geifman, R. El-Yaniv. Selective Classification for Deep Neural Networks. NeurIPS 2017.
 \item P. Lewis et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020.
 \item Qwen Team. Qwen2.5 Technical Report. arXiv:2412.15115, 2024. Models: Qwen/Qwen2.5-1.5B-Instruct, Qwen/Qwen2.5-14B-Instruct-AWQ.
-\item UW-Madison Plant Disease Diagnostics Clinic fact sheets: Bacterial Spot of Tomato (D0012), Early Blight (D0046), Late Blight (D0068), Septoria Leaf Spot (D0100), Tobacco Mosaic (D0115), Homegrown Tomatoes for Wisconsin (A1691, for the healthy card), and 100 others for training. UConn IPM, Leaf Mold of Tomato. NC State Extension, Tomato Yellow Leaf Curl Virus. Accessed November and December 2026.
+\item UW-Madison Plant Disease Diagnostics Clinic. Plant Disease Facts: Bacterial Spot of Tomato (D0012), Early Blight (D0046), Late Blight (D0068), Septoria Leaf Spot (D0100), Tobacco Mosaic (D0115, used for tomato mosaic), and 100 others for training (listed in \texttt{P4/qa/data}), \url{https://pddc.wisc.edu/fact-sheet-listing-all/}. UW-Madison Extension. Homegrown Tomatoes for Wisconsin (A1691, for the healthy card), \url{https://hort.extension.wisc.edu/articles/home-grown-tomatoes-wisconsin/}. Accessed November and December 2026.
 \item T. Wolf et al. Transformers: State-of-the-Art Natural Language Processing. EMNLP 2020 (Demos).
 \item E. Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. ICLR 2022.
 \item Y. Kim, A. Rush. Sequence-Level Knowledge Distillation. EMNLP 2016.
 \item W. Kwon et al. Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM). SOSP 2023.
 \item J. Lin et al. AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration. MLSys 2024.
+\item E. B. Wilson. Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22(158):209--212, 1927.
+\item B. Efron. Bootstrap Methods: Another Look at the Jackknife. The Annals of Statistics 7(1):1--26, 1979.
+\item I. Loshchilov, F. Hutter. Decoupled Weight Decay Regularization. ICLR 2019.
+\item I. Loshchilov, F. Hutter. SGDR: Stochastic Gradient Descent with Warm Restarts. ICLR 2017.
+\item J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, L. Fei-Fei. ImageNet: A Large-Scale Hierarchical Image Database. CVPR 2009. Weights: torchvision EfficientNet\_B0\_Weights.IMAGENET1K\_V1.
+\item A. Abid, A. Abdalla, A. Abid, D. Khan, A. Alfozan, J. Zou. Gradio: Hassle-Free Sharing and Testing of ML Models in the Wild. arXiv:1906.02569, 2019.
+\item UConn Extension IPM. Tomato Leaf Mold. \url{https://ipm.cahnr.uconn.edu/tomato-leaf-mold/}. Accessed November and December 2026.
+\item NC State Extension. Tomato Yellow Leaf Curl Virus. \url{https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus}. Accessed November and December 2026.
+\item Wikimedia Commons. \url{https://commons.wikimedia.org}. Accessed November 2026.
+\item Lorem Picsum (Unsplash photos). \url{https://picsum.photos}. Accessed November 2026.
+\item F. Pedregosa et al. Scikit-learn: Machine Learning in Python. JMLR 12:2825--2830, 2011.
+\item A. Paszke et al. PyTorch: An Imperative Style, High-Performance Deep Learning Library. NeurIPS 2019.
+\item S. Mangrulkar et al. PEFT: Parameter-Efficient Fine-Tuning. \url{https://github.com/huggingface/peft}, 2022.
+\item B. Lakshminarayanan, A. Pritzel, C. Blundell. Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles. NeurIPS 2017.
+\item K. He, X. Zhang, S. Ren, J. Sun. Deep Residual Learning for Image Recognition. CVPR 2016.
+\item Team G11. Leaf Doctor: a tomato disease triage assistant for real garden photos. ECE 539 integration project proposal, University of Wisconsin--Madison, Fall 2026.
 \end{enumerate}
 
 \end{document}
