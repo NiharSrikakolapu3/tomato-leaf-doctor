@@ -112,7 +112,7 @@ class LeafDoctor:
             by_class.append({"class": member, "name": DISPLAY[member], "answered": answered,
                              "raw": raw, "parts": result["parts"] if answered else []})
         clinic = self.advice["clinic"]
-        message = (f"The fact sheet does not answer this. The {clinic['name']} can "
+        message = (f"The fact sheet does not answer this. The {clinic['name']} can help "
                    f"({clinic['contact']}, {clinic['url']}).")
         return {"answered": any(c["answered"] for c in by_class), "by_class": by_class, "message": message}
 
