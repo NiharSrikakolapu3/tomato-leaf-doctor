@@ -39,7 +39,7 @@ The risk test (referral under 50%, questions under 25%, wrong advice under 5%) f
 - **Care steps.** The writer answers three fixed questions for each disease: "What should I do with the plants that have it?", "How do I stop it from spreading to my other plants?" and "How do I keep it from coming back next year?". A healthy plant gets three about watering, fertilizing and general care. The answer sentences, in order and without repeats, become up to 5 steps. All 32 steps pass the check. The writer mostly reuses the sheet's sentences word for word, so the steps are complete but not shorter. Every card also quotes the sheet's own prohibitions, such as "should not be composted".
 - **Merged class.** Early blight or Septoria leaf spot is shown as both cards, one section each, the same way the gardener's questions are answered for it.
 - **Questions.** The writer describes each disease's key leaf sign from the sentence the sheet's photo points at. All 7 signs pass. All 34 pairs get a question. "Not sure" always refers.
-- **Review sheet.** `results/review_sheet.md` puts every shown step beside its source sentence for the two-teammate check.
+- **Review sheet.** `results/review_sheet_blank.md` puts every shown step beside its source sentence for the two-teammate check. `results/review_sheet.md` is the copy the two reviewers filled in.
 
 Two page layouts are joined when the sheets are cut into sentences: a list that follows a lead-in ending with ":" (the mosaic sheet's tool-cleaning recipe), and a section label such as "Disease management for homeowners", which goes in front of the first sentence under it. The yellow leaf curl sheet (NC State) is written for commercial growers, so its card includes an insecticide step labeled for conventional growers.
 
@@ -106,7 +106,8 @@ python qa/evaluate.py --score                          # results/qa_eval.json
 | `qa/fewshot_examples.json` | The 3 worked examples for the prompt-only comparison |
 | `results/gate_fit.json` | Every gate number above, per run, with per-photo outcomes |
 | `results/advice_table.json` | Every card, sign and question, with the writer's raw answers and each check result |
-| `results/review_sheet.md` | The two-teammate check |
+| `results/review_sheet.md` | The two-teammate check, filled in |
+| `results/review_sheet_blank.md` | The same sheet as `build_advice.py` writes it |
 | `results/source_check_validation.json` | The check's test on altered sentences |
 | `results/dev_traces.json` | All 110 development photos through every stage |
 | `results/qa_data_stats.json`, `results/qa_train_log.json` | How many training examples were kept, and the training log |
