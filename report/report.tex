@@ -388,7 +388,7 @@ The most direct next step is more garden photos for the weak classes.
 \section{Reproducibility}\label{sec:repro}
 \sloppy
 
-The repository holds all code and saved results. Its notebook, \texttt{leaf\_doctor\_colab.ipynb}, reproduces and validates every single result derived from scratch. Run from the repository root on a GPU-enabled machine (~30mins with an RTX 5070Ti). Specifically, this entails:
+The repository holds all code and saved results. Its notebook, \texttt{leaf\_doctor\_colab.ipynb}, reproduces and validates every single result derived from scratch. Run from the repository root on a GPU-enabled machine (about 30 minutes on an RTX 5070 Ti). Specifically, this entails:
 \begin{itemize}
 \item \textbf{Rebuilt from scratch.} It installs the tested packages (\texttt{requirements.txt}), downloads PlantDoc, PlantVillage and the fact sheets, makes both splits again, retrains P2's six classifiers and the answerer's LoRA, reruns the finder tests, refits the gate, rewrites the care cards, runs the whole system on the development photos and the report's example, and scores the final photos through P4's pipeline. It ends with this report's figures, a table of every check, and the Gradio demo [24].
 \item \textbf{Checked exactly.} Everything that involves no training: both splits, the gate refitted from the saved classifier outputs (\texttt{P4/dev\_logits}), the step-to-source check's test, the saved answers rescored, and the final numbers rescored from the saved classifier outputs and finder boxes (\texttt{final/final\_logits}), which must give \texttt{final/final\_run.json}.
