@@ -1,7 +1,7 @@
 [project]
 name = "leaf-doctor-classifier"
 version = "0.1.0"
-description = "P2: EfficientNet-B0 disease classifier for Leaf Doctor (8 tomato classes; baseline vs change arm, PlantVillage + PlantDoc)"
+description = "P2 tomato disease classifier"
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "torch>=2.9",
@@ -28,8 +28,7 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["classifier"]
 
-# CUDA 13.0 wheels (needed for RTX 50-series / Blackwell; also fine on Colab).
-# On a CPU-only or older-driver machine, change the index URL (e.g. .../whl/cu126 or .../whl/cpu).
+# CUDA 13 wheels - swap to .../whl/cu126 or .../whl/cpu if needed
 [tool.uv.sources]
 torch = [{ index = "pytorch-cu130" }]
 torchvision = [{ index = "pytorch-cu130" }]

@@ -48,7 +48,7 @@ def local_path(root: Path, official: str, filename: str) -> Path:
 
 
 def download(dest: Path = PLANTDOC_DIR, workers: int = 16) -> pd.DataFrame:
-    """label csvs + only the tomato photos (~750 files instead of the 1 GB repo); returns boxes that exist locally"""
+    """grabs the label csvs and just the tomato photos"""
     for name in ("train_labels.csv", "test_labels.csv"):
         fetch(f"{PLANTDOC_URL}/{name}", dest / name)
 
@@ -61,7 +61,7 @@ def download(dest: Path = PLANTDOC_DIR, workers: int = 16) -> pd.DataFrame:
         official, filename = row
         try:
             fetch(f"{PLANTDOC_URL}/{official}/{urllib.parse.quote(filename)}", local_path(dest, official, filename))
-        except Exception as error:  # noqa: BLE001 - report and keep going
+        except Exception as error:  # noqa: BLE001
             return f"{official}/{filename}: {error}"
         return None
 
@@ -119,7 +119,7 @@ def load_photo(root: Path, official: str, filename: str, size: int = STORE_SIZE)
 
 
 def crop_box(image: Image.Image, row, csv_w: int, csv_h: int, margin: float = BOX_MARGIN) -> Image.Image:
-    """labeled box + margin; rescaled when the csv size doesn't match the file"""
+    """box + margin (csv coords get rescaled if the image size differs)"""
     W, H = image.size
     sx, sy = W / csv_w, H / csv_h
 
@@ -240,7 +240,7 @@ def load_or_make_split(boxes: pd.DataFrame, root: Path = PLANTDOC_DIR, path: Pat
     else:
         from .diagnostics import dhash
 
-        # 64x64 thumbnails of every photo (TEST too) - only used to group duplicates
+        # small thumbnails just for duplicate grouping
         thumbs = np.stack([load_photo(root, official, filename, size=64) for official, filename in photos[keys].itertuples(index=False)])
         photos["split"] = make_split(photos, dhash(thumbs)).to_numpy()
 
