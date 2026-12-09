@@ -187,7 +187,6 @@ def compareRoles(det:dict,photoDf:pd.DataFrame,device:str)->pd.DataFrame:
     keyArr=np.array([f"{o}/{f}" for o,f in zip(subsetOfficials,subsetFilenames)],dtype=object)
 
     rows=[]
-    # Only P2's two arms. The restored runs also hold an older lab-only pilot this code cannot load.
     ckpts=[RUNS_DIR/arm/f"seed{seed}"/"model.pt" for arm in ("baseline","change") for seed in (0,1,2)]
     for ckpt in [c for c in ckpts if c.exists()]:
         cfg=json.loads((ckpt.parent/"metrics.json").read_text())["config"]
