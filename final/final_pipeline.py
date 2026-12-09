@@ -2,14 +2,12 @@
 # run from leaf_doctor_colab.ipynb (section 6), which calls the functions below
 from __future__ import annotations
 
-import importlib.util
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import torch
 
 FINAL = Path(__file__).resolve().parent
 ROOT = FINAL.parent
@@ -17,12 +15,12 @@ for folder in (ROOT / "P4", ROOT / "P2"):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
-# P4 modules (P3's finder is loaded by path below)
+# P4 modules (P4's pipeline loads P3's finder)
 from fit_gate import RISK_LIMITS, find_boxes, macro_f1  # noqa: E402
 from gate import OUTCOMES, Gate, average_views, evaluate, merge_labels, shares  # noqa: E402
 from labels import CLASSES, P2_TO_P4  # noqa: E402
-from pipeline import (ARMS, FINDER_MIN_SCORE, FINDER_PROMPTS, SEEDS, LeafDoctor, load_model, logits,  # noqa: E402
-                      open_photo, p3_finder, photo_file, pick_device, top_classes)
+from pipeline import (ARMS, SEEDS, LeafDoctor, load_model, logits, open_photo, p3_finder,  # noqa: E402
+                      photo_file, pick_device, top_classes)
 
 SPLIT = ROOT / "P2" / "splits" / "pd-split.csv"
 EARLIER_DEV = FINAL / "earlier_dev_photos.txt"   # final photos that earlier P4 versions were tuned on
@@ -33,33 +31,11 @@ RESAMPLES = 2000
 
 # SYSTEM
 
-class P3LeafFinder:
-    """P3's finder w/ P4's prompts + 0.10 floor, since the gate's retake cutoff was fit on those"""
-
-    def __init__(self, device: str):
-        spec = importlib.util.spec_from_file_location("p3_finder", ROOT / "P3" / "finder.py")
-        p3_finder = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(p3_finder)
-        # P3 uses fp16 on cuda but the gate was fit on fp32 scores, so load fp32 then move
-        self.finder = p3_finder.LeafFinder("cpu", prompts=FINDER_PROMPTS)
-        self.finder.dev = torch.device(device)
-        self.finder.mod = self.finder.mod.to(self.finder.dev)
-
-    def __call__(self, image) -> tuple[list[float] | None, float]:
-        found = self.finder.detect([image], topK=1)[0]
-        score = float(found["scores"][0])
-        if score <= FINDER_MIN_SCORE:
-            return None, 0.0
-        box = [round(float(v), 1) for v in found["boxes"][0]]
-        return box, round(score, 4)
-
-
 class FinalLeafDoctor(LeafDoctor):
-    """P4's LeafDoctor with P3's finder as stage 1"""
+    """P4's LeafDoctor, whose stage 1 is P3's finder"""
 
     def __init__(self, runs: Path, run: str = "change_ensemble", device: str | None = None):
-        device = device or pick_device()
-        super().__init__(runs, run, device, finder=P3LeafFinder(device))
+        super().__init__(runs, run, device or pick_device())
         self.run = run
 
 

@@ -17,9 +17,9 @@ from passages import load_passages
 HERE = Path(__file__).parent
 ADAPTER = HERE / "qa" / "writer_lora"
 
-# Stage 1 is P3's leaf finder, run with the prompts, score floor, unclipped boxes and float32
-# scores the gate was fitted on. P3/finder.py is loaded by path, because P3 also has a pipeline.py.
-FINDER_PROMPTS = ["a photo of a leaf", "a tomato leaf"]
+# Stage 1 is P3's leaf finder as P3 runs it. Below the 0.10 floor no box is kept. The floor is under the
+# gate's retake cutoff, so those photos go to retake either way. P3/finder.py is loaded by path,
+# because P3 also has a pipeline.py.
 FINDER_MIN_SCORE = 0.10
 _spec = importlib.util.spec_from_file_location("p3_finder", Path(__file__).resolve().parents[1] / "P3" / "finder.py")
 p3_finder = importlib.util.module_from_spec(_spec)
@@ -45,19 +45,15 @@ def pick_device():
 
 
 class Finder:
-    """P3's finder with P4's prompts, unclipped boxes and float32 scores."""
+    """P3's finder with a score floor."""
 
     def __init__(self, device=None):
         self.device = device or pick_device()
-        # P3 loads OWLv2 in float16 on CUDA, but the gate was fitted on float32 scores.
-        # So load it in float32 on the CPU, then move it to the device.
-        self.p3 = p3_finder.LeafFinder("cpu", prompts=FINDER_PROMPTS)
-        self.p3.dev = torch.device(self.device)
-        self.p3.mod = self.p3.mod.to(self.p3.dev)
+        self.p3 = p3_finder.LeafFinder(self.device)
 
     def __call__(self, image):
         """Best box [x0, y0, x1, y1] in pixels and its score, or (None, 0.0) when none passes."""
-        found = self.p3.detect([image], topK=1, clip=False)[0]
+        found = self.p3.detect([image], topK=1)[0]
         score = float(found["scores"][0])
         if score <= FINDER_MIN_SCORE:
             return None, 0.0

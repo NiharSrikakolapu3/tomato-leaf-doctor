@@ -1,12 +1,12 @@
 # P3: Leaf Finder
 
-I built the leaf finder around a frozen OWLv2 model  in `finder.py`. Given a photo, it returns the highest-scoring leaf bounding box along with its confidence score. When I ran it with this folder's prompts ("a tomato leaf", "a photo of a tomato leaf"), here is what I found:
+I built the leaf finder around a frozen OWLv2 model  in `finder.py`. Given a photo, it returns the highest-scoring leaf bounding box along with its confidence score. It uses the prompts "a photo of a leaf" and "a tomato leaf" in float32, and a photo whose top score is under the gate's retake cutoff (0.170, read from `P4/gate.json`) is sent to retake. The whole system runs the finder with these same settings. Here is what I found:
 
-* **Box overlap (113 dev photos with labeled leaves):** Across the labeled dev set, my top predicted box averages 0.51 IoU with the ground truth leaf and hits at least 0.5 IoU on 55% of the photos—ranging from 78% on bacterial spot down to 9% on yellow leaf curl (`outputs/overlap_summary.csv`).
-* **Non-leaf rejection:** The proposal called for about 30 non-leaf photos. Every one of the 30 random stock photos gets rejected, and 89 of the 95 photos in my expanded test set below are rejected as well. I set the retake threshold at `0.0551` so that at most 5% of development leaves get dropped. The scores are in `outputs/nonleaf_scores.csv`.
-* **Classifier input (110 single-label dev photos):** Passing the whole photo into P2's lab-and-garden classifier (seed 2, `P2/runs/change/seed2`) gives 0.53 macro-F1, whereas cropping to the finder's box drops it to 0.44 . Only that seed-2 network is on main, so if you want to compare all six runs, restore them into P2/runs first and then run evaluate.py.
+* **Box overlap (113 dev photos with labeled leaves):** Across the labeled dev set, my top predicted box averages 0.60 IoU with the ground truth leaf and hits at least 0.5 IoU on 64% of the photos, ranging from 85% on early blight down to 18% on yellow leaf curl (`outputs/overlap_summary.csv`).
+* **Non-leaf rejection:** The proposal called for about 30 non-leaf photos. 29 of the 30 random stock photos get rejected, and 87 of the 95 photos in my expanded test set below are rejected as well. The cutoff drops 6 of the 113 development photos (5.3%). The scores are in `outputs/nonleaf_scores.csv`.
+* **Classifier input (110 single-label dev photos):** With P2's lab-and-garden classifiers (`P2/runs/change`, 3 seeds), the whole photo and the finder's box give the same mean macro-F1, 0.52. With both of P2's classifiers averaged, the whole photo is slightly ahead, 0.38 against 0.37 (`outputs/role_comparison.csv`). The whole system uses both views (`final/README.md`). Only that seed-2 network is on main, so if you want to compare all six runs, restore them into P2/runs first and then run evaluate.py.
 
-I wired up pipeline.py as this folder's finder-to-classifier harness using the 0.0551 threshold, which test_handoffs.py tests against. The actual served pipeline lives in final/, running the same finder with the prompts and threshold fitted for the gate.
+I wired up pipeline.py as this folder's finder-to-classifier harness, which test_handoffs.py tests against. It uses the same retake cutoff as the whole system, which lives in final/.
 
 ## Running It
 
@@ -21,7 +21,7 @@ python nonleaf.py
 python test_handoffs.py
 ```
 
-evaluate.py and nonleaf.py use this folder's prompts, while final/ uses the prompts fitted for the gate.
+nonleaf.py also scores the 12 leaves of other plants (`outputs/otherleaf_scores.csv`).
 
 ## Extras Beyond the Proposal
 
@@ -30,9 +30,9 @@ evaluate.py and nonleaf.py use this folder's prompts, while final/ uses the prom
 * `get_hard_negatives.py` pulls garden-related negatives from Wikimedia Commons  into `nonleaf_photos/`, alongside leaves from other plants into `otherleaf_photos/`.
 * `get_unrelated.py` adds off-topic images (anime art, cartoons, screenshots, documents, everyday objects) into `nonleaf_photos/`.
 
-**What happened:** With the `0.0551` threshold, the finder rejects 89 of the 95 non-leaf images (30/30 stock scenes, 20/24 garden negatives, and 39/41 unrelated images). The false positives that slipped through were two bare-soil photos, two brick-wall photos, and two pizza photos. It also let through 8 of the 12 non-tomato leaves—since prompting with "a tomato leaf" still fires on general foliage, it cannot tell a tomato leaf apart from potato or pepper.
+**What happened:** At the 0.170 cutoff, the finder rejects 87 of the 95 non-leaf images (29/30 stock scenes, 18/24 garden negatives, and 40/41 unrelated images). The ones that slipped through were two bare-soil photos, two brick-wall photos, an empty flower pot, a wooden fence, one stock scene and a pizza photo. It also let through 10 of the 12 leaves of other plants. The finder looks for leaves in general, so it cannot tell a tomato leaf apart from basil, maple, potato or pepper.
 
-**Why I left the threshold alone:** I tried seeing if a stricter rule would fix this, but no better threshold existed. Several false positives scored higher than my lowest-scoring real tomato leaves, for example: one pizza image hit 0.37, so raising the cutoff high enough to block them would also throw away most real tomato leaves. And no score threshold can separate other plant leaves from tomato leaves anyway.Because of that, I did not tune the threshold on these extra photos. I kept it fitted to the development set and documented these results strictly as limitations.
+**Why I left the threshold alone:** I tried seeing if a stricter rule would fix this, but no better threshold existed. Several false positives scored higher than my lowest-scoring real tomato leaves, for example: one pizza image hit 0.37, so raising the cutoff high enough to block them would also throw away almost half of the real tomato leaves (50 of 113). And no score threshold can separate other plant leaves from tomato leaves anyway.Because of that, I did not tune the threshold on these extra photos. I kept it fitted to the development set and documented these results strictly as limitations.
 
 ## References
 

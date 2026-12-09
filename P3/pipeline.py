@@ -4,10 +4,10 @@ from pathlib import Path
 import numpy as np
 import torch
 from PIL import Image
-from finder import LeafFinder,boxToArray,open_rgb,photoToArray
+from finder import RETAKE_BELOW,LeafFinder,boxToArray,open_rgb,photoToArray
 from classifier import model as p2_model
 from classifier.config import CLASS_NAMES,RUNS_DIR
-CUTOFF=0.0551   
+CUTOFF=RETAKE_BELOW
 @dataclass
 class Result:
     name:str

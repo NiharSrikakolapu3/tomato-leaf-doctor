@@ -5,11 +5,11 @@ from PIL import Image, ImageDraw
 
 import argparse
 from pathlib import Path
-from finder import OUT_DIR, LeafFinder, boxToArray, cropWithMargin, open_rgb, photoToArray
+from finder import OUT_DIR, RETAKE_BELOW, LeafFinder, boxToArray, cropWithMargin, open_rgb, photoToArray
 from classifier import model as p2Model
 from classifier.config import CLASS_NAMES, RUNS_DIR
 
-DEFAULT_CUTOFF=0.0551   
+DEFAULT_CUTOFF=RETAKE_BELOW
 
 
 def getTop2(logits: np.ndarray) -> str:
