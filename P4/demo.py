@@ -1,9 +1,4 @@
-"""Gradio demo: upload a tomato leaf photo, see each stage, and get the triage decision.
-
-Usage:
-    python demo.py --runs P2_RUNS [--examples DIR] [--share]
-In Colab, --share prints a public link.
-"""
+"""Gradio demo: upload a tomato leaf photo, see each stage, and get the triage decision."""
 import argparse
 import sys
 from pathlib import Path

@@ -1,17 +1,5 @@
-"""Run P2's six classifier runs on P2's development photos and save the gate's inputs.
-
-For every scored development photo in P2's split (the ids in P2's logits_pd_dev_photo.npz),
-the finder picks its best leaf box once. Then each run (baseline and change, seeds 0 to 2)
-scores the whole photo and that box in float32. The whole-photo logits are checked against
-the ones P2 saved, so a preprocessing mismatch stops the export.
-
-Writes, in OUT:
-    {arm}_seed{n}.npz   photo, group, label, whole, finder_box, finder_score, classes
-    finder.json         the finder's box and score for each photo
-
-Usage:
-    python p2_logits.py --runs P2_RUNS --photos PHOTOS --out LOGITS
-"""
+"""Run P2's six classifier runs on P2's development photos and save the gate's inputs
+({arm}_seed{n}.npz and finder.json)."""
 import argparse
 import json
 import sys

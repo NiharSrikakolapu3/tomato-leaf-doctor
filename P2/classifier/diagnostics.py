@@ -10,7 +10,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .config import CLASS_NAMES, NUM_CLASSES
+from .config import CLASS_NAMES, FIG_DIR, NUM_CLASSES
 
 # plot colors
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
@@ -19,9 +19,9 @@ BLUE_RAMP = ["#fcfcfb", "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "
 
 EVALSETS = ("pv_dev", "pd_dev_crop", "pd_dev_photo")
 EVAL_TITLES = {
-    "pv_dev": "PlantVillage dev (lab photos)",
-    "pd_dev_crop": "PlantDoc dev, labeled crops",
-    "pd_dev_photo": "PlantDoc dev, whole photos",
+    "pv_dev": "PLANTVILLAGE",
+    "pd_dev_crop": "PLANTDOC CROPS",
+    "pd_dev_photo": "PLANTDOC PHOTOS",
 }
 
 ALL_LABELS = list(range(NUM_CLASSES))
@@ -75,7 +75,7 @@ def leakage_check(hashes: np.ndarray, split: np.ndarray, max_dist: int = 4) -> d
     }
 
 
-# BACKGROUND SHORTCUT (Noyan 2022)
+# BACKGROUND SHORTCUT (as in Noyan 2022)
 
 def background_pixels(images: np.ndarray, inset: int = 2) -> np.ndarray:
     """8 border pixels (4 corners + 4 edge midpoints) x RGB = 24 features"""
@@ -116,7 +116,6 @@ def background_shortcut(images: np.ndarray, labels: np.ndarray, split: np.ndarra
 # RESULTS
 
 def summarize_runs(runs: dict[int, dict], evalset: str = "pd_dev_photo") -> pd.DataFrame:
-    """one arm: per-seed acc / macro-F1 / loss on one eval set, plus mean and std"""
     rows = []
     for seed, run in runs.items():
         metrics = run["metrics"]["final"][evalset]
@@ -137,7 +136,6 @@ def summarize_runs(runs: dict[int, dict], evalset: str = "pd_dev_photo") -> pd.D
 
 
 def summarize_arms(runs_by_arm: dict[str, dict[int, dict]], evalsets=EVALSETS) -> pd.DataFrame:
-    """mean ± std over seeds; rows = arm, columns = (eval set, metric)"""
     out = {}
     for arm, runs in runs_by_arm.items():
         row = {}
@@ -254,13 +252,20 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
+def save_fig(fig, name: str, dpi: int = 130):
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    path = FIG_DIR / f"{name.replace('_', '-')}.png"
+    fig.savefig(path, dpi=dpi, facecolor=fig.get_facecolor())
+    return path
+
+
 def plot_curves(runs_by_arm: dict[str, dict[int, dict]], head_steps: int, evalsets=EVALSETS, smooth: int = 25):
     """train loss + dev macro-F1 per eval set; color = arm, line style = seed"""
     import matplotlib.pyplot as plt
 
     line_styles = ["-", "--", ":", "-."]
-    panels = [(f"train loss (rolling mean, {smooth} steps)", None)]
-    panels += [(f"macro-F1: {EVAL_TITLES.get(evalset, evalset)}", f"{evalset}_macro_f1") for evalset in evalsets]
+    panels = [("TRAIN LOSS", None)]
+    panels += [(f"F1: {EVAL_TITLES.get(evalset, evalset)}", f"{evalset}_macro_f1") for evalset in evalsets]
 
     fig, axes = plt.subplots(1, len(panels), figsize=(5 * len(panels), 4.2), facecolor=SURFACE)
     for ax, (title, column) in zip(axes, panels):
@@ -277,7 +282,7 @@ def plot_curves(runs_by_arm: dict[str, dict[int, dict]], head_steps: int, evalse
 
         ax.axvline(head_steps, color=INK_2, lw=1, ls="--")
         ax.text(head_steps, 1.0, " unfreeze backbone", transform=ax.get_xaxis_transform(), color=INK_2, fontsize=8, va="top")
-        ax.set_title(title, color=INK, fontsize=11, loc="left")
+        ax.set_title(title.upper(), color=INK, fontsize=11, loc="left")
         ax.set_xlabel("step", color=INK_2, fontsize=9)
 
     axes[0].legend(frameon=False, fontsize=8, labelcolor=INK)
@@ -285,7 +290,7 @@ def plot_curves(runs_by_arm: dict[str, dict[int, dict]], head_steps: int, evalse
     return fig
 
 
-def plot_confusion(labels: np.ndarray, logits_or_preds: np.ndarray, title: str = "dev confusion (row-normalized)"):
+def plot_confusion(labels: np.ndarray, logits_or_preds: np.ndarray, title: str = "CONFUSION MATRIX"):
     import matplotlib.pyplot as plt
     from matplotlib.colors import LinearSegmentedColormap
 
@@ -293,19 +298,57 @@ def plot_confusion(labels: np.ndarray, logits_or_preds: np.ndarray, title: str =
     cm = confusion_matrix(labels, pred, labels=ALL_LABELS)
     norm = cm / cm.sum(axis=1, keepdims=True).clip(min=1)
 
-    fig, ax = plt.subplots(figsize=(7.5, 6.5), facecolor=SURFACE)
-    image = ax.imshow(norm, cmap=LinearSegmentedColormap.from_list("blue_ramp", BLUE_RAMP), vmin=0, vmax=1)
+    fig, axis = plt.subplots(figsize=(7.5, 6.5), facecolor=SURFACE)
+    image = axis.imshow(norm, cmap=LinearSegmentedColormap.from_list("blue_ramp", BLUE_RAMP), vmin=0, vmax=1)
     for i in range(NUM_CLASSES):
         for j in range(NUM_CLASSES):
             if cm[i, j]:
-                ax.text(j, i, f"{norm[i, j]:.2f}\n({cm[i, j]})", ha="center", va="center", fontsize=7,
+                axis.text(j, i, f"{norm[i, j]:.2f}\n({cm[i, j]})", ha="center", va="center", fontsize=7,
                         color="white" if norm[i, j] > 0.55 else INK)
 
-    ax.set_xticks(range(NUM_CLASSES), CLASS_NAMES, rotation=40, ha="right", fontsize=8, color=INK_2)
-    ax.set_yticks(range(NUM_CLASSES), CLASS_NAMES, fontsize=8, color=INK_2)
-    ax.set_xlabel("predicted", color=INK_2)
-    ax.set_ylabel("true", color=INK_2)
-    ax.set_title(title, color=INK, fontsize=11, loc="left")
-    fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04)
+    axis.set_xticks(range(NUM_CLASSES), CLASS_NAMES, rotation=40, ha="right", fontsize=8, color=INK_2)
+    axis.set_yticks(range(NUM_CLASSES), CLASS_NAMES, fontsize=8, color=INK_2)
+    axis.set_xlabel("predicted", color=INK_2)
+    axis.set_ylabel("true", color=INK_2)
+    axis.set_title(title.upper(), color=INK, fontsize=11, loc="left")
+    fig.colorbar(image, ax=axis, fraction=0.046, pad=0.04)
     fig.tight_layout()
     return fig, cm
+
+
+def plot_samples(images: np.ndarray, labels: np.ndarray, title: str, index: np.ndarray, seed: int = 0):
+    import matplotlib.pyplot as plt
+
+    rng = np.random.default_rng(seed)
+    fig, axes = plt.subplots(2, NUM_CLASSES, figsize=(14.8, 4.06), facecolor=SURFACE, gridspec_kw=dict(hspace=0, wspace=0.08))
+    for c in range(NUM_CLASSES):
+        picks = rng.choice(np.flatnonzero(labels[index] == c), 2, replace=False)
+        for row, position in enumerate(picks):
+            axes[row, c].imshow(np.asarray(images[index[position]]))
+            axes[row, c].axis("off")
+        axes[0, c].set_title(CLASS_NAMES[c], fontsize=9, color=INK)
+
+    fig.suptitle(title.upper(), x=0.01, ha="left", fontsize=12, color=INK)
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.87, bottom=0.04)
+    return fig
+
+
+def make_figures(runs_by_arm: dict[str, dict[int, dict]], data: dict, head_steps: int) -> None:
+    import matplotlib.pyplot as plt
+
+    def done(fig, name):
+        print(save_fig(fig, name))
+        plt.close(fig)
+
+    done(plot_curves(runs_by_arm, head_steps), "loss_curves")
+
+    # confusions pooled over seeds
+    for arm, runs in runs_by_arm.items():
+        for evalset in EVALSETS:
+            labels = np.concatenate([run["labels"][evalset] for run in runs.values()])
+            logits = np.concatenate([run["logits"][evalset] for run in runs.values()])
+            done(plot_confusion(labels, logits, f"{arm} - {EVAL_TITLES[evalset]}")[0], f"confusion_{arm}_{evalset}")
+
+    for pool, name, title in (("pv", "samples", "PlantVillage samples"), ("pd", "samples_plantdoc", "PlantDoc samples")):
+        subset = data["train"][pool]
+        done(plot_samples(subset.images, subset.labels, title, subset.index), name)

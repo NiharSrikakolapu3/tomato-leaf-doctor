@@ -1,16 +1,5 @@
-"""Triage gate: calibrate the classifier's 8 logits, then retake, advise, ask or refer.
-
-The logits are the classifier's log-probabilities averaged over its models and views
-(average_views). A photo whose finder score is below the cutoff gets a retake request. Otherwise,
-with calibrated probabilities p1 >= p2 >= ...:
-    advise  if p1 >= advise_at                 (care steps for the top class)
-    ask     if p1 + p2 >= ask_at               (one A-or-B question between the top two)
-    refer   otherwise                          (UW Plant Disease Diagnostics Clinic)
-
-Outcomes, as in the proposal: right advice, wrong advice (the advised class is wrong,
-or a question leaves out the true class), question (the true class is one of the two),
-referral and retake. They sum to 100% of photos.
-"""
+"""Triage gate: calibrate the classifier's averaged log-probabilities, then retake, advise, ask or
+refer. Outcomes are right advice, wrong advice, question, referral and retake."""
 import hashlib
 from dataclasses import asdict, dataclass
 
@@ -39,11 +28,7 @@ def log_softmax(logits):
 
 
 def average_views(views):
-    """Average log-probabilities over every model and view, used as the gate's logits.
-
-    The served classifier is an arm's three seeds, each run on the finder's box and on the
-    whole photo. P4/README.md has the comparison with a single model on the box.
-    """
+    """Average log-probabilities over every model and view, used as the gate's logits."""
     return np.mean([log_softmax(v) for v in views], axis=0)
 
 
@@ -167,13 +152,8 @@ def midpoints(values):
 
 def choose_thresholds(probs, labels, kept, ask_allowed=True, wrong_limit=WRONG_LIMIT,
                       question_limit=QUESTION_LIMIT):
-    """Thresholds with the most right advice while wrong advice and questions stay under their limits.
-
-    The limits are the risk test's: under 5% wrong advice and under 25% of photos asked a
-    question (every question counts, with or without the true class). Shares count every
-    photo, including retakes (`kept` is False for those). Ties go to more questions that
-    hold the true class, then to higher thresholds.
-    """
+    """Thresholds with the most right advice at under 5% wrong advice and under 25% questions. Ties
+    go to more questions holding the true class, then to higher thresholds."""
     n_all = len(labels)
     probs = probs[kept]
     labels = np.asarray(labels)[kept]

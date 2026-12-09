@@ -1,9 +1,5 @@
-"""Fetch the fact sheets and cut them into numbered sentences for retrieval.
-
-The sheets are copyrighted, so only their URLs and section rules live in the
-repository. The text is cached locally (default P4/.cache/passages.json, git-ignored)
-and each passage is fingerprinted, so a later run can tell when a page changed.
-"""
+"""Fetch the fact sheets and cut them into numbered sentences. The copyrighted text is cached
+locally (P4/.cache, git-ignored)."""
 import hashlib
 import html
 import json
@@ -77,13 +73,8 @@ def starts_with(text, phrase):
 
 
 def section_blocks(blocks, start, stop, labels=()):
-    """Blocks after the heading that starts with `start`, up to the next `stop` heading.
-
-    A lead-in is joined to what it introduces: a heading that starts with one of `labels`
-    ("Disease management for homeowners") to the first block under it, and a list to the
-    sentence before it that ends with ":". Labels then never stand alone as a step, and the
-    sentence keeps who it is for.
-    """
+    """Blocks after the heading that starts with `start`, up to the next `stop` heading. Lead-in
+    headings and lists are joined to what they introduce."""
     begin = None
     for index, (tag, text) in enumerate(blocks):
         if tag in HEADING_TAGS and starts_with(text, start):
