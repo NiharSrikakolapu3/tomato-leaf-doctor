@@ -21,7 +21,7 @@ Earlier P4 versions were tuned on the pilot's development photos. 22 of them are
 
 ## Gate
 
-The gate averages the log-probabilities of the three change-arm seeds, each run on the finder's box and on the whole photo. It fits a temperature on development photos, sets the finder cutoff so under 5% of photos get a retake request, and picks the thresholds with the most right advice at under 5% wrong advice and under 25% questions. "Held out" fits the gate on 3 of 4 folds of photos and scores the fourth. The folds split single photos, and 3 near-duplicate pairs among the 110 photos (by P2's image hash) fall in different folds, which may flatter the held-out numbers slightly.
+The gate averages the log-probabilities of the three change-arm seeds, each run on the finder's box and on the whole photo. It fits a temperature on development photos, sets the finder cutoff so under 5% of photos get a retake request, and picks the thresholds with the most right advice at under 5% wrong advice and under 25% questions. The proposal's top-two rule keeps questions only if the change arm's top two classes hold the true class on at least 70% of development photos (they do on 79%). "Held out" fits the gate on 3 of 4 folds of photos and scores the fourth. The folds split single photos, and 3 near-duplicate pairs among the 110 photos (by P2's image hash) fall in different folds, which may flatter the held-out numbers slightly.
 
 | Classes | Arm | Fit | Retake | Right advice | Wrong advice | Question | Referral |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ The risk test (referral under 50%, questions under 25%, wrong advice under 5%) f
 
 Two page layouts are joined when the sheets are cut into sentences: a list that follows a lead-in ending with ":" (the mosaic sheet's tool-cleaning recipe), and a section label such as "Disease management for homeowners", which goes in front of the first sentence under it. The yellow leaf curl sheet (NC State) is written for commercial growers, so its card includes an insecticide step labeled for conventional growers.
 
-The step-to-source check passes a sentence only if every content word and number is in its cited sentence, it has as many negations as that sentence, and it keeps wording such as "where allowed by local ordinance". On altered copies of all 143 care sentences (`validate_source_check.py`), it passes all 162 faithful versions and flags every removed or added negation, changed number and appended instruction, plus 16 of 21 swapped products or disposal actions.
+The step-to-source check passes a sentence only if every content word and number is in its cited sentence, it has as many negations as that sentence, and it keeps wording such as "where allowed by local ordinance". On altered copies of all 143 care sentences (`validate_source_check.py`), it passes all 162 faithful versions and flags every removed or added negation, changed number and appended instruction, plus 16 of 21 swapped products or disposal actions. One known blind spot: swapping two words that are both in the sentence ("bury or hot compost" becoming "compost or hot compost") keeps the same words and passes.
 
 ## The gardener's questions
 
@@ -51,7 +51,7 @@ After the care card, the gardener can type a question such as "Can I compost the
 
 **Training data.** `qa/sheets.py` collects 100 other UW plant disease fact sheets with the same layout (2,136 sentences). The 8 sheets the app uses and their tomato relatives are left out, so the tomato test is unseen. A larger model, Qwen2.5-14B-Instruct, wrote 12 questions per sheet (8 the sheet answers, 4 it does not) and answered them with the app's prompt. Only answers that pass the app's own rules were kept: 752 of 800 answers whose every sentence passes the check, and 288 of 400 `NOT IN SHEET` replies. That gives 974 training and 66 validation examples. A hash of each sheet's name holds out about one sheet in ten for validation, which here picked 6 of the 100.
 
-**Training.** LoRA trains small matrices beside every linear layer of the 1.5B model, 9.2 million numbers in all (0.6% of the model), for 2 epochs. It took 8 minutes on an RTX 5070 Ti. Validation loss was 0.073 after the first epoch and 0.062 after the second.
+**Training.** LoRA trains small matrices beside every linear layer of the 1.5B model, 9.2 million numbers in all (0.6% of the model), for 2 epochs. The loss counts only the answer tokens, not the sheet and question. It took 8 minutes on an RTX 5070 Ti. Validation loss was 0.073 after the first epoch and 0.062 after the second.
 
 **Test.** 48 tomato questions, 6 per class: 4 the sheet answers, with the answering sentences marked, and 2 it does not. They were written before any model answered them. An answer is right if every sentence passes the check and it cites a marked sentence, or, for the 2 the sheet does not answer, if it says `NOT IN SHEET`. Decoding is greedy, one question at a time, so an answer never depends on the other questions in a batch.
 
