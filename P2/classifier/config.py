@@ -17,7 +17,7 @@ PLANTDOC_DIR = DATA_DIR / "plantdoc"                # tomato photos + label CSVs
 SPLIT_PLANTVILLAGE_CSV = P2_DIR / "splits" / "pv-split.csv"
 SPLIT_PLANTDOC_CSV = P2_DIR / "splits" / "pd-split.csv"
 
-RUNS_DIR = P2_DIR / "runs"                     # checkpoints, logits, histories (git-ignored)
+RUNS_DIR = P2_DIR / "runs"                     # checkpoints, logits, histories (main tracks only change/seed2)
 FIG_DIR = P2_DIR / "figures"
 
 PLANTVILLAGE_URL = "https://github.com/spMohanty/PlantVillage-Dataset.git"
