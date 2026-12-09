@@ -3,14 +3,14 @@
 I built the leaf finder around a frozen OWLv2 model  in `finder.py`. Given a photo, it returns the highest-scoring leaf bounding box along with its confidence score. When I ran it with this folder's prompts ("a tomato leaf", "a photo of a tomato leaf"), here is what I found:
 
 * **Box overlap (113 dev photos with labeled leaves):** Across the labeled dev set, my top predicted box averages 0.51 IoU with the ground truth leaf and hits at least 0.5 IoU on 55% of the photos—ranging from 78% on bacterial spot down to 9% on yellow leaf curl (`outputs/overlap_summary.csv`).
-* **Non-leaf rejection:** The proposal called for about 30 non-leaf photos. Every one of the 30 random stock photos gets rejected, and 89 of the 95 photos in my expanded test set below are rejected as well. I set the retake threshold at `0.0551` so that at most 5% of development leaves get dropped. you can find these results here : outputs/nonleaf_scores.csv`
+* **Non-leaf rejection:** The proposal called for about 30 non-leaf photos. Every one of the 30 random stock photos gets rejected, and 89 of the 95 photos in my expanded test set below are rejected as well. I set the retake threshold at `0.0551` so that at most 5% of development leaves get dropped. The scores are in `outputs/nonleaf_scores.csv`.
 * **Classifier input (110 single-label dev photos):** Passing the whole photo into P2's lab-and-garden classifier (seed 2, `P2/runs/change/seed2`) gives 0.53 macro-F1, whereas cropping to the finder's box drops it to 0.44 . Only that seed-2 network is on main, so if you want to compare all six runs, restore them into P2/runs first and then run evaluate.py.
 
 I wired up pipeline.py as this folder's finder-to-classifier harness using the 0.0551 threshold, which test_handoffs.py tests against. The actual served pipeline lives in final/, running the same finder with the prompts and threshold fitted for the gate.
 
 ## Running It
 
-First, install the root requirements.txt and put PlantDoc's tomato images in `data/plantdoc` (see `P2/README.md`). The scripts that call P2's classifier look for `P2/runs/change/seed2/model.pt` on `main`. From `P3/`, you can run the scripts below in order to test a single image, measure overlap and whole-photo vs. cropped performance, download the non-leaf set, score those negatives, and verify the handoffs:
+First, install the root requirements.txt and put PlantDoc's tomato images in `data/plantdoc` (the root README's Setup downloads them). The scripts that call P2's classifier look for `P2/runs/change/seed2/model.pt` on `main`. From `P3/`, you can run the scripts below in order to test a single image, measure overlap and whole-photo vs. cropped performance, download the non-leaf set, score those negatives, and verify the handoffs:
 
 ```bash
 python try_finder.py PHOTO [PHOTO ...]

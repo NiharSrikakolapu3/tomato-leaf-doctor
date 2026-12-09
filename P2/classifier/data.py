@@ -10,7 +10,7 @@ import pandas as pd
 from PIL import Image
 from sklearn.model_selection import StratifiedGroupKFold
 
-from .config import CACHE_DIR, CLASSES, PLANTVILLAGE_DIR, PLANTVILLAGE_URL, SPLIT_PLANTVILLAGE_CSV, STORE_SIZE
+from .config import CACHE_DIR, CLASSES, PLANTVILLAGE_COMMIT, PLANTVILLAGE_DIR, PLANTVILLAGE_URL, SPLIT_PLANTVILLAGE_CSV, STORE_SIZE
 
 PV_COLOR_DIR = PLANTVILLAGE_DIR / "raw" / "color"   # the 8 tomato class folders
 IMG_EXTS = {".jpg", ".jpeg", ".png"}
@@ -30,6 +30,9 @@ def download(dest: Path = PLANTVILLAGE_DIR) -> Path:
             ["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", PLANTVILLAGE_URL, str(dest)],
             check=True,
         )
+        git = ["git", "-C", str(dest)]
+        subprocess.run([*git, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", PLANTVILLAGE_COMMIT], check=True)
+        subprocess.run([*git, "-c", "advice.detachedHead=false", "checkout", "-q", PLANTVILLAGE_COMMIT], check=True)
 
     patterns = [f"raw/color/{folder}/" for _, folder in CLASSES]
     subprocess.run(["git", "-C", str(dest), "sparse-checkout", "set", "--no-cone", *patterns], check=True)

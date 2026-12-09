@@ -74,10 +74,18 @@ def compare_inputs(seeds, runs, ask_allowed, groups):
     """The lab-and-garden classifier through the same gate on each input, means over seeds."""
     def one_view(view):
         return [dict(runs[SERVED], logits=seeds[("change", s)][view]) for s in SEEDS]
+
+    def three_seeds(view):
+        # the three networks averaged on one view, to compare views at the served ensemble size
+        logits = average_views([seeds[("change", s)][view] for s in SEEDS])
+        return [dict(runs[SERVED], logits=logits)]
+
     options = {
         "finder box, one seed": one_view("finder_box"),
         "whole photo, one seed": one_view("whole"),
         "both views, one seed": [runs[f"change_seed{s}"] for s in SEEDS],
+        "finder box, three seeds": three_seeds("finder_box"),
+        "whole photo, three seeds": three_seeds("whole"),
         "both views, three seeds (served)": [runs[SERVED]],
     }
     compared = {}

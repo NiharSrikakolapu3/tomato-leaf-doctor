@@ -48,14 +48,14 @@ Answerer on 48 questions about the app's 8 tomato sheets (32 the sheet answers, 
 | 14B teacher | 41 |
 | 1.5B with the adapter, as the app runs it (served) | 39 |
 
-The first four rows run in vLLM (`qa/evaluate.py`), and every answer is in `results/qa_eval.json`. The app runs the model with Hugging Face Transformers, so it also works on a laptop, and there the same adapter answers 39 (`results/qa_eval_app.json`, made by the notebook's answerer test). Two answers change: one cites a symptom sentence instead of the answering one, and one replies NOT IN SHEET although the sheet answers it.
+The first four rows run in vLLM (`qa/evaluate.py`), and every answer is in `results/qa_eval.json`. The app runs the model with Hugging Face Transformers, so it also works on a laptop, and there the same adapter answers 39 (`results/qa_eval_app.json`, made by the notebook's answerer test). Two answers change: one cites a symptom sentence instead of the answering one, and one replies NOT IN SHEET although the sheet answers it. The two runs also use different environments: `qa/requirements-gpu.txt` for vLLM (transformers 5.22.2) and the root `requirements.txt` for the app (transformers 5.18.0).
 
 ## Running it
 
 Do the setup in the root README first. Training the answerer and running the teacher need `qa/requirements-gpu.txt` on a GPU. From `P4/`:
 
 ```bash
-python fit_gate.py --logits dev_logits     # gate.json and results/gate_fit.json from the saved inputs, 3 seconds
+python fit_gate.py --logits dev_logits     # gate.json and results/gate_fit.json from the saved inputs, 3 seconds (fetches the 8 fact sheets for the merge's care-word overlap)
 python fit_gate.py --runs ../WORK/P2/runs --photos ../data/plantdoc --logits LOGITS   # or: build the inputs into LOGITS first, then fit
 python passages.py                          # the 8 fact sheets, into .cache/
 python build_advice.py                      # results/advice_table.json and review_sheet_blank.md

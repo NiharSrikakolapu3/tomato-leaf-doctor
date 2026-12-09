@@ -20,8 +20,11 @@ SPLIT_PLANTDOC_CSV = P2_DIR / "splits" / "pd-split.csv"
 RUNS_DIR = P2_DIR / "runs"                     # checkpoints, logits, histories (main tracks only change/seed2)
 FIG_DIR = P2_DIR / "figures"
 
+# Both datasets are pinned to the upstream commits the saved splits were made from.
 PLANTVILLAGE_URL = "https://github.com/spMohanty/PlantVillage-Dataset.git"
-PLANTDOC_URL = "https://raw.githubusercontent.com/pratikkayal/PlantDoc-Object-Detection-Dataset/master"
+PLANTVILLAGE_COMMIT = "7f7ecc7e1eaca78107e3affe7cb5abd9427e139a"
+PLANTDOC_COMMIT = "4730a233a555b30ee98e0879c63ad25d82407455"
+PLANTDOC_URL = f"https://raw.githubusercontent.com/pratikkayal/PlantDoc-Object-Detection-Dataset/{PLANTDOC_COMMIT}"
 
 
 
