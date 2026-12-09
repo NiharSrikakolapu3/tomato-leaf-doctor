@@ -46,7 +46,7 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 STORE_SIZE = 256   # scale to 256x256
 CROP_SIZE = 224    # then crop to 224x224
 
-ARMS = ("baseline", "change")
+ARMS = ("baseline", "change")   # "change" is the lab-and-garden classifier (lab photos plus garden-photo crops)
 SEEDS = (0, 1, 2)
 
 @dataclass
