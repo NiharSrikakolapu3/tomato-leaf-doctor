@@ -2,15 +2,16 @@
 keeping every stage's output for the trace."""
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
+import numpy as np
 import torch
 from PIL import Image
 
 from answerer import QAWriter, checked_answer, class_context, qa_messages
 from gate import Gate, average_views
-from labels import CLASSES, DISPLAY
-from p2_classifier import NAME, SEEDS, crop_box, load_model, logits
+from labels import CLASSES, DISPLAY, P2_TO_P4
 from passages import load_passages
 
 HERE = Path(__file__).parent
@@ -23,6 +24,16 @@ FINDER_MIN_SCORE = 0.10
 _spec = importlib.util.spec_from_file_location("p3_finder", Path(__file__).resolve().parents[1] / "P3" / "finder.py")
 p3_finder = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(p3_finder)
+
+# Stage 2 is P2's classifier, used as trained.
+P2_DIR = HERE.parent / "P2"
+if str(P2_DIR) not in sys.path:
+    sys.path.append(str(P2_DIR))
+from classifier.config import ARMS, CLASS_NAMES, SEEDS  # noqa: E402,F401
+from classifier.model import load, predict_logits  # noqa: E402
+from classifier.plantdoc import local_path  # noqa: E402
+
+assert [P2_TO_P4[name] for name in CLASS_NAMES] == CLASSES, "P2 and P4 class order differ"
 
 
 def pick_device():
@@ -64,6 +75,22 @@ def group_name(gate, index):
     return " or ".join(DISPLAY[CLASSES[c]] for c in members)
 
 
+def load_model(runs, arm, seed, device):
+    return load(Path(runs) / arm / f"seed{seed}" / "model.pt", device)
+
+
+def logits(model, images, device):
+    """P2's raw logits, shape (len(images), 8), for PIL RGB images."""
+    pixels = np.stack([p3_finder.photoToArray(image) for image in images])
+    return predict_logits(model, pixels, batch_size=32, device=device)
+
+
+def photo_file(root, key):
+    """Where P2's download puts a PlantDoc photo, from its key "TRAIN/<file name>"."""
+    official, filename = key.split("/", 1)
+    return local_path(Path(root), official, filename)
+
+
 def run_members(run):
     """The P2 runs behind a gate run: one seed ("change_seed0") or all three ("change_ensemble")."""
     arm, which = run.split("_", 1)
@@ -74,7 +101,7 @@ def run_members(run):
 class LeafDoctor:
     def __init__(self, runs, run="change_ensemble", device=None, finder=None):
         """`runs` is P2's runs folder ({arm}/seed{n}/model.pt). `finder` maps a PIL image to (box,
-        score) and defaults to P4's OWLv2 finder."""
+        score) and defaults to P3's finder with the gate's settings."""
         self.device = device or pick_device()
         settings = json.loads((HERE / "gate.json").read_text())
         self.views = settings["views"]
@@ -93,7 +120,7 @@ class LeafDoctor:
         """Run all four stages on an RGB PIL image and return the trace."""
         image = image.convert("RGB")
         box, score = self.find_leaf(image)
-        crop = crop_box(image, box) if box is not None else image
+        crop = p3_finder.cropWithMargin(image, box) if box is not None else image
         log_probs = self.classify([crop if view == "finder_box" else image for view in self.views])
 
         routes, first, second, probs = self.gate.route(log_probs, [score])
@@ -101,7 +128,7 @@ class LeafDoctor:
         top = [int(first[0]), int(second[0])]
         trace = {
             "stage1_finder": {"box": box, "score": score, "retake_below": round(self.gate.retake_below, 4)},
-            "stage2_classifier": {"network": NAME, "models": len(self.models),
+            "stage2_classifier": {"network": "EfficientNet-B0 (P2)", "models": len(self.models),
                                   "views": self.views if box is not None else ["whole", "whole"],
                                   "log_probabilities": [round(float(v), 3) for v in log_probs[0]]},
             "stage3_gate": {

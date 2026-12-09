@@ -5,7 +5,7 @@
 | Stage | Code | Neural | Trained by us | Output handed on |
 | --- | --- | --- | --- | --- |
 | 1 Leaf finder | `P3/finder.py` | Yes, OWLv2 | No, frozen | Best leaf box and its score |
-| 2 Classifier | `P2/classifier`, loaded by `P4/p2_classifier.py` | Yes, EfficientNet-B0 | Yes (P2) | 8 class log-probabilities, averaged over 3 trained copies x (box, whole photo) |
+| 2 Classifier | `P2/classifier`, loaded by `P4/pipeline.py` | Yes, EfficientNet-B0 | Yes (P2) | 8 class log-probabilities, averaged over 3 trained copies x (box, whole photo) |
 | 3 Triage gate | `P4/gate.py`, settings in `P4/gate.json` | No | Fitted on development photos | Retake, advise, ask or refer, and the top two classes |
 | 4 Advice | `P4/results/advice_table.json` | Text written offline by stage 5's model | Not a model | Care card or leaf-sign question, every sentence checked against the fact sheet |
 | 5 Answerer | `P4/answerer.py`, adapter in `P4/qa/writer_lora` | Yes, Qwen2.5-1.5B-Instruct with LoRA | Yes (P4) | Cited answer from the diagnosed disease's fact sheet, or the clinic's contact |

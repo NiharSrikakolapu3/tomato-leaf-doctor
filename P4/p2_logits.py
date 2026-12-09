@@ -9,8 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 from labels import CLASSES
-from p2_classifier import ARMS, SEEDS, crop_box, load_model, logits, photo_file
-from pipeline import Finder, open_photo, pick_device
+from pipeline import ARMS, SEEDS, Finder, load_model, logits, open_photo, p3_finder, photo_file, pick_device
 
 # P2 scored in bfloat16 on CUDA and this export runs in float32, so the logits differ a
 # little (median 0.11 to 0.17 on P2's runs), and the top class can flip where P2's two best
@@ -45,7 +44,7 @@ def main():
     keys = [str(k) for k in reference["ids"]]
     boxes = find_boxes(keys, args.photos, args.out)
     images = [open_photo(photo_file(args.photos, key)) for key in keys]
-    crops = [crop_box(image, boxes[key]["box"]) if boxes[key]["box"] else image
+    crops = [p3_finder.cropWithMargin(image, boxes[key]["box"]) if boxes[key]["box"] else image
              for image, key in zip(images, keys)]
     scores = np.array([boxes[key]["score"] for key in keys], dtype=np.float32)
 

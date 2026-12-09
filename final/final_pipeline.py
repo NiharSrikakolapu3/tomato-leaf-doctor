@@ -20,10 +20,10 @@ for folder in (ROOT / "P4", ROOT / "P2"):
 # P4 modules (P3's finder is loaded by path below)
 from fit_gate import RISK_LIMITS, macro_f1  # noqa: E402
 from gate import OUTCOMES, Gate, average_views, evaluate, merge_labels, shares  # noqa: E402
-from labels import CLASSES  # noqa: E402
-from p2_classifier import ARMS, P2_TO_P4, SEEDS, crop_box, load_model, logits, photo_file  # noqa: E402
+from labels import CLASSES, P2_TO_P4  # noqa: E402
 from p2_logits import find_boxes  # noqa: E402
-from pipeline import FINDER_MIN_SCORE, FINDER_PROMPTS, LeafDoctor, open_photo, pick_device, top_classes  # noqa: E402
+from pipeline import (ARMS, FINDER_MIN_SCORE, FINDER_PROMPTS, SEEDS, LeafDoctor, load_model, logits,  # noqa: E402
+                      open_photo, p3_finder, photo_file, pick_device, top_classes)
 
 SPLIT = ROOT / "P2" / "splits" / "pd-split.csv"
 EARLIER_DEV = FINAL / "earlier_dev_photos.txt"   # final photos that earlier P4 versions were tuned on
@@ -122,7 +122,7 @@ def export_logits(keys: list[str], labels: np.ndarray, runs: Path, photos: Path,
     device = pick_device()
     boxes = find_boxes(keys, photos, out)
     images = [open_photo(photo_file(photos, key)) for key in keys]
-    crops = [crop_box(image, boxes[key]["box"]) if boxes[key]["box"] else image
+    crops = [p3_finder.cropWithMargin(image, boxes[key]["box"]) if boxes[key]["box"] else image
              for image, key in zip(images, keys)]
     scores = np.array([boxes[key]["score"] for key in keys], dtype=np.float32)
     for arm in ARMS:

@@ -11,8 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from fit_gate import load_seeds, served_runs
 from gate import merge_labels
 from labels import CLASSES
-from p2_classifier import photo_file
-from pipeline import HERE, LeafDoctor, open_photo
+from pipeline import HERE, LeafDoctor, open_photo, photo_file
 
 
 def main():

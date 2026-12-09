@@ -12,6 +12,18 @@ CLASSES = [
     "healthy",
 ]
 
+# P2's spelling of the same 8 classes.
+P2_TO_P4 = {
+    "bacterial-spot": "bacterial_spot",
+    "early-blight": "early_blight",
+    "late-blight": "late_blight",
+    "leaf-mold": "leaf_mold",
+    "septoria": "septoria_leaf_spot",
+    "mosaic-virus": "mosaic_virus",
+    "yellow-leaf-curl": "yellow_leaf_curl_virus",
+    "healthy": "healthy",
+}
+
 DISPLAY = {
     "bacterial_spot": "bacterial spot",
     "early_blight": "early blight",
