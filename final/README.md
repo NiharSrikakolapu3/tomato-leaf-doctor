@@ -7,7 +7,7 @@
 | 1 Leaf finder | `P3/finder.py` | Yes, OWLv2 | No, frozen | Best leaf box and its score |
 | 2 Classifier | `P2/classifier`, loaded by `P4/pipeline.py` | Yes, EfficientNet-B0 | Yes (P2) | 8 class log-probabilities, averaged over 3 trained networks and 2 views (box, whole photo) |
 | 3 Triage gate | `P4/gate.py`, settings in `P4/gate.json` | No | Fitted on development photos | Retake, advise, ask or refer, and the top two classes |
-| 4 Advice | `P4/results/advice_table.json` | Text written offline by stage 5's model | Not a model | Care card or A-or-B question, every sentence checked against the fact sheet |
+| 4 Care cards | `P4/results/advice_table.json` | Text written offline by stage 5's model | Not a model | Care card or A-or-B question, every sentence checked against the fact sheet |
 | 5 Answerer | `P4/answerer.py`, adapter in `P4/qa/writer_lora` | Yes, Qwen2.5-1.5B-Instruct with LoRA | Yes (P4) | Cited answer from the diagnosed disease's fact sheet, or the clinic's contact |
 
 The gate's retake cutoff was fitted on finder scores from two prompts, "a photo of a leaf" and "a tomato leaf", and the final run used them. P3's finder therefore runs here with those prompts, the same 0.10 score floor and float32 on every device (P3 loads it in float16 on CUDA, which lowers scores by up to 0.003). With P3's own prompts its scores are lower, and 52 of the 110 development photos were asked for a retake instead of 5.
