@@ -1,40 +1,44 @@
-# P3
+# P3: Leaf Finder
 
-The leaf finder: OWLv2 (`google/owlv2-base-patch16-ensemble`), frozen, returns the best leaf box in a photo and its score (`finder.py`). With this folder's prompts ("a tomato leaf", "a photo of a tomato leaf"):
+The leaf finder runs a frozen OWLv2 model (`google/owlv2-base-patch16-ensemble`) via `finder.py` to return the highest-scoring leaf bounding box and confidence score for a photo. Using this folder's prompts ("a tomato leaf", "a photo of a tomato leaf"):
 
-- **Box overlap**, on the 113 development photos with labeled leaves: the top box has a mean IoU of 0.51 with the labeled leaf and overlaps it (IoU at least 0.5) on 55% of photos, from 78% for bacterial spot to 9% for yellow leaf curl (`outputs/overlap_summary.csv`).
-- **Non-leaf photos**: 89 of 95 score under the retake cutoff of 0.0551, the score that drops at most 5% of development leaves (`outputs/nonleaf_scores.csv`). `nonleaf_photos/` holds them and `otherleaf_photos/` holds other plants' leaves.
-- **Classifier input**, P2's change/seed2 run on the 110 single-label development photos: macro-F1 0.53 on the whole photo against 0.44 on the finder's box (`outputs/role_comparison.csv`). Only change/seed2 is on `main`. With all six runs restored into `P2/runs` (`git archive 5515af7 P2/runs | tar -x -C ..` from `P3/`), `evaluate.py` compares every run.
+* **Box overlap (113 dev photos with labeled leaves):** The top box averages 0.51 IoU with the ground-truth leaf and hits IoU of at least 0.5 on 55% of photos—ranging from 78% for bacterial spot down to 9% for yellow leaf curl (`outputs/overlap_summary.csv`).
+* **Non-leaf rejection:** The proposal called for roughly 30 non-leaf photos. All 30 random stock photos are rejected, and 89 of 95 photos in the expanded test set below are rejected. The retake threshold is `0.0551`, chosen so at most 5% of development leaves fall below it (`outputs/nonleaf_scores.csv`).
+* **Classifier input (110 single-label dev photos):** Using P2's `change/seed2` classifier, whole-photo input reaches 0.53 macro-F1 compared to 0.44 on the finder's cropped box (`outputs/role_comparison.csv`). Only `change/seed2` is committed on `main`. To evaluate all six runs, restore them into `P2/runs` first (`git archive 5515af7 P2/runs | tar -x -C ..` from `P3/`), then run `evaluate.py`.
 
-`pipeline.py` is this folder's own finder-then-classifier harness, used by `test_handoffs.py`, with the 0.0551 cutoff. The served system is in `final/`, which runs this finder with the prompts and cutoff the gate was fitted on.
+`pipeline.py` implements this folder's finder-to-classifier flow with the `0.0551` threshold for `test_handoffs.py`. The served pipeline lives in `final/`, using the prompts and threshold from the fitted gate.
 
+## Running It
 
-## Running it
-
-Install the root `requirements.txt` and download PlantDoc's tomato photos into `data/plantdoc` (see `P2/README.md`). The scripts that use P2's classifier load `P2/runs/change/seed2/model.pt`, which is on `main`. From `P3/`:
+Install the root `requirements.txt` and place PlantDoc's tomato images in `data/plantdoc` (see `P2/README.md`). Scripts that run P2's classifier expect `P2/runs/change/seed2/model.pt` on `main`. Run these commands from `P3/` to run the finder, evaluate overlap and classifier input, build the non-leaf sets, score non-leaf images, and check handoffs:
 
 ```bash
-python try_finder.py PHOTO [PHOTO ...]   # finder box and P2's classification, pictures in outputs/try_<name>.png
-python evaluate.py --skip-roles          # box overlap on the 113 development photos: outputs/overlap_*.csv, owl_dev.npz, examples.png
-python evaluate.py                       # also the box against whole-photo comparison: outputs/role_comparison.csv
-python get_unrelated.py                  # non-leaf photos from Wikimedia Commons into nonleaf_photos/
-python get_nonleaf_photos.py             # 30 random scenes from Lorem Picsum into nonleaf_photos/
-python get_hard_negatives.py             # more non-leaf and other-plant photos
-python nonleaf.py                        # non-leaf test, needs owl_dev.npz: outputs/nonleaf_scores.csv
-python test_handoffs.py                  # checks the finder-to-classifier handoff and P4's hooks
+python try_finder.py PHOTO [PHOTO ...]
+python evaluate.py --skip-roles
+python evaluate.py
+python get_nonleaf_photos.py
+python nonleaf.py
+python test_handoffs.py
 ```
 
-`evaluate.py` and `nonleaf.py` use this folder's own prompts ("a tomato leaf", "a photo of a tomato leaf"). `final/` runs the same finder with the prompts the gate was fitted on.
+`evaluate.py` and `nonleaf.py` use this folder's prompts. `final/` uses the same finder with the prompts fitted for the gate.
 
-## Use of AI tools
+## Extras Beyond the Proposal
 
-I used Claude (Anthropic) as a board to assist with debugging, brainstorming ways to speed up execution, and refining implementation details across my scripts finder.py, evaluate.py, pipeline.py, nonleaf.py, try_finder.py. I do not have a coding agent, just the general ai prompt is what i used. I drove the architecture, executed all runs on the p3 data, and interpreted the results myself. All numbers and metrics in the report come directly from my own experimental runs
+The proposal only planned around 30 non-leaf photos. I added a broader set because generic stock photos are easy negatives and do not test the threshold against mistakes a gardener might actually make. None of these experiments changed the production pipeline.
+
+* `get_hard_negatives.py` downloads garden negatives from Wikimedia Commons (bare soil, mulch, fences, pots, hoses, brick walls, sheds, hands) into `nonleaf_photos/`, plus leaves from other plants (potato, pepper, basil, maple) into `otherleaf_photos/`.
+* `get_unrelated.py` adds off-topic images (anime art, cartoons, screenshots, documents, everyday objects) to `nonleaf_photos/`.
+
+**Results:** The `0.0551` threshold rejects 89 of 95 non-leaf images (30/30 stock scenes, 20/24 garden negatives, 39/41 unrelated images). False positives include two bare-soil photos, two brick-wall photos, and two pizza photos. It also passes 8 of 12 non-tomato leaves, since a prompt like "a tomato leaf" still triggers on general foliage such as potato or pepper.
+
+**Why I kept the threshold as-is:** No stricter score threshold solved this cleanly. Some false positives score higher than the lowest-scoring real tomato leaves—one pizza image reaches `0.37`—so raising the cutoff enough to block them would discard most valid tomato leaves. Meanwhile, score alone cannot separate other plant leaves from tomato leaves. I left the threshold tied to the development set and treat the extra test results strictly as limitations: the detector checks for a leaf-like region, not specifically a tomato leaf.
 
 ## References
 
-Minderer et al. Scaling Open-Vocabulary Object Detection. NeurIPS 2023. (OWLv2)
-google/owlv2-base-patch16-ensemble model card, Hugging Face.
-Wolf et al. Transformers: State-of-the-Art Natural Language Processing. EMNLP 2020 (Demos).
-Singh et al. PlantDoc. CoDS COMAD 2020. (dev photos and labeled boxes)
-Wikimedia Commons (https://commons.wikimedia.org): free-licensed negative photos, downloaded by keyword search.
-Lorem Picsum (https://picsum.photos): 30 random stock scenes.
+* Minderer et al. *Scaling Open-Vocabulary Object Detection.* NeurIPS 2023.
+* OWLv2 (`google/owlv2-base-patch16-ensemble`) model card, Hugging Face.
+* Wolf et al. *Transformers: State-of-the-Art Natural Language Processing.* EMNLP 2020 (Demos).
+* Singh et al. *PlantDoc.* CoDS COMAD 2020 (development images and bounding-box annotations).
+* Wikimedia Commons (`https://commons.wikimedia.org`): free-licensed negative images retrieved by keyword search.
+* Lorem Picsum (`https://picsum.photos`): 30 random stock images.
