@@ -34,7 +34,7 @@ class Pipeline:
         self.device=device or("cuda" if torch.cuda.is_available() else "cpu")
         self.mode,self.cutoff,self.gate,self.writer=mode,cutoff,gate,writer
         self.finder=LeafFinder(self.device)
-        self.checkpoint=Path(checkpoint or next(iter(sorted(RUNS_DIR.rglob("model.pt")))))
+        self.checkpoint=Path(checkpoint or RUNS_DIR/"change"/"seed2"/"model.pt")
         self.classifier=p2_model.load(self.checkpoint,self.device)
 
     def run(self,photo,name=None)->Result:
