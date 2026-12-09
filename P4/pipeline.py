@@ -70,11 +70,6 @@ def group_key(gate, index):
     return "+".join(CLASSES[c] for c in members)
 
 
-def group_name(gate, index):
-    members = gate.groups[index] if gate.groups else [index]
-    return " or ".join(DISPLAY[CLASSES[c]] for c in members)
-
-
 def load_model(runs, arm, seed, device):
     return load(Path(runs) / arm / f"seed{seed}" / "model.pt", device)
 

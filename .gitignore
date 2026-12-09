@@ -3,6 +3,10 @@
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# P4's fact-sheet text is fetched at run time and stays out of the repository.
+/P4/.cache/
 .ipynb_checkpoints/
 
 

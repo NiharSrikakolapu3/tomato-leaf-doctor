@@ -8,6 +8,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+P2_DIR = Path(__file__).resolve().parents[1] / "P2"
+if str(P2_DIR) not in sys.path:
+    sys.path.append(str(P2_DIR))
+from classifier.config import ARMS, SEEDS  # noqa: E402
 from gate import (OUTCOMES, TOP_TWO_RULE, average_views, calibration_error, cross_fitted,
                   evaluate, fit_gate, merge_labels, shares, softmax, top_two_share)
 from labels import CLASSES
@@ -15,8 +19,6 @@ from passages import load_passages
 from textmatch import content_stems, jaccard
 
 HERE = Path(__file__).parent
-ARMS = ("baseline", "change")
-SEEDS = (0, 1, 2)
 VIEWS = ("finder_box", "whole")
 SERVED = "change_ensemble"
 RISK_LIMITS = {"referral": 0.50, "question": 0.25, "wrong_advice": 0.05}
