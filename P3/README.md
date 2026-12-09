@@ -1,6 +1,6 @@
 # P3: Leaf Finder
 
-I built the leaf finder around a frozen OWLv2 model (`google/owlv2-base-patch16-ensemble`) in `finder.py`. Given a photo, it returns the highest-scoring leaf bounding box along with its confidence score. When I ran it with this folder's prompts ("a tomato leaf", "a photo of a tomato leaf"), here is what I found:
+I built the leaf finder around a frozen OWLv2 model  in `finder.py`. Given a photo, it returns the highest-scoring leaf bounding box along with its confidence score. When I ran it with this folder's prompts ("a tomato leaf", "a photo of a tomato leaf"), here is what I found:
 
 * **Box overlap (113 dev photos with labeled leaves):** Across the labeled dev set, my top predicted box averages 0.51 IoU with the ground truth leaf and hits at least 0.5 IoU on 55% of the photos—ranging from 78% on bacterial spot down to 9% on yellow leaf curl (`outputs/overlap_summary.csv`).
 * 
