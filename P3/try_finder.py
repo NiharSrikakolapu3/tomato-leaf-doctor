@@ -40,7 +40,6 @@ def main() -> None:
     OUT_DIR.mkdir(exist_ok=True)
     
     for idx, imgPath in enumerate(args.photos):
-        # print(f"DEBUG [Item {idx}]: working on {imgPath}")
         
         img=open_rgb(imgPath)
         res=finder.detect([img],topK=1)[0]

@@ -48,10 +48,7 @@ class LeafFinder:
 
     @torch.no_grad()
     def detect(self,imgs:list[Image.Image],topK:int=MY_TOP_K)->list[dict]:
-        # trying to figure out why this not working - tokenizer shape mismatch with multi-image inputs?
-        # inputs=self.proc(text=self.tags, images=imgs, return_tensors="pt") 
-        
-        #gonn try Fixing the prompt batching layout for transformers 
+        # The processor wants one copy of the prompts per image.
         textBatch=[self.tags]*len(imgs)
         inputs=self.proc(text=textBatch,images=imgs,return_tensors="pt")
         
@@ -71,8 +68,6 @@ class LeafFinder:
 
         out=[]
         for i,img in enumerate(imgs):
-            # this line erroring, why? # w,h = img.box
-            # PIL Image objects have .size, not .box
             w,h=img.size
             side=max(w,h)
 
@@ -89,7 +84,6 @@ class LeafFinder:
         return out
 
 
-# Need to do cropping next
 
 def cropWithMargin(img:Image.Image,box,margin:float=BOX_MARGIN)->Image.Image:
     # will try unpacking bounding box coordinates safely into float values

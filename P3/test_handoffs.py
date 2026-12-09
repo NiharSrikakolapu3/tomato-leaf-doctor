@@ -11,7 +11,6 @@ from pipeline import Pipeline
 appCache = {}
 
 def fetchDevPhoto():
-    # TODO: clean this up later, works for now
     if "cachedPhotoTuple" not in appCache:
         tmp_a, plantPhotos = plantdoc.load_or_make_split(plantdoc.download())
         row_target = plantPhotos[(plantPhotos["split"] == "dev") & ~plantPhotos["mixed"]].iloc[0]
