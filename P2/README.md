@@ -5,7 +5,7 @@ EfficientNet-B0 (ImageNet pretrained backbone) fine-tuned on 8 tomato classes. I
 - **Baseline** (saved in `runs/baseline`): PlantVillage only
 - **Lab and garden** (saved in `runs/change`, since it is the proposal's technical change): each batch item is a PlantDoc crop with 1/2 prob, otherwise PlantVillage
 
-Primary code is in `classifier/` (that's dataloading, PlantDoc handling, model, training, and diagnostics). Saved splits are in `splits/` and generated plots in `figures/`.
+Primary code is in `classifier/` (that's dataloading, PlantDoc handling, model, training, and diagnostics). Saved splits are in `splits/`, generated plots in `figures/`, and the background check in `results/`.
 
 ## Setup
 
@@ -42,4 +42,5 @@ Measured mean macro-F1 on the dev split over 3 seeds:
 uv sync
 uv run pv-download
 uv run pv-train      # also downloads PlantDoc & trains both classifiers x 3 seeds into runs/
+uv run python background_check.py   # do 8 border pixels of each lab photo predict its class? results/background_shortcut.csv
 ```

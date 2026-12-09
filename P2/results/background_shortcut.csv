@@ -1,0 +1,4 @@
+model,dev_acc,dev_macro_f1
+majority class,0.3547,0.0655
+logistic regression (8 px),0.5734,0.5136
+random forest (8 px),0.6526,0.5872
