@@ -8,7 +8,7 @@ An example is kept only when it is right by the app's own rules:
   - a question the sheet answers, with every answer sentence passing the step-to-source
     check. When the greedy answer fails, up to 4 sampled answers are tried in turn.
   - a question the sheet does not answer, where the teacher replied NOT IN SHEET.
-Everything else is dropped. One sheet in ten is kept for validation.
+Everything else is dropped. A hash of the sheet name keeps about one sheet in ten for validation (6 of the 100).
 
 Writes in OUT: train.jsonl, valid.jsonl (prompt and completion messages) and stats.json.
 

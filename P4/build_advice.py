@@ -17,7 +17,8 @@ members' cards, one section each ("If it is early blight"), the way the live ans
 
 Writes:
     results/advice_table.json   what the demo shows, with every check result
-    results/review_sheet.md     the two-teammate check: each step beside its sentence
+    results/review_sheet_blank.md  the two-teammate check, blank: each step beside its sentence
+                                   (results/review_sheet.md is the copy the reviewers filled in)
 
 Usage:
     python build_advice.py [--device mps]
@@ -251,7 +252,7 @@ def main():
              "signs": signs, "questions": questions}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "advice_table.json").write_text(json.dumps(table, indent=2, ensure_ascii=False) + "\n")
-    (args.out / "review_sheet.md").write_text(review_sheet(table))
+    (args.out / "review_sheet_blank.md").write_text(review_sheet(table))
 
 
 if __name__ == "__main__":

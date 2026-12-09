@@ -227,7 +227,7 @@ def evaluate(gate, logits, labels, finder_scores):
 
 
 def cross_fitted(logits, labels, finder_scores, groups_of_photos, folds=4, **fit_args):
-    """Held-out outcome shares: fit on three folds of photo groups, score the fourth."""
+    """Held-out outcome shares: fit on three folds of photos, score the fourth."""
     folds_of = np.array([fold_of(g, folds) for g in groups_of_photos])
     names = np.empty(len(labels), dtype=object)
     for fold in range(folds):

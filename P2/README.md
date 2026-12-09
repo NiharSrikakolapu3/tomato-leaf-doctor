@@ -52,4 +52,20 @@ uv run pv-download   # PlantVillage's 8 tomato classes, into ../data/plantvillag
 uv run pv-train      # downloads PlantDoc's tomato photos, then trains both arms x 3 seeds into runs/
 ```
 
-Each run takes about 100 to 170 seconds on one GPU. The six trained runs (`runs/{arm}/seed{n}/model.pt`, with logits, histories and metrics) were committed in 5515af7 and later removed from `main`, which keeps only `runs/change/seed2`. Restore all six with `git archive 5515af7 P2/runs | tar -x -C WORK`. P4 and `final/` load them from there.
+To redraw `figures/loss_curves.png` and the confusion matrices from the six runs, and print the development macro-F1 table above:
+
+```bash
+cd P2
+python make_figures.py --runs ../WORK/P2/runs
+```
+
+To get only PlantDoc's tomato photos (about 750 files), without training:
+
+```bash
+cd P2
+uv run python -c "from classifier.plantdoc import download; download()"   # into ../data/plantdoc
+```
+
+`data/plantdoc` at the repository root is the `PHOTOS` folder that P4, `final/` and `final_run.py` take.
+
+Each run takes about 100 to 170 seconds on one GPU. The six trained runs (`runs/{arm}/seed{n}/model.pt`, with logits, histories and metrics) were committed in 5515af7 and later removed from `main`. `main` keeps `runs/change/seed2`, byte-identical to its copy in 5515af7, because P3's scripts load it. Restore all six with `mkdir -p WORK && git archive 5515af7 P2/runs | tar -x -C WORK`. This needs a `git clone`, since a ZIP download from GitHub has no history. P4 and `final/` load them from `WORK/P2/runs`. The archive also holds `runs/lab/`, three runs of an earlier lab-only pilot made with an older version of the training code. Nothing in the system uses them, and `figures/confusion_lab.png` and `figures/loss_curves_lab.png` are their figures.
