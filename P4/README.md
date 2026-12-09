@@ -21,7 +21,7 @@ Earlier P4 versions were tuned on the pilot's development photos. 22 of them are
 
 ## Gate
 
-The gate averages the log-probabilities of the three change-arm seeds, each run on the finder's box and on the whole photo. It fits a temperature on development photos, sets the finder cutoff so under 5% of photos get a retake request, and picks the thresholds with the most right advice at under 5% wrong advice and under 25% questions. "Held out" fits the gate on 3 of 4 folds of photo groups and scores the fourth.
+The gate averages the log-probabilities of the three change-arm seeds, each run on the finder's box and on the whole photo. It fits a temperature on development photos, sets the finder cutoff so under 5% of photos get a retake request, and picks the thresholds with the most right advice at under 5% wrong advice and under 25% questions. "Held out" fits the gate on 3 of 4 folds of photos and scores the fourth. The folds split single photos, and 3 near-duplicate pairs among the 110 photos (by P2's image hash) fall in different folds, which may flatter the held-out numbers slightly.
 
 | Classes | Arm | Fit | Retake | Right advice | Wrong advice | Question | Referral |
 | --- | --- | --- | --- | --- | --- | --- | --- |
