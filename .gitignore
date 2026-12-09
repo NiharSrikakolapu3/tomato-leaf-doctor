@@ -1,8 +1,19 @@
 # datasets and caches (re-created by the download/caching code)
-data/
+/data/
 
 # Python / uv
 .venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# try_final.py photo-mode output
+final/my_traces.json
+
+# P2's runs extracted from git history (see the root README)
+WORK/
+# P2's other runs, if restored into P2/runs (main tracks only change/seed2)
+/P2/runs/baseline/
+/P2/runs/lab/
+/P2/runs/change/seed0/
+/P2/runs/change/seed1/
