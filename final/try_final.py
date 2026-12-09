@@ -7,7 +7,8 @@ P2's 110 scored development photos, checked against P4's pipeline (P4/results/de
     python final/try_final.py --runs WORK/P2/runs --dev PHOTOS
 
 `WORK/P2/runs` holds P2's six trained runs (see the README). `PHOTOS` is P2's PlantDoc download
-folder. Traces go to final/traces.json or, with --dev, final/dev_traces.json.
+folder. Traces go to --out (default final/my_traces.json) or, with --dev, final/dev_traces.json.
+The report's example is final/traces.json, written with --out final/traces.json (see the README).
 """
 import argparse
 import csv
@@ -44,6 +45,8 @@ def main():
     parser.add_argument("--run", default="change_ensemble")
     parser.add_argument("--dev", type=Path, metavar="PHOTOS")
     parser.add_argument("--question")
+    parser.add_argument("--out", type=Path, default=FINAL / "my_traces.json",
+                        help="where photo mode saves the traces (final/traces.json is the report's example)")
     args = parser.parse_args()
     if not args.photos and not args.dev:
         raise SystemExit("give photos, or --dev PHOTOS")
@@ -73,9 +76,9 @@ def main():
             if args.question:
                 show_answer(doctor, trace, args.question)
             traces.append(trace)
-        out = FINAL / "traces.json"
+        out = args.out.resolve()
         out.write_text(json.dumps(traces, indent=1, ensure_ascii=False) + "\n")
-    print(f"saved {out.relative_to(ROOT)}")
+    print(f"saved {out}")
 
 
 if __name__ == "__main__":
