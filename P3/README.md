@@ -1,16 +1,18 @@
 # P3: Leaf Finder
 
-The leaf finder runs a frozen OWLv2 model (`google/owlv2-base-patch16-ensemble`) via `finder.py` to return the highest-scoring leaf bounding box and confidence score for a photo. Using this folder's prompts ("a tomato leaf", "a photo of a tomato leaf"):
+I built the leaf finder around a frozen OWLv2 model (`google/owlv2-base-patch16-ensemble`) in `finder.py`. Given a photo, it returns the highest-scoring leaf bounding box along with its confidence score. When I ran it with this folder's prompts ("a tomato leaf", "a photo of a tomato leaf"), here is what I found:
 
-* **Box overlap (113 dev photos with labeled leaves):** The top box averages 0.51 IoU with the ground-truth leaf and hits IoU of at least 0.5 on 55% of photos—ranging from 78% for bacterial spot down to 9% for yellow leaf curl (`outputs/overlap_summary.csv`).
-* **Non-leaf rejection:** The proposal called for roughly 30 non-leaf photos. All 30 random stock photos are rejected, and 89 of 95 photos in the expanded test set below are rejected. The retake threshold is `0.0551`, chosen so at most 5% of development leaves fall below it (`outputs/nonleaf_scores.csv`).
-* **Classifier input (110 single-label dev photos):** Using P2's `change/seed2` classifier, whole-photo input reaches 0.53 macro-F1 compared to 0.44 on the finder's cropped box (`outputs/role_comparison.csv`). Only `change/seed2` is committed on `main`. To evaluate all six runs, restore them into `P2/runs` first (`git archive 5515af7 P2/runs | tar -x -C ..` from `P3/`), then run `evaluate.py`.
+* **Box overlap (113 dev photos with labeled leaves):** Across the labeled dev set, my top predicted box averages 0.51 IoU with the ground truth leaf and hits at least 0.5 IoU on 55% of the photos—ranging from 78% on bacterial spot down to 9% on yellow leaf curl (`outputs/overlap_summary.csv`).
+* 
+* **Non-leaf rejection:** The proposal called for about 30 non-leaf photos. Every one of the 30 random stock photos gets rejected, and 89 of the 95 photos in my expanded test set below are rejected as well. I set the retake threshold at `0.0551` so that at most 5% of development leaves get dropped. you can find these results here : outputs/nonleaf_scores.csv`
+* 
+* **Classifier input (110 single-label dev photos):** Passing the whole photo into P2's change/seed2 classifier gives 0.53 macro-F1, whereas cropping to the finder's box drops it to 0.44 . Only change/seed2 is on main, so if you want to compare all six runs, restore them into P2/runs first and then run evaluate.py.
 
-`pipeline.py` implements this folder's finder-to-classifier flow with the `0.0551` threshold for `test_handoffs.py`. The served pipeline lives in `final/`, using the prompts and threshold from the fitted gate.
+I wired up pipeline.py as this folder's finder-to-classifier harness using the 0.0551 threshold, which test_handoffs.py tests against. The actual served pipeline lives in final/, running the same finder with the prompts and threshold fitted for the gate.
 
 ## Running It
 
-Install the root `requirements.txt` and place PlantDoc's tomato images in `data/plantdoc` (see `P2/README.md`). Scripts that run P2's classifier expect `P2/runs/change/seed2/model.pt` on `main`. Run these commands from `P3/` to run the finder, evaluate overlap and classifier input, build the non-leaf sets, score non-leaf images, and check handoffs:
+First, install the root requirements.txt and put PlantDoc's tomato images in `data/plantdoc` (see `P2/README.md`). The scripts that call P2's classifier look for `P2/runs/change/seed2/model.pt` on `main`. From `P3/`, you can run the scripts below in order to test a single image, measure overlap and whole-photo vs. cropped performance, download the non-leaf set, score those negatives, and verify the handoffs:
 
 ```bash
 python try_finder.py PHOTO [PHOTO ...]
@@ -21,18 +23,18 @@ python nonleaf.py
 python test_handoffs.py
 ```
 
-`evaluate.py` and `nonleaf.py` use this folder's prompts. `final/` uses the same finder with the prompts fitted for the gate.
+evaluate.py and nonleaf.py use this folder's prompts, while final/ uses the prompts fitted for the gate.
 
 ## Extras Beyond the Proposal
 
-The proposal only planned around 30 non-leaf photos. I added a broader set because generic stock photos are easy negatives and do not test the threshold against mistakes a gardener might actually make. None of these experiments changed the production pipeline.
+ When we did the proposal, it only called for testing the retake path on around 30 non-leaf photos. I put together a tougher set because generic stock photos are easy negatives—passing them did not convince me that the threshold would hold up against the kinds of accidental shots a gardener might actually take. None of these experiments changed the served system.
 
-* `get_hard_negatives.py` downloads garden negatives from Wikimedia Commons (bare soil, mulch, fences, pots, hoses, brick walls, sheds, hands) into `nonleaf_photos/`, plus leaves from other plants (potato, pepper, basil, maple) into `otherleaf_photos/`.
-* `get_unrelated.py` adds off-topic images (anime art, cartoons, screenshots, documents, everyday objects) to `nonleaf_photos/`.
+* `get_hard_negatives.py` pulls garden-related negatives from Wikimedia Commons  into `nonleaf_photos/`, alongside leaves from other plants into `otherleaf_photos/`.
+* `get_unrelated.py` adds off-topic images (anime art, cartoons, screenshots, documents, everyday objects) into `nonleaf_photos/`.
 
-**Results:** The `0.0551` threshold rejects 89 of 95 non-leaf images (30/30 stock scenes, 20/24 garden negatives, 39/41 unrelated images). False positives include two bare-soil photos, two brick-wall photos, and two pizza photos. It also passes 8 of 12 non-tomato leaves, since a prompt like "a tomato leaf" still triggers on general foliage such as potato or pepper.
+**What happened:** With the `0.0551` threshold, the finder rejects 89 of the 95 non-leaf images (30/30 stock scenes, 20/24 garden negatives, and 39/41 unrelated images). The false positives that slipped through were two bare-soil photos, two brick-wall photos, and two pizza photos. It also let through 8 of the 12 non-tomato leaves—since prompting with "a tomato leaf" still fires on general foliage, it cannot tell a tomato leaf apart from potato or pepper.
 
-**Why I kept the threshold as-is:** No stricter score threshold solved this cleanly. Some false positives score higher than the lowest-scoring real tomato leaves—one pizza image reaches `0.37`—so raising the cutoff enough to block them would discard most valid tomato leaves. Meanwhile, score alone cannot separate other plant leaves from tomato leaves. I left the threshold tied to the development set and treat the extra test results strictly as limitations: the detector checks for a leaf-like region, not specifically a tomato leaf.
+**Why I left the threshold alone:** I tried seeing if a stricter rule would fix this, but no better threshold existed. Several false positives scored higher than my lowest-scoring real tomato leaves—one pizza image hit `0.37`—so raising the cutoff high enough to block them would also throw away most real tomato leaves. And no score threshold can separate other plant leaves from tomato leaves anyway. Because of that, I did not tune the threshold on these extra photos; I kept it fitted to the development set and documented these results strictly as limitations (the finder checks whether something looks like a leaf, not whether it is specifically a tomato leaf).
 
 ## References
 
