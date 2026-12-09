@@ -4,11 +4,13 @@ Leaf Doctor triages a phone photo of a tomato leaf. It asks for a better photo, 
 
 | Folder | Contents |
 | --- | --- |
-| `P2/` | The disease classifier: EfficientNet-B0 trained on lab photos only (baseline) or lab photos plus garden-photo crops (change), 3 seeds each, and the data splits (`P2/splits`) |
+| `P2/` | The data download, the splits (`P2/splits`), and the disease classifier: EfficientNet-B0 trained on lab photos only (the baseline) or lab photos plus garden-photo crops (the change), 3 seeds each |
 | `P3/` | The leaf finder (OWLv2), its box-overlap test on development photos, and its non-leaf photo test |
 | `P4/` | The triage gate, care cards, step-to-source check, the trained question answerer and the demo. Setup and run commands are in `P4/README.md` |
 | `final/` | The whole system in one pipeline, with traces of every development photo |
 | `report/` | The final report (LaTeX source, PDF and figures) |
+
+The proposal planned data, splits and evaluation as a separate part. The data download, splits and lab-only baseline were built into `P2/`, because the same training code makes the splits and both arms. The system evaluation and final run are `final_run.py` at the root.
 
 ## Setup
 
