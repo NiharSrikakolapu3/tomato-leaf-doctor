@@ -1,0 +1,13 @@
+file,top_score,rejected
+hard_maple_2.jpg,0.0159,True
+hard_potato_0.jpg,0.1519,True
+hard_basil_0.jpg,0.1995,False
+hard_potato_2.jpg,0.2053,False
+hard_pepper_2.jpg,0.2448,False
+hard_pepper_0.jpg,0.293,False
+hard_potato_1.jpg,0.3772,False
+hard_pepper_1.jpg,0.3931,False
+hard_basil_1.jpg,0.4118,False
+hard_basil_2.jpg,0.6513,False
+hard_maple_0.jpg,0.6636,False
+hard_maple_1.jpg,0.8244,False

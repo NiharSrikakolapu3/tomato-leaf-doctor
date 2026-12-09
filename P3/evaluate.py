@@ -18,6 +18,7 @@ from finder import (
     open_rgb,
     photoToArray,
     PLANTDOC_DIR,
+    RETAKE_BELOW,
 )
 from classifier import model as p2Model
 from classifier import plantdoc
@@ -25,7 +26,6 @@ from classifier.config import ARMS, CLASS_NAMES, NUM_CLASSES, RUNS_DIR, SEEDS
 
 nonleafDir=P3_DIR/"nonleaf_photos"
 iouHit=0.5
-maxReject=0.05
 
 
 def getDevData():
@@ -80,6 +80,10 @@ def computeOverlapTable(det:dict,photoDf:pd.DataFrame,gtBoxes:dict)->pd.DataFram
 
         rawBoxes=det["boxes"][idx]
         predBoxes=rawBoxes[~np.isnan(rawBoxes).any(axis=1)]
+        # the finder's boxes can run past the photo edge, so only the part inside the photo is scored
+        with Image.open(local_path(PLANTDOC_DIR,official,filename)) as img:
+            imgW,imgH=img.size
+        predBoxes=predBoxes.clip(0,[imgW,imgH,imgW,imgH])
         iouMat=computeIouMatrix(predBoxes,truthBoxes)
 
         hasMatch=len(predBoxes)>0 and iouMat.size>0
@@ -140,13 +144,6 @@ def plotExampleImages(photoDf,det,gtBoxes,n:int=12,path=OUT_DIR/"examples.png")-
     fig.tight_layout()
     fig.savefig(path,dpi=110)
     plt.close(fig)
-
-
-def pickScoreCutoff(topScores:np.ndarray,maxRejectShare:float=maxReject)->float:
-    sortedScores=np.sort(topScores)
-    # 5% max drop on dev leaves seemed reasonable when I tested cutoffs
-    nReject=int(np.ceil(maxRejectShare*len(sortedScores)))-1
-    return float(sortedScores[max(nReject,0)])
 
 
 def checkNonLeafPhotos(finder:LeafFinder,cutoff:float,devScores:np.ndarray)->dict|None:
@@ -247,11 +244,10 @@ def main()->None:
     plotExampleImages(photosDf,det,gtMap)
 
     topScores=det["scores"][:,0]
-    bestCutoff=pickScoreCutoff(topScores)
-    rejectRatio=float((topScores<bestCutoff).mean())
-    print(f"\nfinder score cutoff (rejects {rejectRatio:.1%} of dev photos): {bestCutoff:.4f}")
+    rejectRatio=float((topScores<RETAKE_BELOW).mean())
+    print(f"\nthe gate's retake cutoff {RETAKE_BELOW:.4f} rejects {rejectRatio:.1%} of dev photos")
 
-    checkRes=checkNonLeafPhotos(finder,bestCutoff,topScores)
+    checkRes=checkNonLeafPhotos(finder,RETAKE_BELOW,topScores)
     if checkRes:
         print(pd.Series(checkRes).to_string())
 

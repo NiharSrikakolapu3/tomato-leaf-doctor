@@ -10,11 +10,11 @@
 | 4 Care cards | `P4/results/advice_table.json` | Text written offline by stage 5's model | Not a model | Care card or A-or-B question, every sentence checked against the fact sheet |
 | 5 Answerer | `P4/answerer.py`, adapter in `P4/qa/writer_lora` | Yes, Qwen2.5-1.5B-Instruct with LoRA | Yes (P4) | Cited answer from the diagnosed disease's fact sheet, or the clinic's contact |
 
-The gate's retake cutoff was fitted on finder scores from two prompts, "a photo of a leaf" and "a tomato leaf", and the final run used them. P3's finder therefore runs here with those prompts, the same 0.10 score floor and float32 on every device (P3 loads it in float16 on CUDA, which lowers scores by up to 0.003). With P3's own prompts its scores are lower, and 52 of the 110 development photos were asked for a retake instead of 5.
+Stage 1 is P3's finder exactly as P3 runs and tests it (`P3/finder.py`): the prompts "a photo of a leaf" and "a tomato leaf", float32 on every device, and the gate's retake cutoff. The gate's cutoff was fitted on scores from these prompts, and the final run used them.
 
 ## Check
 
-On P2's 110 scored development photos, this pipeline gives the same action as P4's pipeline for all 110, which in turn matches the gate on the saved logits (`P4/results/dev_traces.json`). The finder scores are identical. The boxes differ on 22 photos, because P3's finder clips each box to the photo and P4's finder, which the final run used, does not. The largest change in an averaged log-probability is 0.24, and no action changes. Actions: 5 retake, 22 advise, 19 ask, 64 refer. `dev_traces.json` has every photo's stage outputs.
+On P2's 110 scored development photos, every stage's output (box, score, classifier outputs, gate and action) is the same as in P4's pipeline trace, which in turn matches the gate on the saved logits (`P4/results/dev_traces.json`). Actions: 5 retake, 22 advise, 19 ask, 64 refer. `dev_traces.json` has every photo's stage outputs.
 
 The held-back final photos were run once through the same frozen system (`final_run`). The results are in the root README and `final_run.json`. `final_logits` holds that run's classifier outputs and finder boxes, and `earlier_dev_photos.txt` lists the 22 final photos that earlier P4 versions were tuned on, which the headline numbers leave out.
 

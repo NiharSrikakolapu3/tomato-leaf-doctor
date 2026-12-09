@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from evaluate import pickScoreCutoff
-from finder import OUT_DIR, P3_DIR, LeafFinder, detectFiles
+from finder import OUT_DIR, P3_DIR, RETAKE_BELOW, LeafFinder, detectFiles
 
 nonleafDir=P3_DIR/"nonleaf_photos"
+otherleafDir=P3_DIR/"otherleaf_photos"
 imgExts={".jpg",".jpeg",".png",".webp"}
 
 
@@ -19,10 +19,11 @@ def main()->None:
     if not files:
         raise SystemExit(f"no images in {nonleafDir}")
 
-    detections=detectFiles(files,LeafFinder())
+    finder=LeafFinder()
+    detections=detectFiles(files,finder)
     nlScores=detections["scores"][:,0]
 
-    cutoff=pickScoreCutoff(devScores)
+    cutoff=RETAKE_BELOW
     # sorting ascending so lowest-scoring nonleaf images show up first
     table=pd.DataFrame({
         "file":detections["keys"],
@@ -34,6 +35,17 @@ def main()->None:
 
     print(f"\ncutoff {cutoff:.4f} (filters {(devScores<cutoff).mean():.1%} dev photos)")
     print(f"caught {(nlScores<cutoff).sum()}/{len(nlScores)} nonleaf photos for retake")
+
+    # leaves of other plants: the finder looks for leaves, so most of these pass
+    otherFiles=sorted(p for p in otherleafDir.iterdir() if p.suffix.lower() in imgExts)
+    other=detectFiles(otherFiles,finder)
+    otherScores=other["scores"][:,0]
+    pd.DataFrame({
+        "file":other["keys"],
+        "top_score":otherScores.round(4),
+        "rejected":otherScores<cutoff,
+    }).sort_values("top_score").to_csv(OUT_DIR/"otherleaf_scores.csv",index=False)
+    print(f"caught {(otherScores<cutoff).sum()}/{len(otherScores)} leaves of other plants for retake")
 
     auroc=float((devScores[:,None]>nlScores[None,:]).mean()+0.5*(devScores[:,None]==nlScores[None,:]).mean())
     print(f"AUROC {auroc:.2f}")

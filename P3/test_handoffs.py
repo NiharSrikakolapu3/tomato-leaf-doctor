@@ -39,8 +39,10 @@ def test_finder_output():
     boxList, scoreList = detectionResult["boxes"], detectionResult["scores"]
     assert boxList.shape == (5, 4) and scoreList.shape == (5,)
     assert np.all(np.diff(scoreList) <= 1e-7)                                   
-    assert boxList[:, [0, 2]].min() >= 0 and boxList[:, [0, 2]].max() <= sampleImage.width + 1e-3
-    assert boxList[:, [1, 3]].min() >= 0 and boxList[:, [1, 3]].max() <= sampleImage.height + 1e-3
+    # boxes can run past the photo edge, but each one must be well formed and overlap the photo
+    assert np.all(boxList[:, 0] < boxList[:, 2]) and np.all(boxList[:, 1] < boxList[:, 3])
+    assert np.all(boxList[:, 0] < sampleImage.width) and np.all(boxList[:, 2] > 0)
+    assert np.all(boxList[:, 1] < sampleImage.height) and np.all(boxList[:, 3] > 0)
 
 def test_array_format():
     _, _, sampleImage = fetchDevPhoto()

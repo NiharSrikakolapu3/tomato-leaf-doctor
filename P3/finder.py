@@ -1,4 +1,5 @@
 from __future__ import annotations
+import json
 import sys
 from pathlib import Path
 import numpy as np
@@ -17,7 +18,11 @@ from classifier.data import resize_center
 from classifier.plantdoc import BOX_MARGIN,local_path,open_rgb  
 
 MODEL_ID="google/owlv2-base-patch16-ensemble"
-MY_PROMPTS=["a tomato leaf","a photo of a tomato leaf"]
+# The whole system uses these prompts and the gate's retake cutoff. P4's gate fitted the cutoff on
+# float32 scores from these prompts, so the prompts, the cutoff and the precision change together.
+MY_PROMPTS=["a photo of a leaf","a tomato leaf"]
+gateSettings=json.loads((repoRoot/"P4"/"gate.json").read_text())
+RETAKE_BELOW=gateSettings["runs"][gateSettings["served"]]["retake_below"]
 OUT_DIR=p3Dir/"outputs"
 MY_TOP_K=5
 
@@ -38,16 +43,12 @@ class LeafFinder:
         self.tags=prompts
         self.proc=Owlv2Processor.from_pretrained(modelName)
         
-        if self.dev.type=="cuda":
-            myDtype=torch.float16
-        else:
-            myDtype=torch.float32
-            
-        self.mod=Owlv2ForObjectDetection.from_pretrained(modelName,torch_dtype=myDtype).to(self.dev).eval()
-        self.dtype=myDtype
+        # float32 on every device, since the cutoff was fitted on float32 scores
+        self.mod=Owlv2ForObjectDetection.from_pretrained(modelName,torch_dtype=torch.float32).to(self.dev).eval()
+        self.dtype=torch.float32
 
     @torch.no_grad()
-    def detect(self,imgs:list[Image.Image],topK:int=MY_TOP_K,clip:bool=True)->list[dict]:
+    def detect(self,imgs:list[Image.Image],topK:int=MY_TOP_K)->list[dict]:
         # The processor wants one copy of the prompts per image.
         textBatch=[self.tags]*len(imgs)
         inputs=self.proc(text=textBatch,images=imgs,return_tensors="pt")
@@ -76,12 +77,7 @@ class LeafFinder:
 
             scores,order=scoresRaw[i].topk(min(topK,scoresRaw.shape[1]))
             boxes=xyxy[order].cpu().numpy()
-            # clip=False keeps boxes that run past the photo edge, as P4's gate was fitted on.
-            if clip:
-                boxes=np.stack(
-                    [boxes[:,0].clip(0,w),boxes[:,1].clip(0,h),boxes[:,2].clip(0,w),boxes[:,3].clip(0,h)],
-                    axis=-1,
-                )
+            # boxes may run past the photo edge, as in the gate's fit and the final run
             out.append({"boxes":boxes.astype(np.float32),"scores":scores.cpu().numpy().astype(np.float32)})
         return out
 
