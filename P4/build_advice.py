@@ -14,7 +14,7 @@ from source_check import checked_steps, is_distinctive, quote
 from sources import CLINIC
 from textmatch import content_stems, jaccard, negation_count, stem, tokens
 from answerer import STUDENT, QAWriter, checked_answer, parse_answer, qa_messages
-from finder import pick_device
+from pipeline import pick_device
 
 HERE = Path(__file__).parent
 ADAPTER = HERE / "qa" / "writer_lora"

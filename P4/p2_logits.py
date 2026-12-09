@@ -8,10 +8,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from finder import Finder, pick_device
 from labels import CLASSES
 from p2_classifier import ARMS, SEEDS, crop_box, load_model, logits, photo_file
-from pipeline import open_photo
+from pipeline import Finder, open_photo, pick_device
 
 # P2 scored in bfloat16 on CUDA and this export runs in float32, so the logits differ a
 # little (median 0.11 to 0.17 on P2's runs), and the top class can flip where P2's two best

@@ -1,12 +1,13 @@
 """The whole Leaf Doctor pipeline for one photo (finder, classifier, gate, advice, answerer),
 keeping every stage's output for the trace."""
+import importlib.util
 import json
 from pathlib import Path
 
+import torch
 from PIL import Image
 
 from answerer import QAWriter, checked_answer, class_context, qa_messages
-from finder import Finder, pick_device
 from gate import Gate, average_views
 from labels import CLASSES, DISPLAY
 from p2_classifier import NAME, SEEDS, crop_box, load_model, logits
@@ -14,6 +15,43 @@ from passages import load_passages
 
 HERE = Path(__file__).parent
 ADAPTER = HERE / "qa" / "writer_lora"
+
+# Stage 1 is P3's leaf finder, run with the prompts, score floor, unclipped boxes and float32
+# scores the gate was fitted on. P3/finder.py is loaded by path, because P3 also has a pipeline.py.
+FINDER_PROMPTS = ["a photo of a leaf", "a tomato leaf"]
+FINDER_MIN_SCORE = 0.10
+_spec = importlib.util.spec_from_file_location("p3_finder", Path(__file__).resolve().parents[1] / "P3" / "finder.py")
+p3_finder = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(p3_finder)
+
+
+def pick_device():
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
+class Finder:
+    """P3's finder with P4's prompts, unclipped boxes and float32 scores."""
+
+    def __init__(self, device=None):
+        self.device = device or pick_device()
+        # P3 loads OWLv2 in float16 on CUDA, but the gate was fitted on float32 scores.
+        # So load it in float32 on the CPU, then move it to the device.
+        self.p3 = p3_finder.LeafFinder("cpu", prompts=FINDER_PROMPTS)
+        self.p3.dev = torch.device(self.device)
+        self.p3.mod = self.p3.mod.to(self.p3.dev)
+
+    def __call__(self, image):
+        """Best box [x0, y0, x1, y1] in pixels and its score, or (None, 0.0) when none passes."""
+        found = self.p3.detect([image], topK=1, clip=False)[0]
+        score = float(found["scores"][0])
+        if score <= FINDER_MIN_SCORE:
+            return None, 0.0
+        box = [round(float(v), 1) for v in found["boxes"][0]]
+        return box, round(score, 4)
 
 
 def group_key(gate, index):

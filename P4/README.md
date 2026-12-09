@@ -1,6 +1,6 @@
 # [P4] Triage Gate, Advice and Answerer
 
-P4 turns P2's classification into one of four actions: ask for a clearer photo (retake), give care steps (advise), ask one either-or question about a leaf sign (ask), or refer the gardener to the UW-Madison Plant Disease Diagnostics Clinic (refer). After a diagnosis, it answers the gardener's own questions from the disease's fact sheet. Stage 1 is the OWLv2 leaf finder (`finder.py`, the same model as P3's), with the two prompts the gate was fitted on ("a photo of a leaf", "a tomato leaf").
+P4 turns P2's classification into one of four actions: ask for a clearer photo (retake), give care steps (advise), ask one either-or question about a leaf sign (ask), or refer the gardener to the UW-Madison Plant Disease Diagnostics Clinic (refer). After a diagnosis, it answers the gardener's own questions from the disease's fact sheet. Stage 1 is P3's leaf finder, run from `pipeline.py` with the two prompts the gate was fitted on ("a photo of a leaf", "a tomato leaf").
 
 - **Gate** (`gate.py`, `fit_gate.py`): averages P2's three change-arm seeds, each run on the finder's box and on the whole photo, then picks the action with fitted thresholds (`gate.json`)
 - **Care cards and questions** (`build_advice.py`): written ahead of time by the answerer from the 8 fact sheets (`passages.py`), saved in `results/advice_table.json`

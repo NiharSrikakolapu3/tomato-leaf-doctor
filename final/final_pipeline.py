@@ -17,14 +17,13 @@ for folder in (ROOT / "P4", ROOT / "P2"):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
-# P4 modules (P4 also has a finder.py, so P3's is loaded by path below)
-from finder import FINDER_MIN_SCORE, FINDER_PROMPTS, pick_device  # noqa: E402
+# P4 modules (P3's finder is loaded by path below)
 from fit_gate import RISK_LIMITS, macro_f1  # noqa: E402
 from gate import OUTCOMES, Gate, average_views, evaluate, merge_labels, shares  # noqa: E402
 from labels import CLASSES  # noqa: E402
 from p2_classifier import ARMS, P2_TO_P4, SEEDS, crop_box, load_model, logits, photo_file  # noqa: E402
 from p2_logits import find_boxes  # noqa: E402
-from pipeline import LeafDoctor, open_photo, top_classes  # noqa: E402
+from pipeline import FINDER_MIN_SCORE, FINDER_PROMPTS, LeafDoctor, open_photo, pick_device, top_classes  # noqa: E402
 
 SPLIT = ROOT / "P2" / "splits" / "pd-split.csv"
 EARLIER_DEV = FINAL / "earlier_dev_photos.txt"   # final photos that earlier P4 versions were tuned on
