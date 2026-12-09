@@ -2,7 +2,7 @@
 
 Every input is a saved file in this repository, plus the one development photo of Table 3:
   figures/trace_photo.jpg              the photo with the finder box from final/traces.json
-  figures/classifier_curves_2rows.png  P2/figures/loss_curves.png, its four panels as two rows of two
+  figures/classifier_curves_2rows.png  P2/figures/loss-curves.png, its four panels as two rows of two
   figures/answerer_curves.png          P4/results/qa_train_log.json
   figures/outcomes.png                 final_run.json, the 162 held-back photos
 It also prints Table 6 (the served system by true class, from final/final_logits and
@@ -51,7 +51,7 @@ def trace_photo(photo):
 
 def classifier_curves():
     """P2's loss-curve figure has four panels in a row. Put the last two under the first two."""
-    image = Image.open(ROOT / "P2" / "figures" / "loss_curves.png").convert("RGB")
+    image = Image.open(ROOT / "P2" / "figures" / "loss-curves.png").convert("RGB")
     width, height = image.size
     half = width // 2
     stacked = Image.new("RGB", (half, 2 * height), "white")

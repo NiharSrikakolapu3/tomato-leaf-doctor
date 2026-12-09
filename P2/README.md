@@ -1,31 +1,36 @@
-# P2: Disease classifier
+# [P2] Disease Classifier
 
-EfficientNet-B0 (ImageNet weights) fine-tuned on 8 tomato classes. Two arms, 3 seeds each (0, 1, 2):
+EfficientNet-B0 (ImageNet pretrained backbone) fine-tuned on 8 tomato classes. I tested two arms, each with 3 random seeds each for validating consistency (0, 1, 2):
 
 - **Baseline:** PlantVillage only
-- **Change:** each batch item is a PlantDoc crop with p=0.5, otherwise PlantVillage
+- **Change:** each batch item is a PlantDoc crop with 1/2 prob, otherwise PlantVillage
 
-Code is in `classifier/` (data loading, PlantDoc handling, model, training, diagnostics). Saved splits are in `splits/`, plots in `figures/`.
+Primary code is in `classifier/` (that's dataloading, PlantDoc handling, model, training, and diagnostics). Saved splits are in `splits/` and generated plots in `figures/`.
 
 ## Setup
 
-Cross-entropy with class-balanced sampling, batch 64, bf16, AdamW (wd 0.01). Same augmentation for both arms: random 224 crop from 256, flips, 0.2 color jitter.
+Used:  
+- Cross-entropy loss
+- Class-balanced sampling
+- Batch 64
+- AdamW optimizer (wd 0.01)
+- Random 224 crop from 256, flips, 0.2 color jitter
 
-1. 200 steps, head only, lr 1e-3
-2. 600 steps, full model, lr 2e-4 with 30 warmup steps + cosine decay
+1. 200 steps (tuning head only) with learning rate 0.001
+2. 600 steps (full model) with learning rate 0.0002, 30 warmup steps, + cosine decay
 
 | | Train | Dev | Final |
 | --- | --- | --- | --- |
-| PlantVillage (split by leaf) | 12,063 | 3,017 | - |
-| PlantDoc (split by near-duplicate group) | 447 | 113 | 186 |
+| PlantVillage (split by LEAF) | 12063 | 3017 | - |
+| PlantDoc (split by NEAR DUPLICATE GROUP) | 447 | 113 | 186 |
 
-PlantDoc final = the official test set + near duplicates + some held-out train groups.
+**NOTE:** PlantDoc final is the official test set along with near duplicates & some held-out train groups.
 
 ## Results
 
-Dev macro-F1, mean of 3 seeds (95% bootstrap CI):
+Measured mean macro-F1 on the dev split over 3 seeds:
 
-| | PlantDoc photos | PlantDoc crops | PlantVillage |
+| | PlantDoc PHOTOS | PlantDoc CROPS | PlantVillage |
 | --- | --- | --- | --- |
 | Baseline | 0.25 (0.18-0.31) | 0.25 (0.20-0.29) | 0.99 |
 | Change | 0.51 (0.42-0.58) | 0.46 (0.39-0.52) | 0.97 |
@@ -34,9 +39,6 @@ Dev macro-F1, mean of 3 seeds (95% bootstrap CI):
 ## Running
 
 ```bash
-uv sync              # CUDA 13 by default, see pyproject.toml
+uv sync
 uv run pv-download
-uv run pv-train      # also downloads PlantDoc; trains both arms x 3 seeds into runs/
-```
-
-Each run is ~2-3 min on one GPU. Only `runs/change/seed2` is on `main`; the full set of runs can be restored with `git archive 5515af7 P2/runs | tar -x -C WORK` (P4 and `final/` use them).
+uv run pv-train      # also downloads PlantDoc & performs the training of both arms x 3 seeds into runs/

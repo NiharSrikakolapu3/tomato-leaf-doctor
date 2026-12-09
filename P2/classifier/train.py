@@ -390,16 +390,18 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--reuse", action="store_true", help="reload finished runs instead of retraining")
     args = parser.parse_args(argv)
 
+    data = load_all_data()
     runs = run_arms(
-        load_all_data(), args.arms, args.seeds, retrain=not args.reuse,
+        data, args.arms, args.seeds, retrain=not args.reuse,
         head_steps=args.head_steps, full_steps=args.full_steps, batch_size=args.batch_size,
     )
 
     if set(runs) == set(ARMS):
-        from .diagnostics import compare_arms
+        from .diagnostics import compare_arms, make_figures
 
         for evalset in ("pd_dev_photo", "pd_dev_crop", "pv_dev"):
             print(f"\n{evalset}\n" + compare_arms(runs, evalset).to_string())
+        make_figures(runs, data, args.head_steps)
 
 
 if __name__ == "__main__":
