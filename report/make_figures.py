@@ -4,7 +4,7 @@ Every input is a saved file in this repository, plus the one development photo o
   figures/trace_photo.jpg              the photo with the finder box from final/traces.json
   figures/classifier_curves_2rows.png  P2/figures/loss-curves.png, its four panels as two rows of two
   figures/answerer_curves.png          P4/results/qa_train_log.json
-  figures/outcomes.png                 final_run.json, the 162 held-back photos
+  figures/outcomes.png                 final/final_run.json, the 162 held-back photos
 It also prints Table 6 (the served system by true class, from final/final_logits and
 P4/gate.json) and the 95% Wilson interval for the wrong-advice share.
 
@@ -146,7 +146,7 @@ def per_class_table():
     """Table 6: the served system on the 162 held-back photos, by true class."""
     logits_dir = ROOT / "final" / "final_logits"
     runs = {seed: np.load(logits_dir / f"change_seed{seed}.npz", allow_pickle=True) for seed in (0, 1, 2)}
-    earlier = set((ROOT / "earlier_dev_photos.txt").read_text().split())
+    earlier = set((ROOT / "final" / "earlier_dev_photos.txt").read_text().split())
     keep = np.array([str(key) not in earlier for key in runs[0]["photo"]])
     gate = Gate(**json.loads((ROOT / "P4" / "gate.json").read_text())["runs"]["change_ensemble"])
     logits = average_views([runs[s][view] for s in runs for view in ("whole", "finder_box")])[keep]
@@ -188,7 +188,7 @@ def main():
     trace_photo(args.photo)
     classifier_curves()
     answerer_curves()
-    outcome_chart(json.loads((ROOT / "final_run.json").read_text())["results"]["unseen_162"])
+    outcome_chart(json.loads((ROOT / "final" / "final_run.json").read_text())["results"]["unseen_162"])
     wrong, photos = per_class_table()
     low, high = wilson(wrong, photos)
     print(f"wrong advice {wrong} of {photos}, 95% Wilson interval {low:.1%} to {high:.1%}")

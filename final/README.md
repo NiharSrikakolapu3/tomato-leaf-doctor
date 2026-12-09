@@ -14,19 +14,12 @@ The gate's retake cutoff was fitted on finder scores from two prompts, "a photo 
 
 ## Check
 
-On P2's 110 scored development photos, this pipeline gives the same action as P4's pipeline for all 110, which in turn matches the gate on the saved logits (`P4/results/dev_traces.json`). The finder scores are identical. The boxes differ on 22 photos, because P3's finder clips each box to the photo and P4's finder, which `final_run.py` used, does not. The largest change in an averaged log-probability is 0.24, and no action changes. Actions: 5 retake, 22 advise, 19 ask, 64 refer. `dev_traces.json` has every photo's stage outputs.
+On P2's 110 scored development photos, this pipeline gives the same action as P4's pipeline for all 110, which in turn matches the gate on the saved logits (`P4/results/dev_traces.json`). The finder scores are identical. The boxes differ on 22 photos, because P3's finder clips each box to the photo and P4's finder, which the final run used, does not. The largest change in an averaged log-probability is 0.24, and no action changes. Actions: 5 retake, 22 advise, 19 ask, 64 refer. `dev_traces.json` has every photo's stage outputs.
 
-The held-back final photos were run once through the same frozen system by `final_run.py` at the repository root. The results are in the root README.
+The held-back final photos were run once through the same frozen system (`final_run`). The results are in the root README and `final_run.json`. `final_logits` holds that run's classifier outputs and finder boxes, and `earlier_dev_photos.txt` lists the 22 final photos that earlier P4 versions were tuned on, which the headline numbers leave out.
 
 ## Running it
 
-Set up as in the root README (`pip install -r requirements.txt`, then P2's six runs into `WORK/P2/runs` and PlantDoc's photos into `data/plantdoc`). From the repository root:
-
-```bash
-python final/try_final.py --runs WORK/P2/runs leaf.jpg --question "Can I compost the plants?"   # writes final/my_traces.json
-python final/try_final.py --runs WORK/P2/runs "data/plantdoc/TRAIN/TOMATO%20LATE%20BLIGHT%20ON%20LEAF.jpg" \
-    --question "How should I get rid of the infected plants?" --out final/traces.json        # the report's example
-python final/try_final.py --runs WORK/P2/runs --dev data/plantdoc     # the 110 development photos, writes dev_traces.json
-```
+Run section 6 of `leaf_doctor_colab.ipynb`. It traces the development photos (`trace_dev`, writes `dev_traces.json`), runs the report's example photo with the gardener's question (`trace_photo`; the saved one is `traces.json`), and reruns the final run (`final_run`), checking each against the saved output. The demo at the end of the notebook serves `FinalLeafDoctor` for your own photos.
 
 `traces.json` is the example from the report: a development photo of late blight, advised with the late blight card, and the gardener's question answered with three cited sheet sentences. On an Apple M4 Pro one photo takes about 10 seconds, including loading the models.

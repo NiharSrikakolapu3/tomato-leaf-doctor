@@ -4,6 +4,8 @@ import hashlib
 import html
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 from datetime import date
 from html.parser import HTMLParser
@@ -56,10 +58,23 @@ class BlockParser(HTMLParser):
             self.current[1] += data
 
 
-def fetch(url):
+_last_fetch = [0.0]
+
+
+def fetch(url, tries=6, gap=1.2):
+    # the sheets' sites answer 503 to bursts, so space requests out and back off on errors
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read().decode("utf8", errors="ignore")
+    for attempt in range(tries):
+        time.sleep(max(0.0, _last_fetch[0] + gap - time.time()))
+        _last_fetch[0] = time.time()
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read().decode("utf8", errors="ignore")
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == tries - 1:
+                raise
+            print(f"  HTTP {error.code} from {url}, trying again in {10 * 2 ** attempt}s", flush=True)
+            time.sleep(10 * 2 ** attempt)
 
 
 def page_blocks(raw_html):

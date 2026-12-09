@@ -1,6 +1,6 @@
 # [P2] Disease Classifier
 
-EfficientNet-B0 (ImageNet pretrained backbone) fine-tuned on 8 tomato classes. I tested two arms, each with 3 random seeds each for validating consistency (0, 1, 2):
+EfficientNet-B0 (ImageNet pretrained backbone) fine-tuned on 8 tomato classes. I trained using two training configurations, each with 3 random seeds each for validating consistency (0, 1, 2):
 
 - **Baseline:** PlantVillage only
 - **Change:** each batch item is a PlantDoc crop with 1/2 prob, otherwise PlantVillage

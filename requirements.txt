@@ -1,5 +1,3 @@
-# Runs final/, final_run.py, P3/ and P4/ (everything except training the answerer).
-# Tested with Python 3.12 on an Apple M4 Pro. P2 has its own lock file (P2/uv.lock).
 torch==2.14.1
 torchvision==0.29.1
 transformers==5.18.0

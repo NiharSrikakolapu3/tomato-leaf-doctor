@@ -166,7 +166,7 @@ The other routes hand off the same way. A photo whose finder score is under 0.17
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/classifier_curves_2rows.png}
-\caption{Classifier training (\texttt{P2/figures/loss\_curves.png}). Blue: baseline (lab photos only). Orange: change (lab photos and garden crops). Solid, dashed and dotted lines are seeds 0, 1 and 2.}
+\caption{Classifier training (\texttt{P2/figures/loss-curves.png}). Blue: baseline (lab photos only). Orange: change (lab photos and garden crops). Solid, dashed and dotted lines are seeds 0, 1 and 2.}
 \label{fig:clscurves}
 \end{figure}
 
@@ -301,16 +301,14 @@ The most direct next step is more garden photos for the weak classes, since that
 
 The repository holds all code and saved results.
 \begin{itemize}
-\item \textbf{Code.} \texttt{P2/}: the classifier, the splits (\texttt{P2/splits}) and the training figures. \texttt{P3/}: the finder with its overlap and non-leaf tests. \texttt{P4/}: the gate, advice, step-to-source check, answerer training and test, and a Gradio demo, with setup and run commands in \texttt{P4/README.md}. \texttt{final/}: every stage connected. \texttt{final\_run.py} at the root ran the final photos.
+\item \textbf{Code.} \texttt{P2/}: the classifier, the splits (\texttt{P2/splits}) and the training figures. \texttt{P3/}: the finder with its overlap and non-leaf tests. \texttt{P4/}: the gate, advice, step-to-source check, answerer training and test, and a Gradio demo, with setup and run commands in \texttt{P4/README.md}. \texttt{final/}: every stage connected, and the final run. \texttt{leaf\_doctor\_colab.ipynb} reruns every stage and checks it against the saved results.
 \item \textbf{Data and models.} PlantVillage and PlantDoc are public GitHub repositories, downloaded by P2's code. \texttt{P4/passages.py} fetches the fact sheets. OWLv2 and Qwen come from Hugging Face. The trained adapter is in \texttt{P4/qa/writer\_lora}, and P2's six trained runs are in commit 5515af7.
-\item \textbf{Saved results.} \texttt{final\_run.json} has every final photo's outcome, and \texttt{final/final\_logits} the saved classifier outputs and finder boxes, so the final numbers can be recomputed without running a model. \texttt{P4/results} has the gate fit, the advice table and every answerer test answer. \texttt{P3/outputs} has the finder tests, and \texttt{final/dev\_traces.json} every development photo's stage outputs.
+\item \textbf{Saved results.} \texttt{final/final\_run.json} has every final photo's outcome, and \texttt{final/final\_logits} the saved classifier outputs and finder boxes, so the final numbers can be recomputed without running a model. \texttt{P4/results} has the gate fit, the advice table and every answerer test answer. \texttt{P3/outputs} has the finder tests, and \texttt{final/dev\_traces.json} every development photo's stage outputs.
 \item \textbf{Commands.} Python with PyTorch, torchvision, transformers, peft, nltk, pandas, scikit-learn and Pillow:
 \end{itemize}
 {\footnotesize\begin{verbatim}
 git archive 5515af7 P2/runs | tar -x -C WORK                    # P2's six trained runs
-python final/try_final.py --runs WORK/P2/runs leaf.jpg --question "Can I compost the plants?"
-python final/try_final.py --runs WORK/P2/runs --dev PHOTOS       # all 110 development photos
-python final_run.py --runs WORK/P2/runs --photos PHOTOS --logits final/final_logits
+jupyter nbconvert --to notebook --execute --inplace leaf_doctor_colab.ipynb   # or Run all in Colab
 \end{verbatim}}
 Classifier training (\texttt{uv run pv-train} in \texttt{P2/}, see \texttt{P2/README.md}) takes about 2 minutes per run on one GPU, the answerer's training and test need a GPU with vLLM, and everything else runs on a laptop. One photo through the whole system takes about 10 seconds on an Apple M4 Pro.
 
