@@ -184,8 +184,7 @@ def pair_question(signs, item_a, item_b):
 def review_sheet(table):
     lines = ["# Advice review sheet", "",
              "Two teammates each tick every step that says only what its quoted sentence says.",
-             "Quoted steps are the fallback and need no tick. For each question, answer it from the",
-             "named class's sheet and write A, B or not sure.", ""]
+             "Quoted steps are the fallback and need no tick.", ""]
     for key, entry in table["care"].items():
         lines += [f"## Care: {entry['name']}", ""]
         if "sections" in entry:
@@ -208,14 +207,6 @@ def review_sheet(table):
         source = " ".join(sign["sentences"]).replace("|", "/")
         status = "quoted" if sign["quoted"] else "passed"
         lines.append(f"| {label} | {sign['shown']} | {source} | {status} | [ ] | [ ] |")
-    lines += ["", "## Questions", "",
-              "Answer each from the named class's sheet: A, B or not sure.", "",
-              "| Pair | Asked | Choice A | Choice B | Answer from A's sheet | Answer from B's sheet |",
-              "| --- | --- | --- | --- | --- | --- |"]
-    for q in table["questions"]:
-        a, b = q["choices"]["A"]["shown"], q["choices"]["B"]["shown"]
-        asked = "yes" if q["asked"] else "no, refer"
-        lines.append(f"| {q['pair'][0]} vs {q['pair'][1]} | {asked} | {a} | {b} | | |")
     return "\n".join(lines) + "\n"
 
 
