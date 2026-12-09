@@ -44,10 +44,11 @@ Answerer on 48 questions about the app's 8 tomato sheets (32 the sheet answers, 
 | --- | --- |
 | 1.5B as downloaded | 7 |
 | 1.5B with 3 worked examples in the prompt | 25 |
-| 1.5B with the adapter (served) | 41 |
+| 1.5B with the adapter | 41 |
 | 14B teacher | 41 |
+| 1.5B with the adapter, as the app runs it (served) | 39 |
 
-Every answer is in `results/qa_eval.json`.
+The first four rows run in vLLM (`qa/evaluate.py`), and every answer is in `results/qa_eval.json`. The app runs the model with Hugging Face Transformers, so it also works on a laptop, and there the same adapter answers 39 (`results/qa_eval_app.json`, made by the notebook's answerer test). Two answers change: one cites a symptom sentence instead of the answering one, and one replies NOT IN SHEET although the sheet answers it.
 
 ## Running it
 
